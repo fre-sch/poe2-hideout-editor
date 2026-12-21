@@ -1,7 +1,7 @@
 /**
  * The domain layer is framework-free by rule, not by habit. Importing Preact,
  * Konva or the DOM into it is what made the previous editor untestable --
- * wiki issue 0011 -- and nothing in a parser or a unit conversion needs them.
+ * t11 -- and nothing in a parser or a unit conversion needs them.
  */
 
 import * as fs from "node:fs";

@@ -87,7 +87,7 @@ export function serialize(document_) {
  * within a layer in the order they are held, emitted as `[name, fields]` pairs.
  *
  * A hidden layer is left out and keeps its place in the project file, see
- * issues/0026. `locked` is not consulted at all.
+ * t26. `locked` is not consulted at all.
  */
 export function bake(document_) {
   return file.serialize({

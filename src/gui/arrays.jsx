@@ -12,7 +12,7 @@
  *
  * Every control takes the value it draws as a prop: `@preact/signals` skips a
  * render when no prop changed by reference and no signal read has changed, and
- * a parameter is mutated inside the document. see issues/0042.
+ * a parameter is mutated inside the document. see t42.
  */
 
 import { useEffect, useRef } from "preact/hooks";
@@ -603,11 +603,11 @@ function PickButton({ label, mode, value, onChange }) {
  * The variations are the row's because they are the doodad's -- a torch and a
  * brazier have their own art and their own count of it, and one list for the
  * array meant the indices of whichever doodad had the fewest, and an array
- * could place a variation a doodad does not have. see issues/0051.
+ * could place a variation a doodad does not have. see t51.
  */
 function SourceRow({ entry, index, only, chosen }) {
   // The table's name for the hash, or the one the source was stored with, which
-  // is what the doodads are written with. see issues/0059, issues/0060.
+  // is what the doodads are written with. see t59, t60.
   const name = nameOf(entry);
   return (
     <li class="mb-1">

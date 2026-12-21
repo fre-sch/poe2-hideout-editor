@@ -2,7 +2,7 @@
  * The layers and the selection, in one section, one at a time.
  *
  * Both panels answer "what am I working on", so they take turns in one place
- * rather than both asking for room. see issues/0048.
+ * rather than both asking for room. see t48.
  *
  * The Selection tab is drawn whether or not there is a selection: a tab that
  * came and went would move the Layers tab. Disabled, the places stay learnable

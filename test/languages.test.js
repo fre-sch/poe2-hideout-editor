@@ -67,7 +67,7 @@ describe("assumed", () => {
 });
 
 /**
- * The manifest is the one list of languages there is -- wiki issue 0055 -- and
+ * The manifest is the one list of languages there is -- t55 -- and
  * the selector is filled from it, so an entry with no tables behind it is a
  * language a player can switch to and read nothing in.
  */

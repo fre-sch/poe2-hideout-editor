@@ -85,7 +85,7 @@ describe("apply", () => {
   });
 
   /**
-   * The acceptance criterion from wiki issue 0018: a quarter turn on screen is
+   * The acceptance criterion from t18: a quarter turn on screen is
    * exactly a quarter turn in the file, and turning back lands on exactly the
    * original. The criterion was written as `r + 16384`; it is `r - 16384`,
    * because the game counts `r` the other way round -- the size of the step is
@@ -134,7 +134,7 @@ describe("apply", () => {
 });
 
 /**
- * The whole of "scaling moves doodads apart", wiki issue 0038. The transformer
+ * The whole of "scaling moves doodads apart", t38. The transformer
  * writes a scale, a rotation and a position onto a node; only the position is
  * a doodad's to keep.
  */
@@ -180,7 +180,7 @@ describe("unscale", () => {
 });
 
 /**
- * The layer's colour on the doodads in it, wiki issue 0063. What a node wears
+ * The layer's colour on the doodads in it, t63. What a node wears
  * at rest is the layer's; the other two states are the editor's own and outdraw
  * it, or the player could not see what they are doing.
  */

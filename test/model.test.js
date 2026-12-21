@@ -46,7 +46,7 @@ describe("HideoutDocument", () => {
 
   it("keeps a deleted doodad deleted", () => {
     // A scene graph the transform control re-parented out of resurrected them,
-    // wiki issue 0001.
+    // t1.
     const document_ = HideoutDocument.fromText(SHRINE);
     document_.doodads.splice(0, 1);
 
@@ -185,7 +185,7 @@ describe("Generator", () => {
   });
 
   /**
-   * Wiki issue 0051: variations were one list for the whole array. A project
+   * Task t51: variations were one list for the whole array. A project
    * written then must generate what it generated, which is those indices for
    * every doodad of the source -- and there must be one place they come from
    * afterwards.
@@ -352,8 +352,7 @@ describe("layer groups", () => {
 /**
  * The tree the layer list draws, and the ordering that lets it be drawn: a group
  * is a run of adjacent layers, because a group of rows scattered down a list is
- * not a group anybody can read. See wiki/decisions/layer-groups.md and issue
- * 0066.
+ * not a group anybody can read. See wiki/decisions/layer-groups.md and t66.
  */
 describe("layer groups as a tree", () => {
   /** Two groups interleaved with an ungrouped layer, which is the hard case. */

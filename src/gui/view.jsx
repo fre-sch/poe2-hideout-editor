@@ -2,7 +2,7 @@
  * What the viewport draws besides the doodads.
  *
  * Two toggles. There is nothing to switch between, the selection always
- * carrying its box and handles. see issues/0038.
+ * carrying its box and handles. see t38.
  */
 
 import * as state from "../state.js";

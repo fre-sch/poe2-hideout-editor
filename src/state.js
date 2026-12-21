@@ -35,7 +35,7 @@ export const hideoutType = signal(null);
  *
  * The selector's list is built from this rather than from the header, so a type
  * the game data does not name is still offered after it has been left. see
- * issues/0007. Also the name restored when the player returns to it.
+ * t7. Also the name restored when the player returns to it.
  */
 export const fileType = signal(null);
 
@@ -43,7 +43,7 @@ export const fileType = signal(null);
  * Changes the document's hideout type: the hash, and the name that follows it.
  *
  * `switchLanguage`'s arrangement applied to a pair of fields.
- * `hideouts.headerFor` says what to write. see issues/0061.
+ * `hideouts.headerFor` says what to write. see t61.
  */
 export function switchHideoutType(header) {
   Object.assign(hideoutDocument.value.header, header);
@@ -63,8 +63,8 @@ export const language = signal(null);
  *
  * Nothing else in the document moves: positions, rotations, variations, layers
  * and generators are language-free, and so are the stored names -- what a
- * doodad is *shown* as is looked up per language. see issues/0053,
- * issues/0059.
+ * doodad is *shown* as is looked up per language. see t53,
+ * t59.
  */
 export function switchLanguage(chosen) {
   hideoutDocument.value.header.language = chosen;
@@ -128,7 +128,7 @@ export function toggleCollapsed(name) {
  * One signal, so opening a second editor closes the first: a name is edited by
  * double-clicking it, and the row that was open is not necessarily near the row
  * that just opened. Not stored and not saved, the way `collapsedGroups` is not:
- * it is a gesture in progress. see issues/0067.
+ * it is a gesture in progress. see t67.
  */
 export const editedName = signal(null);
 
@@ -155,7 +155,7 @@ export function editingName(kind, key) {
  * at the end of the list to leave its group by. So the drag is a signal and not
  * a property of the row it started on -- the strip is elsewhere. Not stored and
  * not saved, the way `editedName` is not: it is a gesture in progress. See wiki
- * issue 0070.
+ * t70.
  */
 export const draggedLayer = signal(null);
 
@@ -195,7 +195,7 @@ export const selection = signal([]);
  *
  * `layersChanged`'s reasoning applied to the selection. The viewport is not
  * told and needs no telling: every doodad draws as the same gizmo whatever its
- * variation says. see issues/0042.
+ * variation says. see t42.
  */
 export function selectionChanged() {
   selection.value = [...selection.value];

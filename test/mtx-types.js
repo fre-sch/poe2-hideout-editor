@@ -12,7 +12,7 @@
  * will be -- wiki/decisions/pets-are-not-doodads.md -- so a pet hash in a game
  * export is expected to be unnamed. Saying that with a list of hashes is saying
  * the consequences of a rule and having to edit them in as the game produces
- * more; asking the data which rows are pets says the rule. Wiki issue 0080.
+ * more; asking the data which rows are pets says the rule. Task t80.
  */
 
 import * as fs from "node:fs";

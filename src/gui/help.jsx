@@ -4,7 +4,7 @@
  *
  * Where the editor is explained: prose read once and read past thereafter
  * belongs here rather than over the control it describes, under a heading of
- * its own. see `Layers`, issues/0079.
+ * its own. see `Layers`, t79.
  *
  * It opens by itself the first time, the editor being its mouse gestures and
  * nothing on screen spelling them out. After that it is one keypress away, and
@@ -16,7 +16,7 @@
  * focus trap and Escape.
  *
  * The shortcuts work while the viewport has focus, so clicking it comes first.
- * see issues/0010.
+ * see t10.
  */
 
 import { useEffect, useRef } from "preact/hooks";

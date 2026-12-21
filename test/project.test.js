@@ -65,7 +65,7 @@ describe("bake", () => {
   });
 
   /**
-   * What a switch of language costs the file -- wiki issue 0053. The header
+   * What a switch of language costs the file -- t53. The header
    * word is the whole of it: the names are the document's and are copied, never
    * derived, so a file can hold names in two languages and the game reads
    * neither. Switching back is therefore the file it started as.
@@ -82,7 +82,7 @@ describe("bake", () => {
   });
 
   /**
-   * What a change of hideout type costs the file -- wiki issue 0061. The hash
+   * What a change of hideout type costs the file -- t61. The hash
    * and the name that follows it, and nothing else: the doodads stay where the
    * player put them, whichever hideout they are exported into. Changing back is
    * therefore the file it started as.
@@ -198,7 +198,7 @@ describe("project files", () => {
   });
 
   it("round trips the header verbatim", () => {
-    // The editor does not synthesize hideout_name, wiki issue 0009.
+    // The editor does not synthesize hideout_name, t9.
     const loaded = project.parse(
       project.serialize(HideoutDocument.fromText(SHRINE)),
     );

@@ -78,7 +78,7 @@ describe("optionsFor", () => {
   });
 
   /**
-   * Wiki issue 0007. The player has to be able to leave their own hideout to
+   * Task t7. The player has to be able to leave their own hideout to
    * borrow an outline and then come back to it, so the entry is keyed off the
    * file and not off what is selected -- an option that disappears when it
    * stops being selected cannot be returned to.
@@ -134,7 +134,7 @@ describe("nameFor", () => {
   });
 });
 
-/** Wiki issue 0061. What a chosen type writes into the header. */
+/** Task t61. What a chosen type writes into the header. */
 describe("headerFor", () => {
   const OWN = { hash: 99999, name: "Hall of Ghosts" };
 
@@ -145,7 +145,7 @@ describe("headerFor", () => {
     });
   });
 
-  /** Leaving the file's own type has to be reversible -- wiki issue 0007. */
+  /** Leaving the file's own type has to be reversible -- t7. */
   it("restores the file's own name coming back to a hash no table names", () => {
     expect(headerFor(new Hideouts(DATA), "99999", OWN)).toEqual({
       hideout_hash: 99999,
@@ -160,7 +160,7 @@ describe("headerFor", () => {
 
 /**
  * The generated tables, `public/hideouts/{language}.json`. The measurements are
- * in wiki/issues/0021-bounds-hideout-names-per-language.md; what is asserted
+ * in t21; what is asserted
  * here is what must hold whatever a later patch adds.
  */
 describe("the generated tables", () => {
@@ -203,7 +203,7 @@ describe("the generated tables", () => {
     }
   });
 
-  /** Written from memory, this was "Alpine Hideout" -- wiki issue 0021. */
+  /** Written from memory, this was "Alpine Hideout" -- t21. */
   it("names a hideout the way the data does, in every language", () => {
     expect(new Hideouts(table("English")).find(60854).name).toBe(
       "Alpine Plateau Hideout",
@@ -255,7 +255,7 @@ describe.skipIf(gameExport.listFiles().length === 0)(
 );
 
 /**
- * The header name under a switch of language -- wiki issue 0053. The `felled_*`
+ * The header name under a switch of language -- t53. The `felled_*`
  * exports are one hideout from three clients, so what the German table must
  * call the English file's hash is not a guess: it is the German file's own
  * `hideout_name`.
