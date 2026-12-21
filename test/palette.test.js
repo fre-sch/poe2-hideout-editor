@@ -467,16 +467,22 @@ describe("the generated tables", () => {
 const UNNAMED = new Set([4210047056]);
 
 /**
- * What a doodad used to be called, per hash. A file exported before a rename
- * carries the old name and is not a damaged file -- the two NPC decorations
- * below were renamed in game, and the five exports still calling them by the
- * old names are the five downloaded from elsewhere. See
- * wiki/issues/0057-hideout-names-are-not-validated-and-old-files-hold-old-names.md.
+ * What a doodad used to be called, per hash, in any language. A file exported
+ * before a rename carries the old name and is not a damaged file. See
+ * wiki/issues/0057-hideout-names-are-not-validated-and-old-files-hold-old-names.md,
+ * and wiki/issues/0082-scripts-editor-data-for-the-1-0-export.md for the bench.
  */
 const SUPERSEDED = new Map([
   ["1023253651", ["Atalui, Blood Priestess"]], // now Zelina
   ["2204408127", ["Ketzuli, Architect of Time"]], // now Zolin
+  [
+    "3263423625", // now Forgemaster's Bench
+    ["Reforging Bench", "Établi de reforgeage", "Umschiedewerkbank"],
+  ],
 ]);
+
+const superseded = (hash, name) =>
+  (SUPERSEDED.get(String(hash)) ?? []).includes(name);
 
 /**
  * The doodads this table calls something else, one report per hash -- a hideout
@@ -520,8 +526,7 @@ describe.skipIf(skipExports)(
             palette.find(doodad.hash),
           );
           const disagreed = disagreements(palette, document_.doodads).filter(
-            (report) =>
-              !(SUPERSEDED.get(report.hash) ?? []).includes(report.name),
+            (report) => !superseded(report.hash, report.name),
           );
           const pets = mtxTypes.petHashes();
           const unnamed = document_.doodads
@@ -570,10 +575,13 @@ describe.skipIf(
       const theirs = others[index].doodads;
 
       expect(reference.doodads).toHaveLength(theirs.length);
-      const switched = reference.doodads.map((doodad, position) => [
-        nameFor(palette, doodad),
-        theirs[position].name,
-      ]);
+      const switched = reference.doodads
+        .map((doodad, position) => [
+          nameFor(palette, doodad),
+          theirs[position].name,
+          doodad.hash,
+        ])
+        .filter(([, wanted, hash]) => !superseded(hash, wanted));
 
       expect(switched.filter(([shown, wanted]) => shown !== wanted)).toEqual(
         [],

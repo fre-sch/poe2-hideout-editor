@@ -2,9 +2,10 @@
  * The doodads the game places itself, which the Doodad Limit does not count.
  * see specifications/game-facts, "Essential doodads".
  *
- * A snapshot, not a truth: the set changes between patches, and this is what
- * the game injected into an empty-doodad import of Shrine Hideout on
- * 2026-08-07. see issues/0014.
+ * A snapshot, not a truth: the set changes between patches. This is
+ * `hideouts/game-export/1.0-essentials.hideout`, Felled Hideout, 2026-12-21,
+ * and it agrees with `FixedHideoutDoodadTypes` and `HideoutNPCs` of the 1.0
+ * export. see issues/0014, issues/0082.
  *
  * A forgotten essential is counted, so a stale table warns too early rather
  * than too late -- which is why the warning states the count rather than
@@ -17,19 +18,21 @@ const ESSENTIAL_HASHES = new Set([
   1224707366, // Waypoint
   76459657, // Ziggurat Map Device
   12969733, // Relic Locker
-  3263423625, // Reforging Bench
+  3263423625, // Forgemaster's Bench
   3734046884, // Salvage Bench
   2057229261, // Well
   2914603195, // Wardrobe Decoration
   2920892519, // Verisium Anvil
-  2297799330, // Ange
+  2283920690, // Reforging Bench
   2115859440, // Alva
-  1023253651, // Zelina
-  2204408127, // Zolin
   3673653565, // Doryani
+  2297799330, // Ange
   1986775202, // Hilda
   204349116, // Jado
   434172762, // Farrow
+  1164458895, // Varric
+  3491164784, // Oswald
+  2202854545, // Sebastian Carroway
 ]);
 
 export function isEssential(doodad) {
