@@ -120,11 +120,16 @@ details[open] > summary::before {
   margin-bottom: 0.2rem;
 }
 
+/* Four buttons on one row of the sidebar: Bootstrap's 0.5rem padding is 15px
+   too wide. Wrapping is the fallback for a wider font. see t89. */
 .file-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   margin-bottom: 0.25rem;
+}
+.file-buttons .btn {
+  --bs-btn-padding-x: 0.35rem;
 }
 
 /* A popover, not a Bootstrap dropdown: shown by `:popover-open` rather than
