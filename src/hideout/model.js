@@ -216,6 +216,12 @@ export class HideoutDocument {
    */
   static fromText(text) {
     const { doodads, ...header } = file.parse(text);
+    return HideoutDocument.fromFields(header, doodads);
+  }
+
+  /** The same from a header and `[name, fields]` pairs, as `file.parse`
+   *  returns them. */
+  static fromFields(header, doodads) {
     const layer = new Layer({
       id: "default",
       name: header.hideout_name || "Hideout",

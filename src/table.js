@@ -80,6 +80,15 @@ export async function loadHideouts(document_) {
   }
 }
 
+/**
+ * The hideout types named in one language, for a new hideout. Not
+ * `hideouts`: that one is the loaded document's, and a new hideout is chosen
+ * beside it. see t87.
+ */
+export async function hideoutsIn(language) {
+  return new Hideouts(await fetchLanguage("hideouts", language));
+}
+
 /** The manifest, fetched once. Which languages exist does not change. */
 export async function loadLanguages() {
   if (languages.value) return;
