@@ -1,17 +1,22 @@
 /**
- * The floor under a resize.
+ * The floor under a resize, and which selections get resize anchors.
  *
- * The rest of `viewport/transform.js` is a Konva `Transformer` and its events,
- * which need a canvas to exercise. This does not: it is the arithmetic that
+ * The gestures of `viewport/transform.js` are Konva `Transformer` events, which
+ * need a canvas to exercise. The floor does not: it is the arithmetic that
  * decides how far an anchor may be dragged, and it is the one part where being
  * wrong loses a player's arrangement for good -- see t38. The
  * points are in the box's own space, where the box spans `0..width` across and
  * `0..height` down.
+ *
+ * Konva builds a transformer without a canvas too, so which anchors a
+ * selection gets is asked of a real one. see t86.
  */
 
 import { describe, expect, it } from "vitest";
 
-import { clamped } from "../src/viewport/transform.js";
+import Konva from "konva";
+
+import { Transform, clamped } from "../src/viewport/transform.js";
 
 const BOX = { width: 300, height: 100 };
 
@@ -65,5 +70,30 @@ describe("clamped", () => {
     expect(clamped("middle-left", tiny, { x: 4, y: 0 }).x).toBe(0);
     expect(clamped("middle-right", tiny, { x: 6, y: 0 }).x).toBe(10);
     expect(clamped("middle-right", tiny, { x: 80, y: 0 }).x).toBe(80);
+  });
+});
+
+describe("Transform resize anchors", () => {
+  // `Box.update` waits for a frame; a node test has none, and draws nothing.
+  globalThis.requestAnimationFrame ??= () => 0;
+  globalThis.cancelAnimationFrame ??= () => {};
+
+  const doodad = () => new Konva.Rect({ width: 10, height: 10 });
+  const selecting = (nodes, riders) => {
+    const transform = new Transform(new Konva.Group());
+    transform.setNodes(nodes, riders);
+    return transform.konva.resizeEnabled();
+  };
+
+  it("are off for a single doodad", () => {
+    expect(selecting([doodad()])).toBe(false);
+  });
+
+  it("are on for several doodads", () => {
+    expect(selecting([doodad(), doodad()])).toBe(true);
+  });
+
+  it("are off while anything rides along", () => {
+    expect(selecting([doodad(), doodad()], [doodad()])).toBe(false);
   });
 });
