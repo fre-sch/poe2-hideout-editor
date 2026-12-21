@@ -259,6 +259,9 @@ export class Transform extends EventTarget {
    * and resizing an array's box changes its spacing -- one gesture cannot mean
    * both, so while anything is riding the box moves and turns only. see
    * decisions/layer-groups.
+   *
+   * A single doodad has no spacing to stretch, and its box is one gizmo wide:
+   * the anchors would only pile up over it. see t86.
    */
   setNodes(nodes, riders = []) {
     for (const node of [...this.nodes, ...this.riders]) {
@@ -274,7 +277,7 @@ export class Transform extends EventTarget {
       node.draggable(true);
     }
     this.konva.nodes(all);
-    this.konva.resizeEnabled(riders.length === 0);
+    this.konva.resizeEnabled(nodes.length > 1 && riders.length === 0);
     this.konva.visible(all.length > 0);
   }
 
