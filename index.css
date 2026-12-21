@@ -120,6 +120,38 @@ details[open] > summary::before {
   margin-bottom: 0.2rem;
 }
 
+.file-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* A popover, not a Bootstrap dropdown: shown by `:popover-open` rather than
+   `.show`, and placed by `placeUnder` in `gui/file.jsx` rather than by
+   Popper. see t88. */
+.new-hideout-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow-y: auto;
+}
+.new-hideout-menu:popover-open {
+  display: block;
+}
+.new-hideout-type {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+.no-outline {
+  margin-left: auto;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+
 /* Quiet text: what a thing is called, what a section is for, and what is not
    there. Six concepts that are one colour, so the colour is said once. */
 .usage-text,
@@ -129,6 +161,7 @@ details[open] > summary::before {
 .selection-more,
 .version-stamp,
 .unknown-hash,
+.no-outline,
 .layer-count,
 .group-row > .bi,
 .sidebar-item > summary,
