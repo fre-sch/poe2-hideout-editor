@@ -11,25 +11,21 @@
  * picked the file has already said which it is.
  *
  * Or no file at all: a new hideout of a chosen type, its essentials laid out by
- * `hideout/scratch.js`. see t87.
+ * `hideout/scratch.js`. see t87, t88.
  *
  * Saving serializes the document and goes nowhere near the viewport: what is on
  * the canvas and what is in the file are the same doodads. see
  * decisions/transform-control-reparenting.
  */
 
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
-import * as hideouts from "../hideout/hideouts.js";
 import * as outlines from "../outlines.js";
 import * as project from "../hideout/project.js";
 import * as scratch from "../hideout/scratch.js";
 import * as state from "../state.js";
 import * as table from "../table.js";
 import { HideoutDocument } from "../hideout/model.js";
-
-/** Felled Hideout: free, and traced. */
-const NEW_TYPE = "13526";
 
 export default function File() {
   const loaded = state.hideoutDocument.value !== null;
@@ -42,7 +38,8 @@ export default function File() {
           <span class="text-body">{state.fileName.value}</span>
         </span>
       </summary>
-      <div class="d-flex gap-1 mb-1">
+      <div class="file-buttons">
+        <NewHideout />
         <label class="btn btn-primary btn-sm" role="button">
           <i class="bi bi-folder2-open"></i> Load
           <input type="file" accept=".hideout,.json" hidden onChange={load} />
@@ -67,12 +64,11 @@ export default function File() {
         </button>
       </div>
       <p class="usage-text">
-        Load takes a `.hideout` or a saved project. Export writes the game's
-        file, from the visible layers. Save project writes the editor's, from
-        all of them. New starts the chosen type from scratch, its essentials
-        laid out around the map device.
+        New starts a hideout of the type chosen, its essentials laid out around
+        the map device. Load takes a `.hideout` or a saved project. Export
+        writes the game's file, from the visible layers. Save project writes the
+        editor's, from all of them.
       </p>
-      <NewHideout />
       <LoadError />
     </details>
   );
@@ -90,12 +86,16 @@ function LoadError() {
 }
 
 /**
- * A type and a button. The types are named in English, the language a new
- * hideout is written in, whatever the loaded document's.
+ * A button opening a menu of the hideout types. The types are named in English,
+ * the language a new hideout is written in, whatever the loaded document's.
+ *
+ * The menu is a native popover: Bootstrap's dropdown needs Bootstrap's
+ * JavaScript, which is not loaded, and a popover closes on a click outside and
+ * on Escape by itself.
  */
 function NewHideout() {
   const [types, setTypes] = useState(null);
-  const [chosen, setChosen] = useState(NEW_TYPE);
+  const menu = useRef(null);
   useEffect(() => {
     table
       .hideoutsIn("English")
@@ -103,30 +103,57 @@ function NewHideout() {
       .catch((error) => (state.loadError.value = error));
   }, []);
 
+  const choose = (type) => {
+    menu.current.hidePopover();
+    startNew(type);
+  };
   return (
-    <div class="d-flex gap-1 mb-1">
-      <select
-        class="form-select form-select-sm"
-        value={chosen}
-        disabled={!types}
-        onChange={(event) => setChosen(event.target.value)}
-      >
-        {(types?.entries ?? []).map((entry) => (
-          <option value={entry.hash}>{hideouts.labelOf(entry)}</option>
-        ))}
-      </select>
+    <>
       <button
         type="button"
-        class="btn btn-primary btn-sm text-nowrap"
+        class="btn btn-primary btn-sm dropdown-toggle"
+        popovertarget="new-hideout-menu"
         disabled={!types}
-        onClick={() => startNew(types.find(chosen))}
-        title="A new hideout of this type, its essentials laid out around the map device."
+        onClick={(event) => placeUnder(menu.current, event.currentTarget)}
+        title="A new hideout of a chosen type, its essentials laid out around the map device."
       >
         <i class="bi bi-file-earmark-plus"></i> New
       </button>
-    </div>
+      <ul
+        id="new-hideout-menu"
+        class="dropdown-menu new-hideout-menu"
+        popover="auto"
+        ref={menu}
+      >
+        {(types?.entries ?? []).map((type) => (
+          <li>
+            <button
+              type="button"
+              class="dropdown-item new-hideout-type"
+              onClick={() => choose(type)}
+            >
+              {type.name}
+              {type.file ? null : <span class="no-outline">no outline</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
+
+/**
+ * A popover opens in the middle of the window. Runs on the click, which comes
+ * before the popover opens.
+ */
+function placeUnder(menu, button) {
+  const below = button.getBoundingClientRect();
+  menu.style.top = `${below.bottom + MENU_GAP}px`;
+  menu.style.left = `${below.left}px`;
+  menu.style.maxHeight = `${window.innerHeight - below.bottom - 4 * MENU_GAP}px`;
+}
+
+const MENU_GAP = 2;
 
 async function startNew(type) {
   try {
