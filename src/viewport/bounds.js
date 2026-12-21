@@ -14,9 +14,9 @@
 import Konva from "konva";
 
 import * as bounds from "../hideout/bounds.js";
+import * as outlines from "../outlines.js";
 
 const COLOR = "#FF8888";
-const CACHE = new Map();
 
 /**
  * The outline for a `hideout_hash` as a `Konva.Group`, or `null` for a hideout
@@ -25,11 +25,10 @@ const CACHE = new Map();
  * Asynchronous because the outlines are static assets rather than source.
  */
 export async function load(hash) {
-  const file = bounds.outlineFor(hash);
-  if (!file) return null;
+  if (!bounds.outlineFor(hash)) return null;
 
   const group = new Konva.Group({ listening: false });
-  for (const data of await pathData(file)) {
+  for (const data of await outlines.pathData(hash)) {
     group.add(
       new Konva.Path({
         data,
@@ -41,27 +40,4 @@ export async function load(hash) {
     );
   }
   return group;
-}
-
-async function pathData(file) {
-  if (!CACHE.has(file)) {
-    CACHE.set(file, fetchPathData(file));
-  }
-  return CACHE.get(file);
-}
-
-/**
- * The `d` attributes of an outline file.
- *
- * Read with a regular expression rather than `DOMParser`: these files are
- * written by one script in one shape, and every path is wanted.
- */
-async function fetchPathData(file) {
-  const url = `${import.meta.env.BASE_URL}bounds/${file}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`${url}: ${response.status} ${response.statusText}`);
-  }
-  const text = await response.text();
-  return [...text.matchAll(/\bd="([^"]+)"/g)].map((match) => match[1]);
 }

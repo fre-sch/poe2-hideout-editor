@@ -63,6 +63,18 @@ function own(hash, name, unknown) {
 }
 
 /**
+ * The three things an entry can be, which the player has to be able to tell
+ * apart: a type with an outline, a type nobody has traced yet -- 76 of the 83 --
+ * and a hash no table names at all, which is named by the file and by nothing
+ * else. The last says which hash, since that is all there is to report with.
+ */
+export function labelOf(option) {
+  if (option.unknown) return `${option.name} (unknown hash ${option.hash})`;
+  if (option.file) return option.name;
+  return `${option.name} (no outline)`;
+}
+
+/**
  * What to call the hideout of a file: what the game data calls that hash in the
  * document's language, or failing that what the file calls itself.
  *

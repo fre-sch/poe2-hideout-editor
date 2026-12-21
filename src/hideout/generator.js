@@ -572,7 +572,7 @@ export function turned({ x, y }, degrees) {
 }
 
 /** The angle the stage would read off a direction in doodad units. */
-function angleOf({ x, y }) {
+export function angleOf({ x, y }) {
   return Math.atan2(x, y) / DEGREE;
 }
 
