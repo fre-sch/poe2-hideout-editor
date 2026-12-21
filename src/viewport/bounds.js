@@ -20,7 +20,7 @@ const CACHE = new Map();
 
 /**
  * The outline for a `hideout_hash` as a `Konva.Group`, or `null` for a hideout
- * type nobody has traced. see issues/0021.
+ * type nobody has traced. see t21.
  *
  * Asynchronous because the outlines are static assets rather than source.
  */

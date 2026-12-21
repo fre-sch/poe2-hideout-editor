@@ -6,7 +6,7 @@
  *
  * Which hideouts exist and what they are called is game data, and is
  * `hideouts.js`. This table is only which of them somebody has measured, and
- * only that belongs in source. see issues/0021.
+ * only that belongs in source. see t21.
  *
  * A hideout type without an outline is the ordinary case: it loads, edits and
  * saves, and draws nothing underneath.

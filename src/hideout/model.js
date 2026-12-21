@@ -116,7 +116,7 @@ const GENERATOR_FIELDS = [
  * A project written before variations were the source doodad's carries one list
  * for the whole array in `random.variation`. Read as those indices for every
  * source doodad, then dropped, so a variation comes from one place. see
- * issues/0051.
+ * t51.
  *
  * An entry that already has a list keeps it, so this is safe to run on every
  * `Generator` rather than only on a file being read.
@@ -178,7 +178,7 @@ export function shapeOf(parameters) {
 export class HideoutDocument {
   /**
    * `header` is whatever the file said, kept verbatim. The hideout type the
-   * viewport draws bounds for must not reach back into it. see issues/0009.
+   * viewport draws bounds for must not reach back into it. see t9.
    */
   constructor(header, doodads, layers, generators = []) {
     this.header = header;
@@ -388,7 +388,7 @@ export class HideoutDocument {
   /**
    * The doodads an export writes: the same walk, over the visible layers only.
    *
-   * Hiding reaches the export and `locked` does not, see issues/0026. The
+   * Hiding reaches the export and `locked` does not, see t26. The
    * document and the project file keep the hidden layers; the export omits
    * them.
    */

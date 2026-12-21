@@ -4,7 +4,7 @@
  * The rest of `viewport/transform.js` is a Konva `Transformer` and its events,
  * which need a canvas to exercise. This does not: it is the arithmetic that
  * decides how far an anchor may be dragged, and it is the one part where being
- * wrong loses a player's arrangement for good -- see wiki issue 0038. The
+ * wrong loses a player's arrangement for good -- see t38. The
  * points are in the box's own space, where the box spans `0..width` across and
  * `0..height` down.
  */

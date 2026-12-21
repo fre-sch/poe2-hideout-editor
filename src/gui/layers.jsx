@@ -8,12 +8,12 @@
  * to a selection just dismissed is the row it is already on.
  *
  * The row itself is the control, with no radio button in it: the mark on the
- * row's background says which row is up. see issues/0068, issues/0069. The
+ * row's background says which row is up. see t68, t69. The
  * controls the row carries keep their own clicks, see `pickRow`.
  *
  * The list is a tree and a pick runs over both kinds of row: pick a layer and
  * that layer is worked on, pick the group and every member comes up under one
- * box. see decisions/layer-groups, issues/0065, issues/0066.
+ * box. see decisions/layer-groups, t65, t66.
  *
  * The tree is `HideoutDocument.layerOutline`. A group's rows are adjacent
  * because the document tidies its layers, so the list still reads top to bottom
@@ -21,11 +21,11 @@
  *
  * Membership is written where it is read: a layer row is dragged onto a group
  * row to join, and onto the strip in the actions bar to leave. see `dropOn`,
- * issues/0070. Dragging never reorders; the bar's arrows do.
+ * t70. Dragging never reorders; the bar's arrows do.
  *
  * A row carries what a layer is and how it stands -- name, colour, tally, two
  * flags. Moving, deleting and filling it are the bar's, drawn once and acting
- * on the layer the pick names. see `LayerActions`, issues/0045.
+ * on the layer the pick names. see `LayerActions`, t45.
  *
  * The layers are the document's and this is the only place they are edited: it
  * mutates them and then calls `state.layersChanged`, which the viewport and
@@ -36,10 +36,10 @@
  *
  * The panel shows before a file is loaded, holding an empty list. It takes the
  * sidebar's leftover height, and carries no prose above the list: what the list
- * means is in the help modal. see issues/0079.
+ * means is in the help modal. see t79.
  *
  * A tab rather than a section of its own, sharing the place with the selection.
- * see `tabs.jsx`, issues/0048.
+ * see `tabs.jsx`, t48.
  */
 
 import * as state from "../state.js";
@@ -118,7 +118,7 @@ function LayerRows({ layers, indented = false }) {
 /**
  * What is being worked on is a set of rows, not one row: a pick names a layer
  * or a group and the other kind comes with it. Both are drawn, at two strengths
- * of one colour, the brighter being the row that was picked. see issues/0068.
+ * of one colour, the brighter being the row that was picked. see t68.
  *
  * `null` for a row that is neither, which draws no mark.
  */
@@ -228,7 +228,7 @@ function dropOn(event, group) {
  * that is in one is being dragged.
  *
  * Under the list rather than in it: the bar does not scroll, so the target is
- * in the same place for every drag. see issues/0078.
+ * in the same place for every drag. see t78.
  *
  * The strip's height comes off the list, so nothing under it moves as it comes
  * and goes. There only for the drag it answers -- a layer in no group has no
@@ -259,7 +259,7 @@ function LeaveGroup() {
  * group to make and nothing to make it out of but a layer.
  *
  * The name is the next free `Group N`, the way a new layer is the next
- * `Layer N`, and is renamed by double-clicking the group row. see issues/0067.
+ * `Layer N`, and is renamed by double-clicking the group row. see t67.
  */
 function AddGroupButton() {
   const layer = activeLayer();
@@ -416,14 +416,14 @@ function GroupRow({
  * a delete button pressed by accident. The `title` says why a slot is off.
  *
  * The slots are grouped by what they act on, in two `btn-group`s: the four any
- * layer answers, and the two only an array answers. see issues/0047.
+ * layer answers, and the two only an array answers. see t47.
  *
  * Add doodad stays outside both, placing a doodad in the layer rather than
  * acting on the layer. It is the palette's.
  *
  * The bar also holds the way out of a group, above the buttons and only while a
  * grouped layer is being dragged -- this is the part of the panel that does not
- * scroll. see `LeaveGroup`, issues/0078.
+ * scroll. see `LeaveGroup`, t78.
  */
 function LayerActions() {
   const target = activeTarget();
@@ -587,7 +587,7 @@ function arrayOf(layer) {
  * Everything the row draws is passed as well as the layer it came off, and has
  * to be: `@preact/signals` skips a render when no prop changed by reference and
  * no signal read has changed, and a flag is written into the layer object the
- * row already holds. see issues/0050, issues/0042. Whether the layer is an
+ * row already holds. see t50, t42. Whether the layer is an
  * array is passed for the same reason.
  *
  * So a row is a function of the values it draws: the layer is what the controls
@@ -673,7 +673,7 @@ function activateTitle(array, group) {
  * A name is read far more often than written, and a layer written per keystroke
  * leaves nothing for an Escape to put back. So the name is text, the double
  * click is the way in, and the editor holds a name not yet the layer's. see
- * issues/0067.
+ * t67.
  *
  * Enter commits and closes, Escape closes and keeps the old name, clicking away
  * commits -- losing a typed name to a stray click is the worse mistake. The

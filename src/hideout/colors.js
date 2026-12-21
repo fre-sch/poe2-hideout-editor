@@ -1,6 +1,6 @@
 /**
  * The colours a layer's doodads are drawn in: how a new one is generated, and
- * the lighter shade the outline takes. see issues/0063.
+ * the lighter shade the outline takes. see t63.
  *
  * Generated in OKLCh at one lightness, so hue is the only thing that differs
  * and no layer reads as more important than another. sRGB cannot state that.

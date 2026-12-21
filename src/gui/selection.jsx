@@ -2,9 +2,9 @@
  * What is selected, and the two things about it that only the sidebar can show.
  *
  * Not a list of names, which the viewport already shows where the player is
- * looking (see issues/0023): a variation and a mirror are invisible out there,
+ * looking (see t23): a variation and a mirror are invisible out there,
  * every doodad drawing as the same gizmo, so a row here is the only place
- * either can be read or changed. see issues/0042.
+ * either can be read or changed. see t42.
  *
  * Twenty rows at most -- a band across a hideout selects hundreds, and the
  * count on the tab says how many there really are.
@@ -89,8 +89,8 @@ function Row({ doodad, fv }) {
 
 /**
  * The table's name for the doodad, or the file's until the table arrives and
- * for a hash it does not know, marked where it is the second. see issues/0059,
- * issues/0060. Its own component so both follow the table without the row's
+ * for a hash it does not know, marked where it is the second. see t59,
+ * t60. Its own component so both follow the table without the row's
  * buttons being redrawn with them.
  */
 function Name({ doodad }) {

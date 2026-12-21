@@ -352,7 +352,7 @@ details[open] > summary::before {
    the drop says so while the drag is over it -- a dashed border rather than a
    fill, which is what the marks on a picked row already are. It replaces the
    border the row does not otherwise draw, so nothing shifts under the pointer.
-   Wiki issue 0070. */
+   Task t70. */
 .layer-drop-over {
   outline: 1px dashed var(--bs-info);
   outline-offset: -1px;
@@ -360,7 +360,7 @@ details[open] > summary::before {
 /* The way out of a group: a strip at the top of the actions bar, drawn only
    while a layer that is in one is being dragged. It stands under the list
    rather than in it, because the list scrolls and a drag held against its
-   bottom edge does not reliably scroll it -- wiki issue 0078. The list is the
+   bottom edge does not reliably scroll it -- t78. The list is the
    item that grows, so the strip's height comes off the list and the buttons
    below it do not move as it appears. */
 .layer-drop-out {

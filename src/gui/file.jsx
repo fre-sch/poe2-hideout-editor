@@ -66,7 +66,7 @@ export default function File() {
 
 /**
  * A file the parser rejects says so, and says where -- a tab that no longer
- * hangs still tells the player nothing. see issues/0002.
+ * hangs still tells the player nothing. see t2.
  */
 function LoadError() {
   if (state.loadError.value === null) return null;

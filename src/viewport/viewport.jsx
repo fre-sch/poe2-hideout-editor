@@ -8,7 +8,7 @@
  * between state and canvas.
  *
  * The container is focusable because the shortcuts are bound to it rather than
- * to the window. see issues/0010.
+ * to the window. see t10.
  */
 
 import { useEffect, useRef } from "preact/hooks";
@@ -145,7 +145,7 @@ function Overlay() {
   const document_ = state.hideoutDocument.value;
   const showLabels = state.showLabels.value;
   // A switch of language asks for another table without changing the document,
-  // so it is a dependency of its own. see issues/0053.
+  // so it is a dependency of its own. see t53.
   const language = state.language.value;
 
   useEffect(() => {
@@ -166,7 +166,7 @@ function Overlay() {
 
 /**
  * That this label's name came from the file, no table naming its hash -- wiki
- * issue 0060. A glyph and not the hash: a label is drawn per doodad at every
+ * t60. A glyph and not the hash: a label is drawn per doodad at every
  * zoom, and ten digits over each of a hundred doodads is a hideout nobody can
  * see. Which hash it is, is the sidebar's to say, where there is room for it
  * and where a title can explain it -- the overlay takes no pointer events, so

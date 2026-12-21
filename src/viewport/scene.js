@@ -394,7 +394,7 @@ export class Scene {
    *
    * Nodes are moved, not replaced: a regenerated doodad is the same kind of
    * thing in a slightly different place, which is `doodads.place`. Building a
-   * few hundred `Konva.Path` nodes per frame of a drag is the cost issues/0041
+   * few hundred `Konva.Path` nodes per frame of a drag is the cost t41
    * was about. Only a change in the *count* adds or destroys any.
    */
   onArrayChanged = (event) => {
@@ -467,7 +467,7 @@ export class Scene {
     if (this.grabbedSelection(event)) return;
 
     // Keyboard shortcuts are bound to the container, not to the window, so it
-    // has to take focus for them to arrive. see issues/0010.
+    // has to take focus for them to arrive. see t10.
     this.container.focus();
     this.bandOrigin = this.stage.konva.getPointerPosition();
     // Settled once for the gesture: a layer cannot be locked or hidden while
@@ -485,7 +485,7 @@ export class Scene {
   /**
    * Whether the left button belongs to the selection rather than to the band,
    * and starts the move if it does. There are no modes, so where the gesture
-   * started is the whole of the answer. see issues/0038.
+   * started is the whole of the answer. see t38.
    *
    * A handle always belongs to it, and so does anywhere inside the box: a
    * selection is moved by grabbing it, not by finding one of its doodads.

@@ -98,7 +98,7 @@ export function create(doodad) {
  * `Konva.Path` walks the path data and samples every curve at a hundred points,
  * and keeps no answer -- while the box measures every selected doodad on every
  * frame of a pan and the rubber band every doodad on every frame of a sweep.
- * see issues/0041.
+ * see t41.
  *
  * Every doodad is the same drawing, so it is measured once at import and
  * `getClientRect` is left with the transform, which differs per doodad.
@@ -158,7 +158,7 @@ function facing(doodad) {
  * Everything a resize did to a node except where it put it.
  *
  * Stretching a selection moves doodads apart and nothing else (see
- * issues/0038), so the scale and shear come off and the rotation goes back to
+ * t38), so the scale and shear come off and the rotation goes back to
  * the doodad's. The rotation is in here because the decomposition producing the
  * shear also turns the node a little; turning is the rotate handle's job.
  */

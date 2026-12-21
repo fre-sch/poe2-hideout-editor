@@ -5,7 +5,7 @@
  * A snapshot, not a truth: the set changes between patches. This is
  * `hideouts/game-export/1.0-essentials.hideout`, Felled Hideout, 2026-12-21,
  * and it agrees with `FixedHideoutDoodadTypes` and `HideoutNPCs` of the 1.0
- * export. see issues/0014, issues/0082.
+ * export. see t14, t82.
  *
  * A forgotten essential is counted, so a stale table warns too early rather
  * than too late -- which is why the warning states the count rather than

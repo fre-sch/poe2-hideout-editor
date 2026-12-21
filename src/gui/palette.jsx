@@ -11,7 +11,7 @@
  *
  * Outside the viewport container, so that typing `g` into the search input
  * cannot align the view to the game -- the shortcuts are bound to that
- * container. see issues/0010, `app.jsx`.
+ * container. see t10, `app.jsx`.
  *
  * Loading a file closes it: a new document may be in another language, which
  * invalidates the table it was loaded with. see `gui/file.jsx`.
@@ -352,7 +352,7 @@ function Entry({ entry }) {
  *
  * Two layer checks and nothing else. Names disagreeing with the table are not
  * among them: the game rejects no name, and a German player reading an English
- * file is the ordinary case. see issues/0057, issues/0059.
+ * file is the ordinary case. see t57, t59.
  *
  * The checks are here rather than at the placement because a doodad placed into
  * a hidden layer appears nowhere. They do not apply to an array, which is being

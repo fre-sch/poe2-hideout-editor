@@ -57,7 +57,7 @@ const KEYWORDS = [
  * Recursive descent over the whole text, with `offset` as the read cursor.
  *
  * Every scanning loop tests for end of input. Without that a truncated string
- * spins forever comparing `undefined` to its terminator. see issues/0002.
+ * spins forever comparing `undefined` to its terminator. see t2.
  */
 class Parser {
   constructor(text) {
@@ -172,7 +172,7 @@ class Parser {
 
   /**
    * Unsigned decimal only. Signs and exponents appear in no observed file.
-   * see issues/0003.
+   * see t3.
    */
   parseNumber() {
     const start = this.offset;
@@ -192,7 +192,7 @@ class Parser {
   /**
    * Escape sequences appear in no observed file and are rejected rather than
    * silently mangled -- a backslash read as a literal would be written back
-   * doubled. see issues/0003.
+   * doubled. see t3.
    */
   parseString() {
     const start = this.offset;

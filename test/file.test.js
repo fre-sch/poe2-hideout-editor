@@ -60,7 +60,7 @@ describe("parse", () => {
 });
 
 describe("parse rejects malformed input", () => {
-  // Each of these hung the browser or passed silently before, wiki issue 0002.
+  // Each of these hung the browser or passed silently before, t2.
   const truncations = {
     "mid string": '{ "hideout_name": "Shrine Hid',
     "mid object": '{ "hideout_name": "Shrine Hideout",',
