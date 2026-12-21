@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as project from "../src/hideout/project.js";
 import { Doodad, HideoutDocument, Layer } from "../src/hideout/model.js";
+import * as gameExport from "./game-export.js";
 
 const SHRINE = `﻿{
   "version": 1,
@@ -373,6 +374,18 @@ describe("the doodad limit", () => {
     document_.doodads.push(new Doodad("Stash", stash, "default"));
 
     expect(project.count(document_).exceeded).toBe(false);
+  });
+});
+
+/** The measurement `src/hideout/essentials.js` is a snapshot of. */
+const ESSENTIALS = gameExport.find("1.0-essentials");
+
+describe.skipIf(!ESSENTIALS)("the essentials export", () => {
+  it("counts none of what the game placed itself", () => {
+    const document_ = HideoutDocument.fromText(gameExport.readText(ESSENTIALS));
+
+    expect(document_.doodads.length).toBeGreaterThan(0);
+    expect(project.count(document_).placed).toBe(0);
   });
 });
 
