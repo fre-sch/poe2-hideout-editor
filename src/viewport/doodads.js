@@ -41,7 +41,7 @@ const SIZE = 6;
  * the outline.
  */
 const COLOR_NORMAL = "#008080";
-const COLOR_SELECTED = "#C0C000";
+export const COLOR_SELECTED = "#C0C000";
 const COLOR_HIGHLIGHTED = "#FF6000";
 const OUTLINE_SELECTED = "#FFFF00";
 const OUTLINE_HIGHLIGHTED = "#FFFFFF";

@@ -11,14 +11,15 @@
 import { describe, expect, it } from "vitest";
 
 import * as colors from "../src/hideout/colors.js";
+import { COLOR_SELECTED } from "../src/viewport/doodads.js";
 
 /**
- * The Oklab lightness of a `#rrggbb`, which is the round trip of what
+ * The Oklab channels of a `#rrggbb`, which is the round trip of what
  * `colors.js` does: the sRGB transfer function undone, then the two published
  * matrices. Written out here rather than exported from the module, so that a
  * mistake in the conversion cannot agree with itself.
  */
-function lightnessOf(color) {
+function toOklab(color) {
   const [red, green, blue] = [1, 3, 5].map((at) =>
     gammaDecode(parseInt(color.slice(at, at + 2), 16) / 255),
   );
@@ -33,7 +34,25 @@ function lightnessOf(color) {
     0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue,
   );
 
-  return 0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short;
+  return [
+    0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+    1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short,
+    0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short,
+  ];
+}
+
+function lightnessOf(color) {
+  return toOklab(color)[0];
+}
+
+/** Degrees between the hues of two colours, the short way around. */
+function hueDistance(one, other) {
+  const [first, second] = [one, other].map((color) => {
+    const [, a, b] = toOklab(color);
+    return (Math.atan2(b, a) * 180) / Math.PI;
+  });
+  const apart = Math.abs(first - second);
+  return Math.min(apart, 360 - apart);
 }
 
 function gammaDecode(channel) {
@@ -83,6 +102,13 @@ describe("generate", () => {
     expect(distance(first, second)).toBeGreaterThan(0.3);
     expect(distance(second, third)).toBeGreaterThan(0.3);
     expect(distance(first, third)).toBeGreaterThan(0.3);
+  });
+
+  it("stays clear of the colour of selected doodads", () => {
+    for (const color of sequence(40)) {
+      // A degree less than the margin, for the rounding to eight bits.
+      expect(hueDistance(color, COLOR_SELECTED)).toBeGreaterThan(34);
+    }
   });
 
   it("steps past a colour already in use", () => {
