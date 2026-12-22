@@ -585,38 +585,23 @@ export class HideoutDocument {
   }
 
   /**
-   * Moves an entry of the outline `offset` places along it, clamped to its ends:
-   * a group moves as its whole run, and an ungrouped layer steps over a
-   * neighbouring group rather than into it.
-   *
-   * Landing between two members would be joining their group, which is what
-   * dragging a row says instead. So the step is over the whole entry.
+   * Moves a layer into a group, or into none for `null`, to stand before the
+   * layer with the id `before`, or last for `null`. see `hideout/layer-drop.js`.
    */
-  moveEntry(index, offset) {
-    const entries = this.layerOutline();
-    if (index < 0 || index >= entries.length) return;
+  placeLayer(id, { group, before }) {
+    const layer = this.findLayer(id);
+    if (!layer) return;
 
-    const to = clamp(index + offset, 0, entries.length - 1);
-    entries.splice(to, 0, ...entries.splice(index, 1));
-    this.layers = entries.flatMap((entry) => entry.layers);
+    layer.group = group;
+    this.layers = placedBefore(this.layers, [layer], before);
+    this.tidyGroups();
   }
 
-  /** Moves a layer `offset` places inside its own group, clamped to the run. */
-  moveInGroup(id, offset) {
-    const members = this.groupOf(id);
-    const from = members.findIndex((layer) => layer.id === id);
-    if (from < 0) return;
-
-    const to = clamp(from + offset, 0, members.length - 1);
-    if (to === from) return;
-
-    // The run is contiguous -- `tidyGroups` is what keeps it so -- so it is
-    // reordered and written back over the slice it occupies.
-    const start = this.layers.indexOf(members[0]);
-    members.splice(to, 0, ...members.splice(from, 1));
-    const layers = [...this.layers];
-    layers.splice(start, members.length, ...members);
-    this.layers = layers;
+  /** Moves a group's layers as one run, `before` as in `placeLayer`. */
+  placeGroup(name, before) {
+    const members = this.layersInGroup(name);
+    this.layers = placedBefore(this.layers, members, before);
+    this.tidyGroups();
   }
 
   /** Moves a layer `offset` places along the list, clamped to its ends. */
@@ -643,6 +628,21 @@ export class HideoutDocument {
     }
     return `layer-${number}`;
   }
+}
+
+/**
+ * The layers with `moving` standing before the one with the id `before`. A
+ * layer that is moving itself is no place to stand, the next one that stays is.
+ */
+function placedBefore(layers, moving, before) {
+  const staying = layers.filter((layer) => !moving.includes(layer));
+  const from = layers.findIndex((layer) => layer.id === before);
+  const next =
+    from < 0
+      ? undefined
+      : layers.slice(from).find((layer) => staying.includes(layer));
+  const index = next === undefined ? staying.length : staying.indexOf(next);
+  return staying.toSpliced(index, 0, ...moving);
 }
 
 function clamp(value, low, high) {
