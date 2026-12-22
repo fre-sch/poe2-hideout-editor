@@ -177,6 +177,13 @@ details[open] > summary::before {
   color: var(--bs-secondary);
 }
 
+/* As high as the title's line, which keeps the sidebar below it in place. */
+.brand-icon {
+  height: 1.2em;
+  margin-right: 0.35em;
+  vertical-align: -0.25em;
+}
+
 /* How a section is worked, under the controls that work it. Written seven times
    over the sidebar and the help modal, in five different spacings, so the
    spacing is settled here rather than at each of them. The same gap either

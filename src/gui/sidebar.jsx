@@ -9,6 +9,9 @@
 // exports, so the bundle carries the string and not the manifest.
 import { version } from "../../package.json";
 
+// The bolder drawing: the title is a line of text high. see icons/.
+import icon from "../../icons/icon-32.svg";
+
 import File from "./file.jsx";
 import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
@@ -20,6 +23,7 @@ export default function Sidebar() {
       {/* A player reports a problem about a build, and a page they have had
           open for a week is a build neither of us can name otherwise. */}
       <h1>
+        <img class="brand-icon" src={icon} alt="" />
         PoE2 Hideout Editor <small class="version-stamp">v{version}</small>
       </h1>
       <hr />
