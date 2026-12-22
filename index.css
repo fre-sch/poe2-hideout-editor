@@ -4,6 +4,7 @@
 :root {
   --bs-body-font-size: 0.9rem;
   --bs-body-font-family: sans-serif;
+  --canvas-background: #000;
 }
 p {
   margin-bottom: 0.5rem;
@@ -18,7 +19,7 @@ html, body {
   height: 100vh;
 }
 body {
-  background-color: #000;
+  background-color: var(--canvas-background);
   color: #DDC;
   font-family: sans-serif;
   overscroll-behavior: none;
@@ -550,10 +551,30 @@ details[open] > summary::before {
 .palette-row {
   cursor: pointer;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   line-height: 1.2;
   margin-bottom: 0.15rem;
   user-select: none;
+}
+.palette-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* The ids telling doodads of one name apart are single long words. */
+  overflow-wrap: anywhere;
+}
+.palette-outline {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  /* As the buttons, which are Bootstrap's small ones. */
+  border-radius: var(--bs-border-radius-sm);
+  background-color: var(--canvas-background);
+  fill: none;
+}
+.palette-outline path {
+  vector-effect: non-scaling-stroke;
 }
 .palette-row:hover {
   background-color: var(--bs-secondary-bg);

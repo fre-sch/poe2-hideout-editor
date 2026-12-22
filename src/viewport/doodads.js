@@ -21,24 +21,14 @@
 
 import Konva from "konva";
 
-import gizmoSource from "../gizmos/doodad.svg?raw";
 import * as colors from "../hideout/colors.js";
 import * as units from "../hideout/units.js";
 import * as variation from "../hideout/variation.js";
+import { GIZMO_ART, GIZMO_ROTATION } from "./look.js";
 
 // Doodad units. Large enough to hit with a mouse at a zoom that shows a whole
 // hideout, small enough that adjacent placements stay distinguishable.
 const SIZE = 6;
-
-/**
- * How far the drawing is turned to face the way the game faces a doodad at
- * `r = 0`. Measured against the game, the only place the answer exists.
- *
- * A fact about the drawing, so it lives here and not in `units.js`. `apply`
- * takes it back off, so a rotation the player never touched is saved as it was
- * read. Redrawing the art pointing another way changes this number alone.
- */
-const GIZMO_ROTATION = -90;
 
 /**
  * doodad gizmo svg fill and stroke are ignored, only shape is used.
@@ -60,7 +50,7 @@ const OUTLINE_HIGHLIGHTED = "#FFFFFF";
 const STROKE = 1;
 const STROKE_HIGHLIGHTED = 3;
 
-const GIZMO = readGizmo(gizmoSource);
+const GIZMO = measuredGizmo(GIZMO_ART);
 
 /**
  * The gizmo, drawn mirrored for a mirrored doodad.
@@ -270,29 +260,8 @@ export function boundingRectangle(nodes) {
  * The gizmo as Konva needs it: one path, the scale that takes its page to
  * `SIZE` doodad units, and the offset that puts the middle of that page on the
  * node's origin.
- *
- * Several paths are joined into one rather than becoming several nodes: path
- * data concatenates, and one node per doodad is one node to colour, hit test
- * and hand the transformer.
- *
- * Only path data and the page are read, so a `transform` is refused rather than
- * quietly dropped -- a drawing program writes one whenever the art is moved.
- * Flatten it into the path.
  */
-function readGizmo(source) {
-  const viewBox = source.match(/\bviewBox="([^"]+)"/);
-  if (!viewBox) throw new Error("gizmo has no viewBox");
-  if (/\btransform="/.test(source)) {
-    throw new Error(
-      "gizmo has a transform, which is not applied; flatten it into the path",
-    );
-  }
-
-  const [left, top, width, height] = viewBox[1].trim().split(/\s+/).map(Number);
-  const paths = [...source.matchAll(/\bd="([^"]+)"/g)].map((match) => match[1]);
-  if (paths.length === 0) throw new Error("gizmo has no path");
-
-  const data = paths.join(" ");
+function measuredGizmo({ data, left, top, width, height }) {
   // The one measurement of the drawing every node then shares, see
   // `Gizmo.getSelfRect`. A throwaway node because parsing path data is what
   // `Konva.Path` is for.

@@ -39,7 +39,7 @@ export function fromDegrees(degrees) {
  * convention, which only the game can answer.
  *
  * The offset that remains belongs to the drawing, not to these units --
- * `GIZMO_ROTATION` in `src/viewport/doodads.js`.
+ * `GIZMO_ROTATION` in `src/viewport/look.js`.
  */
 export function toStage({ x, y }) {
   return { x: y, y: x };
