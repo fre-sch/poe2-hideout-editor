@@ -73,6 +73,26 @@ function sourceOf(doodad) {
 }
 
 /**
+ * The same array with a doodad the palette names as its whole source, or added
+ * to it. It arrives as the first variation and chooses none, as a placed doodad
+ * does.
+ */
+export function withSource(parameters, { hash, name }, adding) {
+  const entry = {
+    hash: Number(hash),
+    name,
+    fv: FIRST_VARIATION,
+    variation: [],
+  };
+  return {
+    ...parameters,
+    source: adding ? [...parameters.source, entry] : [entry],
+  };
+}
+
+const FIRST_VARIATION = 0;
+
+/**
  * An unturned box holding the given doodads.
  *
  * The axes cross over: a box's own x runs across its width and reaches the

@@ -141,6 +141,12 @@ function Shortcuts() {
         row is marked while it is the one being worked on.
       </li>
       <li>
+        <span class="shortcut">Drag a doodad</span> from the palette into the
+        view to place it there, in the layer being worked on. Working on an
+        array, it joins the doodads the array is made of. Working on a group, or
+        on a hidden or locked layer, it goes in a new layer.
+      </li>
+      <li>
         Put layers in the same <span class="shortcut">group</span> to move them
         as one. <span class="shortcut">Drag a layer row</span> onto a group row
         to put it in that group, and onto the strip that appears under the list

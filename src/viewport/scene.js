@@ -9,6 +9,7 @@
  */
 
 import * as state from "../state.js";
+import * as arrayParameters from "../hideout/arrays.js";
 import * as units from "../hideout/units.js";
 import * as arrays from "./arrays.js";
 import * as bounds from "./bounds.js";
@@ -289,27 +290,49 @@ export class Scene {
    * It becomes the selection because placing and then moving is one gesture; a
    * doodad that has to be found again is a doodad placed twice.
    */
-  placeDoodad({ hash, name }) {
+  placeDoodad(entry) {
+    if (!state.hideoutDocument.value) return;
+    this.addDoodad(entry, this.nextPlacement(), state.activeLayer.value);
+  }
+
+  /**
+   * A doodad dragged out of the palette: added to the source of the array being
+   * worked on, or placed where it was dropped, in `landingLayer`.
+   */
+  dropDoodad(entry, event) {
     const hideout = state.hideoutDocument.value;
     if (!hideout) return;
 
+    // The shortcuts follow the drop, as they follow a click. see t10.
+    this.container.focus();
+    this.stage.konva.setPointersPositions(event);
+
+    const active = hideout.findLayer(state.activeLayer.value);
+    const array = active && hideout.findGenerator(active.id);
+    if (array && groups.selectable(active)) {
+      hideout.replaceGenerator(arrayParameters.withSource(array, entry, true));
+      state.arrayEdited(active.id);
+      return;
+    }
+
+    const at = units.fromStage(
+      this.stage.contentAt(this.stage.konva.getPointerPosition()),
+    );
+    this.addDoodad(entry, at, this.landingLayer(hideout).id);
+  }
+
+  addDoodad({ hash, name }, at, layer) {
+    const hideout = state.hideoutDocument.value;
     const doodad = new Doodad(
       name,
-      {
-        hash: Number(hash),
-        ...this.nextPlacement(),
-        r: PLACED_ROTATION,
-        fv: PLACED_VARIATION,
-      },
-      state.activeLayer.value,
+      { hash: Number(hash), ...at, r: PLACED_ROTATION, fv: PLACED_VARIATION },
+      layer,
     );
     hideout.doodads.push(doodad);
     state.doodadCount.value = hideout.doodads.length;
 
-    const node = doodads.create(doodad);
-    this.nodes.push(node);
-    this.showLayers(this.layers);
-    this.selection.set([node]);
+    this.showLayers(hideout.layers);
+    this.selectDoodads([doodad]);
   }
 
   /**
@@ -631,8 +654,8 @@ export class Scene {
   }
 
   /**
-   * The active layer, or a new one, made active, where that could not hold a
-   * selection: an array, a hidden or locked layer, or none while a group is
+   * Where duplicated and dropped doodads go: the active layer, or a new one,
+   * made active, where that could not hold a selection: an array, a hidden or locked layer, or none while a group is
    * worked on.
    */
   landingLayer(hideout) {
