@@ -8,6 +8,9 @@
  * Composed here with the outlines of `bounds.js`, which the data cannot say. A
  * hash in neither is a third thing -- a hideout the game data does not know --
  * see t21.
+ *
+ * Only the types enabled in the game are offered. The others are named, since a
+ * file may be of one. see t102.
  */
 
 import * as bounds from "./bounds.js";
@@ -19,9 +22,16 @@ export class Hideouts {
   /** `data` is a parsed `public/hideouts/{language}.json`. */
   constructor(data) {
     this.language = data.language;
+    const enabled = new Set(data.enabled.map(String));
     this.entries = Object.entries(data.hideouts)
-      .map(([hash, name]) => ({ hash, name, file: bounds.outlineFor(hash) }))
+      .map(([hash, name]) => ({
+        hash,
+        name,
+        file: bounds.outlineFor(hash),
+        enabled: enabled.has(hash),
+      }))
       .sort((one, other) => one.name.localeCompare(other.name));
+    this.enabled = this.entries.filter((entry) => entry.enabled);
     this.byHash = new Map(this.entries.map((entry) => [entry.hash, entry]));
   }
 
@@ -33,8 +43,8 @@ export class Hideouts {
 }
 
 /**
- * Every type offerable for a file of type `hash` named `name`: the ones the
- * table knows, and the file's own first when it is not among them.
+ * Every type offerable for a file of type `hash` named `name`: the enabled
+ * ones, and the file's own first when it is not among them.
  *
  * `hideouts` is the table or `null` -- until the fetch arrives the file's own
  * type is the only one to offer.
@@ -45,8 +55,9 @@ export class Hideouts {
  */
 export function optionsFor(hideouts, hash, name) {
   if (!hideouts) return [own(hash, name, false)];
-  if (hideouts.find(hash)) return hideouts.entries;
-  return [own(hash, name, true), ...hideouts.entries];
+  const known = hideouts.find(hash);
+  if (known?.enabled) return hideouts.enabled;
+  return [known ?? own(hash, name, true), ...hideouts.enabled];
 }
 
 /**

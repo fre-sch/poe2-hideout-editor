@@ -125,7 +125,7 @@ function NewHideout() {
         popover="auto"
         ref={menu}
       >
-        {(types?.entries ?? []).map((type) => (
+        {(types?.enabled ?? []).map((type) => (
           <li>
             <button
               type="button"
