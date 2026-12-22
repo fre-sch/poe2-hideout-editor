@@ -149,40 +149,41 @@ export function editingName(kind, key) {
 }
 
 /**
- * The layer being dragged in the layer list, as `{ id, group }` -- the group it
- * is leaving, or `null` for a layer in none -- and `null` while nothing is being
- * dragged.
- *
- * The list draws itself differently while a drag is on: a member offers a strip
- * at the end of the list to leave its group by. So the drag is a signal and not
- * a property of the row it started on -- the strip is elsewhere. Not stored and
- * not saved, the way `editedName` is not: it is a gesture in progress. See wiki
- * t70.
+ * The row being dragged in the layer list, as `{ layer: id }` or
+ * `{ group: name }`, and `null` while none is. A signal, the strip that leaves a
+ * group being drawn for the drag. see t70, t78.
  */
-export const draggedLayer = signal(null);
+export const draggedRow = signal(null);
 
 /**
- * Where the drag is hovering, as `{ group }` -- a group's name, or `null` for
- * the strip that leaves a group -- and `null` where it is over neither.
+ * Where the dragged row would land, as `hideout/layer-drop.js` answers it, and
+ * `null` where a drop does nothing.
  *
- * A signal because the drag has no hover: `:hover` is not maintained while the
- * pointer is dragging something, so the row that would take the drop has to say
- * so itself.
+ * A signal because `:hover` is not maintained during a drag, so the row showing
+ * the place has to be told.
  */
-export const dropTarget = signal(null);
+export const rowPlace = signal(null);
 
-export function startLayerDrag(id, group) {
-  draggedLayer.value = { id, group };
+export function startRowDrag(row) {
+  draggedRow.value = row;
 }
 
-export function endLayerDrag() {
-  draggedLayer.value = null;
-  dropTarget.value = null;
+export function endRowDrag() {
+  draggedRow.value = null;
+  rowPlace.value = null;
 }
 
-/** Whether the drag is over this drop target, `group` being a name or `null`. */
-export function overDropTarget(group) {
-  return dropTarget.value !== null && dropTarget.value.group === group;
+/** Asked many times a second during a drag, so the same place is not news. */
+export function offerPlace(place) {
+  const mark = rowPlace.value?.mark;
+  if (mark?.row === place?.mark.row && mark?.edge === place?.mark.edge) return;
+  rowPlace.value = place;
+}
+
+/** The edge of this row the dragged one would land on, `null` for none. */
+export function dropEdge(key) {
+  const mark = rowPlace.value?.mark;
+  return mark?.row === key ? mark.edge : null;
 }
 
 export function layersChanged() {

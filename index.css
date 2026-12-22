@@ -12,7 +12,8 @@ p {
 ul {
   margin-bottom: 0;
 }
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100vw;
@@ -20,7 +21,7 @@ html, body {
 }
 body {
   background-color: var(--canvas-background);
-  color: #DDC;
+  color: #ddc;
   font-family: sans-serif;
   overscroll-behavior: none;
   overflow: hidden;
@@ -481,14 +482,24 @@ details[open] > summary::before {
   min-width: 2.2rem;
   text-align: right;
 }
-/* A layer is put in a group by being dropped on it, so the row that would take
-   the drop says so while the drag is over it -- a dashed border rather than a
-   fill, which is what the marks on a picked row already are. It replaces the
-   border the row does not otherwise draw, so nothing shifts under the pointer.
-   Task t70. */
-.layer-drop-over {
+/* Where a dragged row would land: a line between two rows, a frame around the
+   group it would join. Drawn inside the row, so nothing shifts under the
+   pointer. see t70, t111. */
+.layer-drop-before {
+  box-shadow: inset 0 2px 0 var(--bs-info);
+}
+.layer-drop-after {
+  box-shadow: inset 0 -2px 0 var(--bs-info);
+}
+.layer-drop-into {
   outline: 1px dashed var(--bs-info);
   outline-offset: -1px;
+}
+.layer-drop-end::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background-color: var(--bs-info);
 }
 /* The way out of a group: a strip at the top of the actions bar, drawn only
    while a layer that is in one is being dragged. It stands under the list

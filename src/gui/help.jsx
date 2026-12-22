@@ -163,15 +163,19 @@ function Shortcuts() {
       </li>
       <li>
         Put layers in the same <span class="shortcut">group</span> to move them
-        as one. <span class="shortcut">Drag a layer row</span> onto a group row
-        to put it in that group, and onto the strip that appears under the list
-        to take it out again; <span class="shortcut">Add group</span> makes a
-        new group out of the layer being worked on. The group gets a row of its
-        own in the list: pick that row and the box holds every layer of it,
-        arrays included, and moves and turns them together — pick a layer under
-        it and you are working on that layer alone. A group move does not spread
-        doodads out; for that, the selection box and an array's own box are
-        still there.
+        as one. Drag a layer's row onto a group row to put it in that group, and
+        onto the strip that appears under the list to take it out again;{" "}
+        <span class="shortcut">Add group</span> makes a new group out of the
+        layer being worked on. The group gets a row of its own in the list: pick
+        that row and the box holds every layer of it, arrays included, and moves
+        and turns them together — pick a layer under it and you are working on
+        that layer alone. A group move does not spread doodads out; for that,
+        the selection box and an array's own box are still there.
+      </li>
+      <li>
+        <span class="shortcut">Drag a row</span> of the layer list to change the
+        order. A line shows where it lands: between the layers of a group, it
+        joins that group. A group's row brings its layers along.
       </li>
       <li>
         <span class="shortcut">Double-click</span> a layer or group name in the
