@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- 48 pixels and up. The files in public/icons are rendered from these:
+       rsvg-convert -w 192 icons/icon.svg -o public/icons/icon-192.png -->
+<defs>
+<linearGradient id="bubble" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3E0508"/>
+<stop offset="1" stop-color="#8E1216"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E6DABB" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#E6DABB" stop-opacity="0.2"/></linearGradient>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/>
+<path d="M177,138 L177,374" stroke="#000" stroke-width="10" fill="none"/>
+<path d="M335,138 L335,374" stroke="#000" stroke-width="10" fill="none"/>
+<path d="M83,148.4 Q61,194 83,239.6" stroke="#000" stroke-width="10" fill="none" stroke-linecap="round"/></mask>
+</defs>
+<rect width="512" height="512" rx="88" fill="#000000"/>
+<circle cx="256" cy="256" r="195" fill="url(#bubble)" stroke="#2B0406" stroke-width="10"/>
+<ellipse cx="256" cy="163.5" rx="131" ry="92.5" fill="url(#shine)"/>
+<g mask="url(#cut)" fill="#E6DABB" fill-rule="evenodd">
+<path d="M146,118 L223,118 L223,127 Q208,127 208,148 L208,364 Q208,385 223,385 L223,394 L131,394 L131,385 Q146,385 146,364 L146,148 Z"/>
+<path d="M289,118 L366,118 L366,364 L366,394 L289,394 L289,385 Q304,385 304,364 L304,148 Q304,127 289,127 Z"/>
+<path d="M150,118 L119.5,118 C73,118 42,148.4 42,194 C42,239.6 73,270 119.5,270 L150,270 Z M150,139 L150,249 L119.5,249 C104.2,249 94,227 94,194 C94,161 104.2,139 119.5,139 Z"/>
+<path d="M206,246 H306 V270 H206 Z"/>
+<path d="M364,118 L436,118 L470,118 L470,189 L466,189 Q464,139 436,139 L364,139 Z"/>
+<path d="M364,246 L416,246 Q440,246 442,220 L446,220 L446,296 L442,296 Q440,270 416,270 L364,270 Z"/>
+<path d="M364,373 L432,373 Q464,373 466,315 L470,315 L470,394 L364,394 Z"/></g>
+</svg>
