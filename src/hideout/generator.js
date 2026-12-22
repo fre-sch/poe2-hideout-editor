@@ -11,6 +11,7 @@
  *     source      [{hash, name, fv, variation: [index, ...]}]
  *     pick        {source: "cycle" | "random", variation: same}
  *     box           {center, width, height, rotation} the shapes that fill a box
+ *     offset        percent of the doodads' spacing   "ellipse"
  *     ends          {start, end}                      "line", "bezier"
  *     controls      {first, second}                   "bezier"
  *     corners       integer                           "polygon"
@@ -192,7 +193,7 @@ export function boxOfEnds(ends, height) {
 function placements(generator) {
   if (generator.type === "grid") return lattice(generator);
   if (generator.type === "polygon") return alongEdges(generator);
-  return walk(outline(generator), countOf(generator));
+  return walk(outline(generator), countOf(generator), generator.offset);
 }
 
 /**
@@ -381,14 +382,25 @@ function extentOf(values) {
  * on the first. An open one steps by `length / (count - 1)`, so both endpoints
  * carry a doodad; a single point on an open line sits at its start, there being
  * no way for one doodad to be at both ends.
+ *
+ * `offset` slides the points along a closed outline, in percent of a step. An
+ * open one has ends to stand on and no offset.
  */
-function walk({ points, closed }, count) {
+function walk({ points, closed }, count, offset = 0) {
   if (count < 1) return [];
 
   const segments = segmentsOf(points, closed);
   const length = segments.reduce((total, segment) => total + segment.length, 0);
   const step = closed ? length / count : length / Math.max(count - 1, 1);
-  return range(count).map((index) => pointAt(segments, index * step));
+  return range(count).map((index) => {
+    const distance = (index + offset / 100) * step;
+    return pointAt(segments, closed ? wrappedTo(length, distance) : distance);
+  });
+}
+
+/** A distance along a closed outline, brought into its first lap. */
+function wrappedTo(length, distance) {
+  return length > 0 ? ((distance % length) + length) % length : 0;
 }
 
 function segmentsOf(points, closed) {

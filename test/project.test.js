@@ -257,6 +257,7 @@ describe("arrays in a project file", () => {
     source: [{ hash: 279768580, name: "Maraketh Incense Burner", fv: 128 }],
     box: { center: { x: 500, y: 400 }, width: 300, height: 100, rotation: 20 },
     resolution: 7,
+    offset: 35,
     rotation: { base: 5, increment: 0, align: true },
     random: {
       seed: 4242,
