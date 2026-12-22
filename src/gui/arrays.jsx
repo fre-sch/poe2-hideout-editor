@@ -196,6 +196,7 @@ function Shape({ parameters }) {
       )}
       {parameters.type === "polygon" && <Polygon parameters={parameters} />}
       <Resolution parameters={parameters} />
+      {parameters.type === "ellipse" && <Offset offset={parameters.offset} />}
       <PolygonHint parameters={parameters} />
     </details>
   );
@@ -346,6 +347,18 @@ function Resolution({ parameters }) {
         onChange={(y) => update({ resolution: { ...resolution, y } })}
       />
     </>
+  );
+}
+
+/** Lines an ellipse up with other doodads, which turning its box cannot do. */
+function Offset({ offset }) {
+  return (
+    <NumberField
+      label="Offset %"
+      title="Slides the doodads along the ellipse, in percent of the spacing between them. 50 is halfway to the next."
+      value={offset ?? 0}
+      onChange={(offset) => update({ offset })}
+    />
   );
 }
 
@@ -670,13 +683,13 @@ function Footer() {
  * parameters as nothing rather than as `NaN`, which would take the array off the
  * screen. It stays in the field, being what the player typed.
  */
-function NumberField({ label, value, min, step = 1, onChange }) {
+function NumberField({ label, title, value, min, step = 1, onChange }) {
   const typed = useRef(null);
   const text = says(typed.current, value)
     ? typed.current
     : String(shown(value));
   return (
-    <label class="array-field">
+    <label class="array-field" title={title}>
       <span>{label}</span>
       <input
         type="number"

@@ -138,7 +138,8 @@ function sharedVariationsToSource(generator) {
 /** The geometry each type carries, beside the fields all of them carry. */
 const SHAPE_FIELDS = {
   grid: ["box"],
-  ellipse: ["box"],
+  // Absent in a project written before it existed, which reads as no offset.
+  ellipse: ["box", "offset"],
   // `distribution` is "corners" or "edges", and a project written before it
   // existed carries neither -- `generator.js` reads that as "corners", which is
   // what those projects were generated with.
