@@ -12,10 +12,11 @@ import { version } from "../../package.json";
 // The bolder drawing: the title is a line of text high. see icons/.
 import icon from "../../icons/icon-32.svg";
 
-import File from "./file.jsx";
+import File, { LoadError } from "./file.jsx";
 import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
 import { HelpButton } from "./help.jsx";
+import { ProjectNotices } from "./projects.jsx";
 
 export default function Sidebar() {
   return (
@@ -28,6 +29,8 @@ export default function Sidebar() {
       </h1>
       <hr />
       <File />
+      <LoadError />
+      <ProjectNotices />
       <Hideout />
       {/* The layers and the selection, tabbed: see `tabs.jsx`. One section, and
           the section that takes whatever height the fixed ones leave. */}

@@ -16,7 +16,9 @@ import { effect, signal } from "@preact/signals";
 
 /** The loaded document, or `null`. Changes when a file is loaded, not edited. */
 export const hideoutDocument = signal(null);
-export const fileName = signal("");
+
+/** What the open project is called, and the files written from it. */
+export const projectName = signal("");
 
 /** What went wrong loading the last file. A malformed file must say so. */
 export const loadError = signal(null);
@@ -233,8 +235,23 @@ export function requestSelection(doodads) {
   selectionRequest.value = doodads;
 }
 
-/** Whether the doodad palette is up. Loading a file puts it away. */
+/**
+ * Whether the doodad palette or the list of projects is up. They take turns:
+ * the palette is about the open hideout, the list about leaving it.
+ */
 export const showPalette = signal(false);
+export const showProjects = signal(false);
+
+export function togglePalette() {
+  showProjects.value = false;
+  showPalette.value = !showPalette.value;
+}
+
+export function toggleProjects() {
+  showPalette.value = false;
+  showArraySettings.value = false;
+  showProjects.value = !showProjects.value;
+}
 
 /**
  * The id of the layer whose array is being worked on, or `null`. Its handles are
@@ -348,6 +365,65 @@ export const draggedDoodad = signal(null);
 export const band = signal(null);
 
 export const labels = signal([]);
+
+// -- opening and closing ----------------------------------------------------
+
+/** Makes `hideout` the document being edited. */
+export function openDocument(hideout) {
+  hideoutDocument.value = hideout;
+  layers.value = [...hideout.layers];
+  workOnLayer(firstOrdinaryLayer(hideout).id);
+  hideoutType.value = hideout.header.hideout_hash;
+  fileType.value = {
+    hash: hideout.header.hideout_hash,
+    name: hideout.header.hideout_name,
+  };
+  language.value = hideout.header.language;
+  doodadCount.value = hideout.doodads.length;
+  resetGui();
+}
+
+/** Back to what the editor starts with: no document. */
+export function closeDocument() {
+  hideoutDocument.value = null;
+  layers.value = [];
+  activeLayer.value = null;
+  activeGroup.value = null;
+  hideoutType.value = null;
+  fileType.value = null;
+  language.value = null;
+  projectName.value = "";
+  doodadCount.value = 0;
+  resetGui();
+}
+
+/**
+ * What describes the previous document goes with it: the palette is in its
+ * language, an array's handles are one of its arrays', folded groups are its
+ * groups.
+ */
+function resetGui() {
+  loadError.value = null;
+  showPalette.value = false;
+  editArray(null);
+  movingArrays.value = [];
+  collapsedGroups.value = [];
+}
+
+/**
+ * Where new doodads land after a load: the first layer that is not an array.
+ *
+ * An array writes its own doodads and writes over anything else in its layer,
+ * so making one the active layer is a way of losing a doodad the moment a
+ * parameter changes. A project whose every layer is an array falls back to the
+ * first of them, and the palette refuses to place there.
+ */
+function firstOrdinaryLayer(hideout) {
+  const ordinary = hideout.layers.find(
+    (layer) => !hideout.findGenerator(layer.id),
+  );
+  return ordinary ?? hideout.layers[0];
+}
 
 // -- stored preferences -----------------------------------------------------
 //
