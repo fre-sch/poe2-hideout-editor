@@ -18,7 +18,7 @@ import { useEffect } from "preact/hooks";
 import * as state from "../state.js";
 import * as variation from "../hideout/variation.js";
 import { table, loadTable, nameOf, variationsOf } from "../table.js";
-import { UnknownHashMark } from "./buttons.jsx";
+import { MirrorButton, UnknownHashMark } from "./buttons.jsx";
 
 const LIMIT = 20;
 
@@ -82,7 +82,7 @@ function Row({ doodad, fv }) {
     >
       <Name doodad={doodad} />
       <VariationButton doodad={doodad} fv={fv} />
-      <MirrorButton doodad={doodad} fv={fv} />
+      <MirrorButton fv={fv} onClick={() => toggleMirror(doodad)} />
     </li>
   );
 }
@@ -138,28 +138,6 @@ function variationTitle(count) {
 function cycleVariation(doodad, count) {
   doodad.fv = variation.next(doodad.fv, count);
   state.selectionChanged();
-}
-
-/**
- * Mirrored or not, and a click to change it.
- *
- * Offered whatever the table knows, being a bit rather than an index into
- * anything. The button reads as pressed when it is on, so the state is the
- * button's own look and not a second thing to read.
- */
-function MirrorButton({ doodad, fv }) {
-  const mirrored = variation.mirrored(fv);
-  return (
-    <button
-      type="button"
-      class={`btn btn-sm ${mirrored ? "btn-primary" : "btn-outline-secondary"}`}
-      aria-pressed={mirrored}
-      title={mirrored ? "Mirrored. Click to unmirror." : "Click to mirror."}
-      onClick={() => toggleMirror(doodad)}
-    >
-      <i class="bi bi-symmetry-vertical"></i>
-    </button>
-  );
 }
 
 function toggleMirror(doodad) {
