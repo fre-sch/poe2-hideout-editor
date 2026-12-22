@@ -4,7 +4,7 @@
  *
  * Where the editor is explained: prose read once and read past thereafter
  * belongs here rather than over the control it describes, under a heading of
- * its own. see `Layers`, issues/0079.
+ * its own. see `Layers`, t79.
  *
  * It opens by itself the first time, the editor being its mouse gestures and
  * nothing on screen spelling them out. After that it is one keypress away, and
@@ -16,7 +16,7 @@
  * focus trap and Escape.
  *
  * The shortcuts work while the viewport has focus, so clicking it comes first.
- * see issues/0010.
+ * see t10.
  */
 
 import { useEffect, useRef } from "preact/hooks";
@@ -172,6 +172,11 @@ function Shortcuts() {
       <li>
         <span class="shortcut">Del</span> deletes the selection,{" "}
         <span class="shortcut">Esc</span> clears it.
+      </li>
+      <li>
+        <span class="shortcut">d</span> duplicates the selection at the mouse
+        position, into the layer being worked on. Working on an array or a
+        group, or on a hidden or locked layer, it makes a new layer for them.
       </li>
       <li>
         <span class="shortcut">f</span> frames the selection,{" "}

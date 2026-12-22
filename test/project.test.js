@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as project from "../src/hideout/project.js";
 import { Doodad, HideoutDocument, Layer } from "../src/hideout/model.js";
+import * as gameExport from "./game-export.js";
 
 const SHRINE = `﻿{
   "version": 1,
@@ -64,7 +65,7 @@ describe("bake", () => {
   });
 
   /**
-   * What a switch of language costs the file -- wiki issue 0053. The header
+   * What a switch of language costs the file -- t53. The header
    * word is the whole of it: the names are the document's and are copied, never
    * derived, so a file can hold names in two languages and the game reads
    * neither. Switching back is therefore the file it started as.
@@ -81,7 +82,7 @@ describe("bake", () => {
   });
 
   /**
-   * What a change of hideout type costs the file -- wiki issue 0061. The hash
+   * What a change of hideout type costs the file -- t61. The hash
    * and the name that follows it, and nothing else: the doodads stay where the
    * player put them, whichever hideout they are exported into. Changing back is
    * therefore the file it started as.
@@ -197,7 +198,7 @@ describe("project files", () => {
   });
 
   it("round trips the header verbatim", () => {
-    // The editor does not synthesize hideout_name, wiki issue 0009.
+    // The editor does not synthesize hideout_name, t9.
     const loaded = project.parse(
       project.serialize(HideoutDocument.fromText(SHRINE)),
     );
@@ -256,6 +257,7 @@ describe("arrays in a project file", () => {
     source: [{ hash: 279768580, name: "Maraketh Incense Burner", fv: 128 }],
     box: { center: { x: 500, y: 400 }, width: 300, height: 100, rotation: 20 },
     resolution: 7,
+    offset: 35,
     rotation: { base: 5, increment: 0, align: true },
     random: {
       seed: 4242,
@@ -373,6 +375,18 @@ describe("the doodad limit", () => {
     document_.doodads.push(new Doodad("Stash", stash, "default"));
 
     expect(project.count(document_).exceeded).toBe(false);
+  });
+});
+
+/** The measurement `src/hideout/essentials.js` is a snapshot of. */
+const ESSENTIALS = gameExport.find("1.0-essentials");
+
+describe.skipIf(!ESSENTIALS)("the essentials export", () => {
+  it("counts none of what the game placed itself", () => {
+    const document_ = HideoutDocument.fromText(gameExport.readText(ESSENTIALS));
+
+    expect(document_.doodads.length).toBeGreaterThan(0);
+    expect(project.count(document_).placed).toBe(0);
   });
 });
 

@@ -1,31 +1,41 @@
 /**
- * What the viewport draws besides the doodads.
+ * What the viewport draws besides the doodads, toggled from over the canvas.
  *
- * Two toggles. There is nothing to switch between, the selection always
- * carrying its box and handles. see issues/0038.
+ * There is nothing to switch between, the selection always carrying its box and
+ * handles. see t38.
  */
 
+import { footprintsError } from "../footprints.js";
 import * as state from "../state.js";
 
-export default function View() {
+export default function ViewToggles() {
   return (
-    <details class="sidebar-item view-flags" open>
-      <summary>View</summary>
-      <Flag id="show-labels" flag={state.showLabels} label="Show labels" />
-      <Flag id="show-grid" flag={state.showGrid} label="Show grid" />
-    </details>
+    <div class="view-toggles">
+      <Toggle flag={state.showLabels} label="Labels" />
+      <Toggle flag={state.showGrid} label="Grid" />
+      <Toggle
+        flag={state.showOutlines}
+        label="Outlines"
+        title="How much room each doodad takes."
+        error={footprintsError.value}
+      />
+      <Toggle
+        flag={state.showRoofFades}
+        label="Roof fades"
+        title="The outlines of tree crowns the game hides when they block the camera."
+      />
+    </div>
   );
 }
 
 /**
  * A checkbox over a signal. The signals here remember themselves, so a toggle
- * is the whole of it -- see `state.js`.
+ * is the whole of it -- see `state.js`. `error` is why it has nothing to show.
  */
-function Flag({ id, flag, label }) {
+function Toggle({ flag, label, title, error }) {
   return (
-    <div class="form-check">
+    <label class="view-toggle" title={error ? error.message : title}>
       <input
-        id={id}
         class="form-check-input"
         type="checkbox"
         checked={flag.value}
@@ -33,9 +43,8 @@ function Flag({ id, flag, label }) {
           flag.value = event.currentTarget.checked;
         }}
       />
-      <label class="form-check-label" for={id}>
-        {label}
-      </label>
-    </div>
+      {label}
+      {error && <i class="bi bi-exclamation-triangle"></i>}
+    </label>
   );
 }

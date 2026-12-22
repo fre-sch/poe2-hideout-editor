@@ -11,7 +11,7 @@ const stage = { width: () => 100, height: () => 50 };
 describe("visible", () => {
   /**
    * The doodad and not its name: what a label reads is the table's answer or
-   * the file's, and the overlay asks that when it renders -- wiki issue 0059.
+   * the file's, and the overlay asks that when it renders -- t59.
    */
   it("labels a doodad inside the canvas, at its pixel position", () => {
     const stash = node("Stash", 12.4, 30.6);

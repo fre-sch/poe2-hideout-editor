@@ -14,7 +14,7 @@
  *
  * The box is `transform.Box` rather than a plain `Konva.Transformer`: it
  * measures itself once a frame, refuses to flip, and snaps its rotation. see
- * `transform.js`, and issues/0041 for what the plain one costs on a pan.
+ * `transform.js`, and t41 for what the plain one costs on a pan.
  *
  * A line and a Bézier carry ends instead of a box, and get a handle per point
  * they hold. Which handles are up is read off the parameters rather than the

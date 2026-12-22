@@ -3,7 +3,7 @@
  *
  * There is no mode: `Konva.Transformer` takes a list of nodes and re-parents
  * nothing, so the selection carries its box. see
- * decisions/transform-control-reparenting, issues/0038.
+ * decisions/transform-control-reparenting, t38.
  *
  * Resizing moves doodads, it does not resize them. A doodad has no scale, so a
  * scaled gizmo would lie about what will be saved. What the anchors are good
@@ -14,7 +14,7 @@
  *
  * `Box` is the transformer, `Transform` is what it does to a selection of
  * doodads. `viewport/arrays.js` needs the first and none of the second. see
- * issues/0034.
+ * t34.
  */
 
 import Konva from "konva";
@@ -75,13 +75,13 @@ function floor(size) {
  * What every box in the editor agrees about, whatever it holds.
  *
  * The array's box takes the same snaps and the same refusal to flip as the
- * selection's: the same gesture on the same screen. see issues/0034.
+ * selection's: the same gesture on the same screen. see t34.
  */
 const BOX_DEFAULTS = {
   rotationSnaps: ROTATION_SNAPS,
   rotationSnapTolerance: ROTATION_SNAP_TOLERANCE,
   // Mirroring would leave every gizmo pointing the way it was while the
-  // arrangement turned inside out, and a doodad has no mirror to save.
+  // arrangement turned inside out. A doodad is mirrored from the sidebar.
   flipEnabled: false,
   // Stretching one axis is the point of having the anchors at all, so the
   // corners are free too; Shift is Konva's own way to ask for the ratio.
@@ -98,7 +98,7 @@ const BOX_DEFAULTS = {
  *
  * Konva remeasures for every node whose absolute transform changed, and one pan
  * changes all of them at once -- ten selected doodads measured the box ten
- * times a frame, each walking all ten nodes. see issues/0041. Those asks
+ * times a frame, each walking all ten nodes. see t41. Those asks
  * describe one frame, so the first schedules the work and the rest are it.
  *
  * A frame and not a timer: the callback runs before the browser paints, so the
@@ -259,6 +259,9 @@ export class Transform extends EventTarget {
    * and resizing an array's box changes its spacing -- one gesture cannot mean
    * both, so while anything is riding the box moves and turns only. see
    * decisions/layer-groups.
+   *
+   * A single doodad has no spacing to stretch, and its box is one gizmo wide:
+   * the anchors would only pile up over it. see t86.
    */
   setNodes(nodes, riders = []) {
     for (const node of [...this.nodes, ...this.riders]) {
@@ -274,8 +277,13 @@ export class Transform extends EventTarget {
       node.draggable(true);
     }
     this.konva.nodes(all);
-    this.konva.resizeEnabled(riders.length === 0);
+    this.konva.resizeEnabled(nodes.length > 1 && riders.length === 0);
     this.konva.visible(all.length > 0);
+  }
+
+  /** Whether anything is being dragged, turned or resized right now. */
+  get busy() {
+    return Konva.isDragging() || Konva.isTransforming();
   }
 
   /** Whether a node is one the box would move. */

@@ -22,7 +22,7 @@ const DIRECTORY = path.resolve(
  * `AlpineTest` was mangled by hand and imported, to measure what the game
  * checks: the names are empty strings, `hideout_name` is the French name of a
  * different hideout, and `language` says German. The game accepted it, which is
- * the measurement -- wiki issue 0057.
+ * the measurement -- t57.
  *
  * So it is a fixture for what a reader must survive, not for what a writer must
  * reproduce. Byte identity is a promise about the game's own output, and this

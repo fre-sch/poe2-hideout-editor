@@ -3,7 +3,7 @@
  *
  * Two kinds of test here, and the second kind is the point. The first states
  * the rules -- counts, endpoints, corners, arc length, the lattice, the frame
- * -- in the terms wiki/issues/0032-hideout-array-generator-math.md accepts
+ * -- in the terms t32 accepts
  * them. The second is the golden tests: fixed parameters and a fixed seed
  * against the exact doodads they produce. A project file stores parameters and
  * not doodads, so the math is part of the file format and a change to it moves
@@ -421,11 +421,20 @@ describe("ellipse", () => {
     return total;
   }
 
-  function arcSteps(width, height, count) {
-    const radii = { x: width / 2, y: height / 2 };
-    const doodads = generator.generate(
-      array({ type: "ellipse", box: box(width, height), resolution: count }),
+  function ellipse(width, height, count, parameters = {}) {
+    return generator.generate(
+      array({
+        type: "ellipse",
+        box: box(width, height),
+        resolution: count,
+        ...parameters,
+      }),
     );
+  }
+
+  function arcSteps(width, height, count, parameters) {
+    const radii = { x: width / 2, y: height / 2 };
+    const doodads = ellipse(width, height, count, parameters);
     const angles = doodads.map((doodad) => {
       const point = local(doodad);
       const angle = Math.atan2(point.y / radii.y, point.x / radii.x);
@@ -453,6 +462,47 @@ describe("ellipse", () => {
     for (const step of steps) {
       expect(step / steps[0]).toBeCloseTo(1, 2);
     }
+  });
+
+  describe("offset", () => {
+    const align = { rotation: { base: 0, increment: 0, align: true } };
+
+    function placed(offset) {
+      return ellipse(6000, 2000, 12, { ...align, offset });
+    }
+
+    function fields(doodads) {
+      return doodads.map(({ x, y, r }) => ({ x, y, r }));
+    }
+
+    it("puts doodads halfway to the next at 50", () => {
+      const between = fields(ellipse(6000, 2000, 24, align));
+      expect(fields(placed(50))).toEqual(
+        between.filter((_, index) => index % 2 === 1),
+      );
+    });
+
+    it("puts every doodad on the next at 100, on the one before at -100", () => {
+      const [first, ...rest] = fields(placed(0));
+      const last = rest.at(-1);
+      expect(fields(placed(100))).toEqual([...rest, first]);
+      expect(fields(placed(-100))).toEqual([last, first, ...rest.slice(0, -1)]);
+    });
+
+    it("goes round as often as it is told to", () => {
+      expect(fields(placed(1230))).toEqual(fields(placed(30)));
+    });
+
+    it("is none where a project has none", () => {
+      expect(fields(placed(undefined))).toEqual(fields(placed(0)));
+    });
+
+    it("leaves the ellipse where it is", () => {
+      const parameters = { type: "ellipse", box: box(6000, 2000) };
+      expect(generator.outline({ ...parameters, offset: 30 })).toEqual(
+        generator.outline(parameters),
+      );
+    });
   });
 });
 
@@ -666,7 +716,7 @@ describe("variation", () => {
   });
 
   /**
-   * Wiki issue 0051. The list is the doodad's, so two doodads with different art
+   * Task t51. The list is the doodad's, so two doodads with different art
    * are drawn as their own variations and never as each other's -- which is the
    * file the game rejected.
    */
@@ -986,7 +1036,7 @@ describe("golden", () => {
       { hash: 2, x: 1036, y: 396, r: 56763, fv: 131 },
       { hash: 1, x: 1163, y: 539, r: 59210, fv: 1 },
     ],
-    // Moved 2026-08-09 with wiki issue 0035, deliberately: a polygon's doodads
+    // Moved 2026-08-09 with t35, deliberately: a polygon's doodads
     // are dealt to its edges instead of walked round its perimeter, so that a
     // corner carries one exactly rather than nearly.
     polygon: [

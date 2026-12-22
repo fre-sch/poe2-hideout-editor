@@ -30,7 +30,7 @@ export function fromDegrees(degrees) {
  * Position, file to stage: the axes swap, nothing else.
  *
  * Matches the bounds SVGs, drawn with svg `x` from doodad `y` and svg `y` from
- * doodad `x` -- the convention every tool in `scripts/` writes. SVG and Konva
+ * doodad `x` -- the convention every tool in `poe2-hideout-editor-tools` writes. SVG and Konva
  * share y-down pixel space, so a bounds trace lands on its own outline. Any
  * further flip or rotation takes it off.
  *
@@ -39,7 +39,7 @@ export function fromDegrees(degrees) {
  * convention, which only the game can answer.
  *
  * The offset that remains belongs to the drawing, not to these units --
- * `GIZMO_ROTATION` in `src/viewport/doodads.js`.
+ * `GIZMO_ROTATION` in `src/viewport/look.js`.
  */
 export function toStage({ x, y }) {
   return { x: y, y: x };

@@ -12,7 +12,7 @@
  *
  * Every control takes the value it draws as a prop: `@preact/signals` skips a
  * render when no prop changed by reference and no signal read has changed, and
- * a parameter is mutated inside the document. see issues/0042.
+ * a parameter is mutated inside the document. see t42.
  */
 
 import { useEffect, useRef } from "preact/hooks";
@@ -196,6 +196,7 @@ function Shape({ parameters }) {
       )}
       {parameters.type === "polygon" && <Polygon parameters={parameters} />}
       <Resolution parameters={parameters} />
+      {parameters.type === "ellipse" && <Offset offset={parameters.offset} />}
       <PolygonHint parameters={parameters} />
     </details>
   );
@@ -346,6 +347,18 @@ function Resolution({ parameters }) {
         onChange={(y) => update({ resolution: { ...resolution, y } })}
       />
     </>
+  );
+}
+
+/** Lines an ellipse up with other doodads, which turning its box cannot do. */
+function Offset({ offset }) {
+  return (
+    <NumberField
+      label="Offset %"
+      title="Slides the doodads along the ellipse, in percent of the spacing between them. 50 is halfway to the next."
+      value={offset ?? 0}
+      onChange={(offset) => update({ offset })}
+    />
   );
 }
 
@@ -603,11 +616,11 @@ function PickButton({ label, mode, value, onChange }) {
  * The variations are the row's because they are the doodad's -- a torch and a
  * brazier have their own art and their own count of it, and one list for the
  * array meant the indices of whichever doodad had the fewest, and an array
- * could place a variation a doodad does not have. see issues/0051.
+ * could place a variation a doodad does not have. see t51.
  */
 function SourceRow({ entry, index, only, chosen }) {
   // The table's name for the hash, or the one the source was stored with, which
-  // is what the doodads are written with. see issues/0059, issues/0060.
+  // is what the doodads are written with. see t59, t60.
   const name = nameOf(entry);
   return (
     <li class="mb-1">
@@ -670,13 +683,13 @@ function Footer() {
  * parameters as nothing rather than as `NaN`, which would take the array off the
  * screen. It stays in the field, being what the player typed.
  */
-function NumberField({ label, value, min, step = 1, onChange }) {
+function NumberField({ label, title, value, min, step = 1, onChange }) {
   const typed = useRef(null);
   const text = says(typed.current, value)
     ? typed.current
     : String(shown(value));
   return (
-    <label class="array-field">
+    <label class="array-field" title={title}>
       <span>{label}</span>
       <input
         type="number"

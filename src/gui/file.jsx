@@ -10,13 +10,21 @@
  * Loading takes both, told apart by content rather than name -- a player who
  * picked the file has already said which it is.
  *
+ * Or no file at all: a new hideout of a chosen type, its essentials laid out by
+ * `hideout/scratch.js`. see t87, t88.
+ *
  * Saving serializes the document and goes nowhere near the viewport: what is on
  * the canvas and what is in the file are the same doodads. see
  * decisions/transform-control-reparenting.
  */
 
-import * as state from "../state.js";
+import { useEffect, useRef, useState } from "preact/hooks";
+
+import * as outlines from "../outlines.js";
 import * as project from "../hideout/project.js";
+import * as scratch from "../hideout/scratch.js";
+import * as state from "../state.js";
+import * as table from "../table.js";
 import { HideoutDocument } from "../hideout/model.js";
 
 export default function File() {
@@ -30,7 +38,8 @@ export default function File() {
           <span class="text-body">{state.fileName.value}</span>
         </span>
       </summary>
-      <div class="d-flex gap-1 mb-1">
+      <div class="file-buttons">
+        <NewHideout />
         <label class="btn btn-primary btn-sm" role="button">
           <i class="bi bi-folder2-open"></i> Load
           <input type="file" accept=".hideout,.json" hidden onChange={load} />
@@ -55,9 +64,10 @@ export default function File() {
         </button>
       </div>
       <p class="usage-text">
-        Load takes a `.hideout` or a saved project. Export writes the game's
-        file, from the visible layers. Save project writes the editor's, from
-        all of them.
+        New starts a hideout of the type chosen, its essentials laid out around
+        the map device. Load takes a `.hideout` or a saved project. Export
+        writes the game's file, from the visible layers. Save project writes the
+        editor's, from all of them.
       </p>
       <LoadError />
     </details>
@@ -66,13 +76,92 @@ export default function File() {
 
 /**
  * A file the parser rejects says so, and says where -- a tab that no longer
- * hangs still tells the player nothing. see issues/0002.
+ * hangs still tells the player nothing. see t2.
  */
 function LoadError() {
   if (state.loadError.value === null) return null;
   return (
     <p class="text-danger mt-2 mb-0">{`${state.loadError.value.message}`}</p>
   );
+}
+
+/**
+ * A button opening a menu of the hideout types. The types are named in English,
+ * the language a new hideout is written in, whatever the loaded document's.
+ *
+ * The menu is a native popover: Bootstrap's dropdown needs Bootstrap's
+ * JavaScript, which is not loaded, and a popover closes on a click outside and
+ * on Escape by itself.
+ */
+function NewHideout() {
+  const [types, setTypes] = useState(null);
+  const menu = useRef(null);
+  useEffect(() => {
+    table
+      .hideoutsIn("English")
+      .then(setTypes)
+      .catch((error) => (state.loadError.value = error));
+  }, []);
+
+  const choose = (type) => {
+    menu.current.hidePopover();
+    startNew(type);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm dropdown-toggle"
+        popovertarget="new-hideout-menu"
+        disabled={!types}
+        onClick={(event) => placeUnder(menu.current, event.currentTarget)}
+        title="A new hideout of a chosen type, its essentials laid out around the map device."
+      >
+        <i class="bi bi-file-earmark-plus"></i> New
+      </button>
+      <ul
+        id="new-hideout-menu"
+        class="dropdown-menu new-hideout-menu"
+        popover="auto"
+        ref={menu}
+      >
+        {(types?.entries ?? []).map((type) => (
+          <li>
+            <button
+              type="button"
+              class="dropdown-item new-hideout-type"
+              onClick={() => choose(type)}
+            >
+              {type.name}
+              {type.file ? null : <span class="no-outline">no outline</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/**
+ * A popover opens in the middle of the window. Runs on the click, which comes
+ * before the popover opens.
+ */
+function placeUnder(menu, button) {
+  const below = button.getBoundingClientRect();
+  menu.style.top = `${below.bottom + MENU_GAP}px`;
+  menu.style.left = `${below.left}px`;
+  menu.style.maxHeight = `${window.innerHeight - below.bottom - 4 * MENU_GAP}px`;
+}
+
+const MENU_GAP = 2;
+
+async function startNew(type) {
+  try {
+    const hideout = scratch.hideout(type, await outlines.ringsOf(type.hash));
+    open(hideout, `${type.name}.hideout`);
+  } catch (error) {
+    state.loadError.value = error;
+  }
 }
 
 async function load(event) {
@@ -88,31 +177,36 @@ async function load(event) {
       ? project.parse(text)
       : HideoutDocument.fromText(text);
 
-    state.hideoutDocument.value = hideout;
-    state.layers.value = [...hideout.layers];
-    state.workOnLayer(firstOrdinaryLayer(hideout).id);
-    state.fileName.value = file.name;
-    state.hideoutType.value = hideout.header.hideout_hash;
-    state.fileType.value = {
-      hash: hideout.header.hideout_hash,
-      name: hideout.header.hideout_name,
-    };
-    state.language.value = hideout.header.language;
-    state.doodadCount.value = hideout.doodads.length;
-    state.loadError.value = null;
-    // A loaded file resets the GUI. The palette in particular describes one
-    // document -- its table is the document's language, and its names have been
-    // checked against the document's own -- so a palette that survived a load
-    // would be describing the previous file.
-    state.showPalette.value = false;
-    // And an array's handles and settings with it, for the same reason: they
-    // describe one array of one document.
-    state.editArray(null);
-    // Folded groups are the previous document's groups.
-    state.collapsedGroups.value = [];
+    open(hideout, file.name);
   } catch (error) {
     state.loadError.value = error;
   }
+}
+
+/** Makes `hideout` the document being edited, as if read from `fileName`. */
+function open(hideout, fileName) {
+  state.hideoutDocument.value = hideout;
+  state.layers.value = [...hideout.layers];
+  state.workOnLayer(firstOrdinaryLayer(hideout).id);
+  state.fileName.value = fileName;
+  state.hideoutType.value = hideout.header.hideout_hash;
+  state.fileType.value = {
+    hash: hideout.header.hideout_hash,
+    name: hideout.header.hideout_name,
+  };
+  state.language.value = hideout.header.language;
+  state.doodadCount.value = hideout.doodads.length;
+  state.loadError.value = null;
+  // A loaded file resets the GUI. The palette in particular describes one
+  // document -- its table is the document's language, and its names have been
+  // checked against the document's own -- so a palette that survived a load
+  // would be describing the previous file.
+  state.showPalette.value = false;
+  // And an array's handles and settings with it, for the same reason: they
+  // describe one array of one document.
+  state.editArray(null);
+  // Folded groups are the previous document's groups.
+  state.collapsedGroups.value = [];
 }
 
 /**

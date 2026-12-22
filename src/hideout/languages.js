@@ -1,8 +1,8 @@
 /**
  * The languages the editor has tables for, and how each one is spelled.
  *
- * Built from `public/languages.json`, written by `scripts/editor_data.py`. see
- * issues/0055. A hardcoded list would be a second copy of what is on disk.
+ * Built from `public/languages.json`, written by `poe2-hideout-editor-tools/editor_data.py`. see
+ * t55. A hardcoded list would be a second copy of what is on disk.
  *
  * Three of the ten spellings are measured, the other seven are the data
  * exporter's column headers. see specifications/game-facts, "Names and

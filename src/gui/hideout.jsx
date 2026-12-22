@@ -4,16 +4,16 @@
  *
  * The name shown is the game data's name for the file's `hideout_hash` in the
  * document's language, and the file's own `hideout_name` where no table names
- * the hash. see issues/0021.
+ * the hash. see t21.
  *
  * The hideout type is the document's: choosing one writes `hideout_hash` and
  * the name that follows it, and the viewport's outline follows the hash. see
- * issues/0061. Passing the header through verbatim (see issues/0009) is what a
+ * t61. Passing the header through verbatim (see t9) is what a
  * load and a save do, and never promised the type cannot be changed.
  *
  * The language is the document's too: it is exported, and switching it is how a
  * player reads a hideout somebody else exported in their own words. see
- * issues/0053. It changes which tables are read; the names in the document are
+ * t53. It changes which tables are read; the names in the document are
  * left as they arrived.
  */
 
@@ -86,11 +86,11 @@ export default function Hideout() {
 
 /**
  * The table's name for the document's type, or the file's own where no table
- * names the hash. see issues/0059.
+ * names the hash. see t59.
  *
  * Reads `state.hideoutType` and not the header: the signal is `hideout_hash` in
  * a form that can be subscribed to, and a name rendered from the field goes
- * stale the moment the type is changed. see issues/0062.
+ * stale the moment the type is changed. see t62.
  */
 function HideoutName() {
   const header = state.hideoutDocument.value.header;
@@ -125,7 +125,7 @@ function warningOf(count) {
 
 /**
  * Every hideout type the game has, and the file's own first where the data
- * knows nothing about its hash. see issues/0007. The list comes from the type
+ * knows nothing about its hash. see t7. The list comes from the type
  * the file arrived as and stays put whatever is chosen, so returning to the
  * hideout they actually own is the same gesture as leaving it.
  */
@@ -143,22 +143,10 @@ function TypeSelect() {
       onChange={selectType}
     >
       {options.map((option) => (
-        <option value={option.hash}>{label(option)}</option>
+        <option value={option.hash}>{hideouts.labelOf(option)}</option>
       ))}
     </select>
   );
-}
-
-/**
- * The three things an entry can be, which the player has to be able to tell
- * apart: a type with an outline, a type nobody has traced yet -- 76 of the 83 --
- * and a hash no table names at all, which is named by the file and by nothing
- * else. The last says which hash, since that is all there is to report with.
- */
-function label(option) {
-  if (option.unknown) return `${option.name} (unknown hash ${option.hash})`;
-  if (option.file) return option.name;
-  return `${option.name} (no outline)`;
 }
 
 /**

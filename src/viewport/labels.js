@@ -2,7 +2,7 @@
  * Doodad names, as DOM elements over the canvas.
  *
  * Where each one goes, and which doodad it is for. What it is *called* is
- * `palette.nameFor`'s (see issues/0059), and the table arrives after the file,
+ * `palette.nameFor`'s (see t59), and the table arrives after the file,
  * so a label carries its doodad and the overlay asks -- one subscription rather
  * than a rebuild of every label whenever a table lands.
  *
@@ -10,7 +10,7 @@
  * into the stage.
  *
  * A rebuild is asked for only when the view or the doodads moved, and several
- * asks in one frame collapse into one. see issues/0010.
+ * asks in one frame collapse into one. see t10.
  */
 
 /** Dispatches nothing; it calls `publish` with the list to render. */

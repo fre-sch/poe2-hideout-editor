@@ -18,6 +18,7 @@ import * as select from "./select.js";
 import * as transform from "./transform.js";
 import { Doodad } from "../hideout/model.js";
 import { Labels } from "./labels.js";
+import { Outlines } from "./outlines.js";
 import { Stage } from "./stage.js";
 
 const SELECT_BUTTON = 0;
@@ -63,6 +64,10 @@ export class Scene {
     this.transform.addEventListener("begin", this.onMoveBegun);
     this.transform.addEventListener("moving", this.onMoving);
     this.transform.addEventListener("changed", this.onMoved);
+
+    // First in the layer, `groups.sync` raising every group over it.
+    this.outlines = new Outlines(this.stage.doodads);
+    this.stage.doodads.add(this.outlines);
 
     this.arrays = new arrays.Gizmo(this.stage.overlay);
     this.arrays.addEventListener("changed", this.onArrayChanged);
@@ -269,6 +274,11 @@ export class Scene {
     if (node !== null) doodads.setHighlighted(node, true);
   }
 
+  /** Draws doodads edited in place, whose nodes read `fv` as they draw. */
+  redrawDoodads() {
+    this.stage.doodads.batchDraw();
+  }
+
   /**
    * Places a doodad the palette named, and selects it.
    *
@@ -394,7 +404,7 @@ export class Scene {
    *
    * Nodes are moved, not replaced: a regenerated doodad is the same kind of
    * thing in a slightly different place, which is `doodads.place`. Building a
-   * few hundred `Konva.Path` nodes per frame of a drag is the cost issues/0041
+   * few hundred `Konva.Path` nodes per frame of a drag is the cost t41
    * was about. Only a change in the *count* adds or destroys any.
    */
   onArrayChanged = (event) => {
@@ -460,6 +470,11 @@ export class Scene {
     this.stage.showGrid(enabled);
   }
 
+  /** `{ footprints, enabled, roofFades }`, see `Outlines.show`. */
+  showOutlines(shown) {
+    this.outlines.show(shown);
+  }
+
   // -- rubber band ----------------------------------------------------------
 
   onBandStart = (event) => {
@@ -467,7 +482,7 @@ export class Scene {
     if (this.grabbedSelection(event)) return;
 
     // Keyboard shortcuts are bound to the container, not to the window, so it
-    // has to take focus for them to arrive. see issues/0010.
+    // has to take focus for them to arrive. see t10.
     this.container.focus();
     this.bandOrigin = this.stage.konva.getPointerPosition();
     // Settled once for the gesture: a layer cannot be locked or hidden while
@@ -485,7 +500,7 @@ export class Scene {
   /**
    * Whether the left button belongs to the selection rather than to the band,
    * and starts the move if it does. There are no modes, so where the gesture
-   * started is the whole of the answer. see issues/0038.
+   * started is the whole of the answer. see t38.
    *
    * A handle always belongs to it, and so does anywhere inside the box: a
    * selection is moved by grabbing it, not by finding one of its doodads.
@@ -577,6 +592,62 @@ export class Scene {
     state.selection.value = this.selection.nodes.map((node) => node.doodad);
   };
 
+  // -- duplicating ----------------------------------------------------------
+
+  /**
+   * Copies of the selected doodads at the pointer, which become the selection.
+   * Nothing while the pointer is not over the viewport.
+   */
+  duplicateSelection() {
+    const originals = this.selection.nodes;
+    if (originals.length === 0) return;
+    if (state.band.value !== null || this.transform.busy) return;
+    const pointer = this.stage.pointerInView();
+    if (!pointer) return;
+
+    const hideout = state.hideoutDocument.value;
+    const copies = hideout.duplicateDoodads(
+      originals.map((node) => node.doodad),
+      this.wayTo(pointer, originals),
+      this.landingLayer(hideout).id,
+    );
+    state.doodadCount.value = hideout.doodads.length;
+    this.showLayers(hideout.layers);
+    this.selectDoodads(copies);
+  }
+
+  /**
+   * How far the nodes are from a point on screen, in doodad units, measured from
+   * the middle of them as seen there. Rounded once for all of them, which keeps
+   * their arrangement.
+   */
+  wayTo(point, nodes) {
+    const middle = select.middleOf(
+      nodes.map((node) => node.getAbsolutePosition()),
+    );
+    const from = units.fromStageExact(this.stage.contentAt(middle));
+    const to = units.fromStageExact(this.stage.contentAt(point));
+    return { x: Math.round(to.x - from.x), y: Math.round(to.y - from.y) };
+  }
+
+  /**
+   * The active layer, or a new one, made active, where that could not hold a
+   * selection: an array, a hidden or locked layer, or none while a group is
+   * worked on.
+   */
+  landingLayer(hideout) {
+    const active = hideout.findLayer(state.activeLayer.value);
+    const isArray = Boolean(active && hideout.findGenerator(active.id));
+    if (groups.selectable(active, isArray)) return active;
+
+    const layer = hideout.addLayer(`Layer ${hideout.layers.length + 1}`);
+    state.workOnLayer(layer.id);
+    state.movingArrays.value = [];
+    state.editArray(null);
+    state.layersChanged();
+    return layer;
+  }
+
   // -- keyboard -------------------------------------------------------------
 
   onKeyDown = (event) => {
@@ -586,6 +657,11 @@ export class Scene {
         break;
       case "Escape":
         this.selection.clear();
+        break;
+      case "d":
+        // Ctrl+D is the browser's, and a held key is one duplicate.
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event.repeat) this.duplicateSelection();
         break;
       case "f":
         this.stage.fit(doodads.boundingRectangle(this.selection.nodes));

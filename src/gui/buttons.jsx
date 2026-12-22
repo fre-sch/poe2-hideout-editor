@@ -50,7 +50,7 @@ export const UNKNOWN_HASH_TITLE =
 
 /**
  * What a name that came from the file rather than from the table is marked
- * with, wherever the sidebar names a doodad. see issues/0060.
+ * with, wherever the sidebar names a doodad. see t60.
  *
  * The hash, being the only other identity the doodad has and the one thing a
  * player can look it up by; the wording is the hideout type selector's. Muted

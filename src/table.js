@@ -9,14 +9,14 @@
  *
  * Beside `state.js` rather than in `gui/`: the labels over the canvas name
  * doodads too, and the selection asks how many variations a doodad has without
- * the palette ever being opened. see issues/0042, issues/0059.
+ * the palette ever being opened. see t42, t59.
  *
  * The generated files are static assets rather than source, so they are fetched
  * and not imported -- one file per language. Fetching is why this is not in
- * `hideout/`, which is framework-free. see issues/0011.
+ * `hideout/`, which is framework-free. see t11.
  *
  * A table that has not arrived is not an error and stops nothing: every reader
- * has an answer without it. see issues/0059.
+ * has an answer without it. see t59.
  */
 
 import { signal } from "@preact/signals";
@@ -38,7 +38,7 @@ export const hideoutsError = signal(null);
 
 /**
  * The manifest of languages there are tables for, or `null`, and what went
- * wrong fetching it. The selector's list (see issues/0053), one file for the
+ * wrong fetching it. The selector's list (see t53), one file for the
  * whole session rather than one per document.
  */
 export const languages = signal(null);
@@ -80,6 +80,15 @@ export async function loadHideouts(document_) {
   }
 }
 
+/**
+ * The hideout types named in one language, for a new hideout. Not
+ * `hideouts`: that one is the loaded document's, and a new hideout is chosen
+ * beside it. see t87.
+ */
+export async function hideoutsIn(language) {
+  return new Hideouts(await fetchLanguage("hideouts", language));
+}
+
 /** The manifest, fetched once. Which languages exist does not change. */
 export async function loadLanguages() {
   if (languages.value) return;
@@ -107,7 +116,7 @@ export function entryOf(doodad) {
  * What to call a doodad, wherever one is named: the sidebar's selection rows,
  * an array's source list, the labels over the canvas. Reading the signal is
  * what puts the table's word in place of the file's when the table arrives, and
- * what follows a switch of language. see issues/0059, issues/0053.
+ * what follows a switch of language. see t59, t53.
  */
 export function nameOf(doodad) {
   return palette.nameFor(table.value?.palette, doodad);
@@ -115,7 +124,7 @@ export function nameOf(doodad) {
 
 /**
  * Whether that name came from the file for want of a table entry, which is what
- * the mark beside it says. see issues/0060. It follows the table and not the
+ * the mark beside it says. see t60. It follows the table and not the
  * document: a hash named by a regenerated table loses its mark and changes
  * nothing else.
  */

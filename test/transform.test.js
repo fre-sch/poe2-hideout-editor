@@ -1,17 +1,24 @@
 /**
- * The floor under a resize.
+ * The floor under a resize, and which selections get resize anchors.
  *
- * The rest of `viewport/transform.js` is a Konva `Transformer` and its events,
- * which need a canvas to exercise. This does not: it is the arithmetic that
+ * The gestures of `viewport/transform.js` are Konva `Transformer` events, which
+ * need a canvas to exercise. The floor does not: it is the arithmetic that
  * decides how far an anchor may be dragged, and it is the one part where being
- * wrong loses a player's arrangement for good -- see wiki issue 0038. The
+ * wrong loses a player's arrangement for good -- see t38. The
  * points are in the box's own space, where the box spans `0..width` across and
  * `0..height` down.
+ *
+ * Konva builds a transformer without a canvas too, so which anchors a
+ * selection gets is asked of a real one. see t86.
  */
 
 import { describe, expect, it } from "vitest";
 
-import { clamped } from "../src/viewport/transform.js";
+import Konva from "konva";
+
+import { Doodad } from "../src/hideout/model.js";
+import * as doodads from "../src/viewport/doodads.js";
+import { Transform, clamped } from "../src/viewport/transform.js";
 
 const BOX = { width: 300, height: 100 };
 
@@ -65,5 +72,163 @@ describe("clamped", () => {
     expect(clamped("middle-left", tiny, { x: 4, y: 0 }).x).toBe(0);
     expect(clamped("middle-right", tiny, { x: 6, y: 0 }).x).toBe(10);
     expect(clamped("middle-right", tiny, { x: 80, y: 0 }).x).toBe(80);
+  });
+});
+
+describe("Transform resize anchors", () => {
+  // `Box.update` waits for a frame; a node test has none, and draws nothing.
+  globalThis.requestAnimationFrame ??= () => 0;
+  globalThis.cancelAnimationFrame ??= () => {};
+
+  const doodad = () => new Konva.Rect({ width: 10, height: 10 });
+  const selecting = (nodes, riders) => {
+    const transform = new Transform(new Konva.Group());
+    transform.setNodes(nodes, riders);
+    return transform.konva.resizeEnabled();
+  };
+
+  it("are off for a single doodad", () => {
+    expect(selecting([doodad()])).toBe(false);
+  });
+
+  it("are on for several doodads", () => {
+    expect(selecting([doodad(), doodad()])).toBe(true);
+  });
+
+  it("are off while anything rides along", () => {
+    expect(selecting([doodad(), doodad()], [doodad()])).toBe(false);
+  });
+});
+
+/**
+ * Every gesture on a selection has to come out the same whichever of its
+ * doodads are mirrored. The gestures run through Konva's own fitting, which is
+ * where a negative scale used to come back as another rotation. see t43.
+ */
+describe("Transform on mirrored doodads", () => {
+  const MIRROR = 0x80;
+  const PLACES = [
+    { x: 100, y: 100, r: 0 },
+    { x: 160, y: 120, r: 9000 },
+    { x: 130, y: 190, r: 40000 },
+    { x: 180, y: 210, r: 58301 },
+  ];
+  const SELECTIONS = {
+    "all mirrored": [true, true, true, true],
+    mixed: [true, false, false, true],
+    "one mirrored": [false, false, true, false],
+  };
+
+  function select(places, mirrored, view) {
+    const selected = places.map(
+      (place, index) =>
+        new Doodad("Chest", {
+          hash: 1,
+          ...place,
+          fv: 2 | (mirrored[index] ? MIRROR : 0),
+        }),
+    );
+    // The view is turned and zoomed, as the stage is.
+    const group = new Konva.Group(view);
+    const nodes = selected.map(doodads.create);
+    group.add(...nodes);
+    // Konva leaves nodes off a stage alone, and a stage needs a browser.
+    const canvas = { batchDraw() {} };
+    for (const node of nodes) node.getStage = () => canvas;
+    const layer = new Konva.Group();
+    layer.getLayer = () => canvas;
+    const transform = new Transform(layer);
+    transform.setNodes(nodes);
+    return { selected, nodes, transform };
+  }
+
+  /** One gesture in `steps`, the box refitted from where it stands each time. */
+  function gesture({ transform }, anchor, fit, steps = 5) {
+    const box = transform.konva;
+    box._movingAnchorName = anchor;
+    transform.begin();
+    for (let step = 0; step < steps; step++) {
+      box.forceUpdate();
+      const { x, y, width, height, rotation } = box._getNodeRect();
+      box._fitNodesInto(fit({ x, y, width, height, rotation }), { step });
+    }
+    box._movingAnchorName = null;
+    transform.commit();
+  }
+
+  const stretch = (across, down) => (box) => ({
+    ...box,
+    width: box.width * across,
+    height: box.height * down,
+  });
+  const turn = (angle) => (box) => {
+    const centre = {
+      x:
+        box.x +
+        (box.width / 2) * Math.cos(box.rotation) -
+        (box.height / 2) * Math.sin(box.rotation),
+      y:
+        box.y +
+        (box.width / 2) * Math.sin(box.rotation) +
+        (box.height / 2) * Math.cos(box.rotation),
+    };
+    const at = { x: box.x - centre.x, y: box.y - centre.y };
+    return {
+      ...box,
+      x: centre.x + at.x * Math.cos(angle) - at.y * Math.sin(angle),
+      y: centre.y + at.x * Math.sin(angle) + at.y * Math.cos(angle),
+      rotation: box.rotation + angle,
+    };
+  };
+
+  const GESTURES = {
+    "stretching a corner": ["bottom-right", stretch(1.2, 1.1)],
+    "stretching one side": ["middle-right", stretch(1.3, 1)],
+    "squeezing from the top left": ["top-left", stretch(0.9, 0.85)],
+    turning: ["rotater", turn(0.3)],
+  };
+  const VIEW = { rotation: 45, scaleX: 3, scaleY: 3 };
+
+  function outcome(places, mirrored, [anchor, fit]) {
+    const held = select(places, mirrored, VIEW);
+    gesture(held, anchor, fit);
+    return {
+      places: held.selected.map(({ x, y, r }) => ({ x, y, r })),
+      variations: held.selected.map(({ fv }) => fv),
+      scales: held.nodes.map((node) => node.scale()),
+    };
+  }
+
+  for (const [gestureName, how] of Object.entries(GESTURES)) {
+    for (const [selectionName, mirrored] of Object.entries(SELECTIONS)) {
+      it(`${gestureName}: ${selectionName} comes out as unmirrored`, () => {
+        const plain = outcome(PLACES, [], how);
+        const result = outcome(PLACES, mirrored, how);
+
+        expect(plain.places).not.toEqual(PLACES);
+        expect(result.places).toEqual(plain.places);
+        expect(result.scales).toEqual(plain.scales);
+        expect(result.variations).toEqual(
+          mirrored.map((bit) => (bit ? 0x82 : 2)),
+        );
+      });
+    }
+  }
+
+  it("stretching leaves every rotation alone", () => {
+    const { places } = outcome(
+      PLACES,
+      SELECTIONS.mixed,
+      GESTURES["stretching a corner"],
+    );
+    expect(places.map(({ r }) => r)).toEqual(PLACES.map(({ r }) => r));
+  });
+
+  it("turning a single doodad: mirrored comes out as unmirrored", () => {
+    const one = PLACES.slice(1, 2);
+    const plain = outcome(one, [false], GESTURES.turning);
+
+    expect(outcome(one, [true], GESTURES.turning).places).toEqual(plain.places);
+    expect(plain.places[0].r).not.toBe(one[0].r);
   });
 });

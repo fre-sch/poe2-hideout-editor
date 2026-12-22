@@ -85,7 +85,7 @@ describe("apply", () => {
   });
 
   /**
-   * The acceptance criterion from wiki issue 0018: a quarter turn on screen is
+   * The acceptance criterion from t18: a quarter turn on screen is
    * exactly a quarter turn in the file, and turning back lands on exactly the
    * original. The criterion was written as `r + 16384`; it is `r - 16384`,
    * because the game counts `r` the other way round -- the size of the step is
@@ -134,7 +134,7 @@ describe("apply", () => {
 });
 
 /**
- * The whole of "scaling moves doodads apart", wiki issue 0038. The transformer
+ * The whole of "scaling moves doodads apart", t38. The transformer
  * writes a scale, a rotation and a position onto a node; only the position is
  * a doodad's to keep.
  */
@@ -180,7 +180,7 @@ describe("unscale", () => {
 });
 
 /**
- * The layer's colour on the doodads in it, wiki issue 0063. What a node wears
+ * The layer's colour on the doodads in it, t63. What a node wears
  * at rest is the layer's; the other two states are the editor's own and outdraw
  * it, or the player could not see what they are doing.
  */
@@ -286,5 +286,57 @@ describe("boundingRectangle", () => {
     expect(box.x + box.width).toBeGreaterThan(60);
     expect(box.y).toBeLessThan(10);
     expect(box.y + box.height).toBeGreaterThan(30);
+  });
+});
+
+describe("drawing a mirrored doodad", () => {
+  /** What the drawing asks of a canvas before its path begins. */
+  function drawn(node) {
+    const calls = [];
+    const context = new Proxy(
+      {},
+      {
+        get:
+          (_, name) =>
+          (...values) =>
+            calls.push([name, ...values]),
+      },
+    );
+    node.getSceneFunc().call(node, context);
+    return calls
+      .slice(
+        0,
+        calls.findIndex(([name]) => name === "beginPath"),
+      )
+      .map(([name]) => name);
+  }
+
+  it("mirrors the drawing for the mirror bit and for nothing else", () => {
+    const of = (fv) => drawn(doodads.create(doodad({ x: 0, y: 0, fv })));
+
+    expect(of(0x80)).toEqual(["translate", "scale"]);
+    expect(of(0x83)).toEqual(["translate", "scale"]);
+    expect(of(3)).toEqual([]);
+  });
+
+  it("follows the bit as the sidebar changes it", () => {
+    const edited = doodad({ x: 0, y: 0, fv: 0 });
+    const node = doodads.create(edited);
+
+    edited.fv = 0x80;
+    expect(drawn(node)).toEqual(["translate", "scale"]);
+    edited.fv = 0;
+    expect(drawn(node)).toEqual([]);
+  });
+
+  // A negative scale is what `Konva.Transformer` cannot carry. see t43.
+  it("leaves the node as an unmirrored one", () => {
+    const at = { x: 3, y: 4, r: 9000 };
+    const plain = doodads.create(doodad({ ...at, fv: 0 }));
+    const mirrored = doodads.create(doodad({ ...at, fv: 0x80 }));
+
+    expect(mirrored.getTransform().getMatrix()).toEqual(
+      plain.getTransform().getMatrix(),
+    );
   });
 });

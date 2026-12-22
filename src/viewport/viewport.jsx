@@ -8,11 +8,13 @@
  * between state and canvas.
  *
  * The container is focusable because the shortcuts are bound to it rather than
- * to the window. see issues/0010.
+ * to the window. see t10.
  */
 
 import { useEffect, useRef } from "preact/hooks";
 
+import ViewToggles from "../gui/view.jsx";
+import { footprints, loadFootprints } from "../footprints.js";
 import * as state from "../state.js";
 import { loadTable, nameOf, unknownHash } from "../table.js";
 import { Scene } from "./scene.js";
@@ -26,10 +28,14 @@ export default function Viewport() {
   const hideoutType = state.hideoutType.value;
   const showLabels = state.showLabels.value;
   const showGrid = state.showGrid.value;
+  const showOutlines = state.showOutlines.value;
+  const showRoofFades = state.showRoofFades.value;
+  const loadedFootprints = footprints.value;
   const editedArray = state.editedArray.value;
   const movingArrays = state.movingArrays.value;
   const arrayEdit = state.arrayEdit.value;
   const selectionRequest = state.selectionRequest.value;
+  const doodadEdited = state.doodadEdited.value;
   const hoveredDoodad = state.hoveredDoodad.value;
   const placementRequest = state.placementRequest.value;
 
@@ -81,12 +87,26 @@ export default function Viewport() {
   useEffect(() => {
     scene.current.showGrid(showGrid);
   }, [showGrid]);
+  // Turned off, or with nothing to draw, nobody pays for the download.
+  useEffect(() => {
+    if (hideout && showOutlines) loadFootprints();
+  }, [hideout, showOutlines]);
+  useEffect(() => {
+    scene.current.showOutlines({
+      footprints: loadedFootprints,
+      enabled: showOutlines,
+      roofFades: showRoofFades,
+    });
+  }, [loadedFootprints, showOutlines, showRoofFades]);
   // Each request is a fresh array, so asking twice for the same doodads runs
   // twice -- which is what a player pressing the button twice means.
   useEffect(() => {
     if (selectionRequest === null) return;
     scene.current.selectDoodads(selectionRequest);
   }, [selectionRequest]);
+  useEffect(() => {
+    scene.current.redrawDoodads();
+  }, [doodadEdited]);
   // `null` is a value here and not "nothing asked for": it is the pointer having
   // left the row, and putting the doodad back is the whole of it.
   useEffect(() => {
@@ -106,6 +126,7 @@ export default function Viewport() {
       <div class="viewport-stage" ref={container} tabIndex={0} />
       <Band />
       <Overlay />
+      <ViewToggles />
     </div>
   );
 }
@@ -145,7 +166,7 @@ function Overlay() {
   const document_ = state.hideoutDocument.value;
   const showLabels = state.showLabels.value;
   // A switch of language asks for another table without changing the document,
-  // so it is a dependency of its own. see issues/0053.
+  // so it is a dependency of its own. see t53.
   const language = state.language.value;
 
   useEffect(() => {
@@ -166,7 +187,7 @@ function Overlay() {
 
 /**
  * That this label's name came from the file, no table naming its hash -- wiki
- * issue 0060. A glyph and not the hash: a label is drawn per doodad at every
+ * t60. A glyph and not the hash: a label is drawn per doodad at every
  * zoom, and ten digits over each of a hundred doodads is a hideout nobody can
  * see. Which hash it is, is the sidebar's to say, where there is room for it
  * and where a title can explain it -- the overlay takes no pointer events, so

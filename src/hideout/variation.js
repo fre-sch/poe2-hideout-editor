@@ -2,9 +2,8 @@
  * A doodad's `fv` field: a variation index in the low seven bits, a mirror flag
  * in bit seven. see specifications/hideout-file-format.
  *
- * Nothing here draws. Every doodad is the same gizmo whatever its `fv` says
- * (see decisions/2d-rendering-with-konva), so a variation is a number the
- * sidebar shows and the file carries.
+ * Nothing here draws. The viewport picks a doodad's outline by its variation, see
+ * `footprints.js`.
  */
 
 const MIRROR = 0x80;

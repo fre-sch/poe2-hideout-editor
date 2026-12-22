@@ -116,7 +116,7 @@ const GENERATOR_FIELDS = [
  * A project written before variations were the source doodad's carries one list
  * for the whole array in `random.variation`. Read as those indices for every
  * source doodad, then dropped, so a variation comes from one place. see
- * issues/0051.
+ * t51.
  *
  * An entry that already has a list keeps it, so this is safe to run on every
  * `Generator` rather than only on a file being read.
@@ -138,7 +138,8 @@ function sharedVariationsToSource(generator) {
 /** The geometry each type carries, beside the fields all of them carry. */
 const SHAPE_FIELDS = {
   grid: ["box"],
-  ellipse: ["box"],
+  // Absent in a project written before it existed, which reads as no offset.
+  ellipse: ["box", "offset"],
   // `distribution` is "corners" or "edges", and a project written before it
   // existed carries neither -- `generator.js` reads that as "corners", which is
   // what those projects were generated with.
@@ -178,7 +179,7 @@ export function shapeOf(parameters) {
 export class HideoutDocument {
   /**
    * `header` is whatever the file said, kept verbatim. The hideout type the
-   * viewport draws bounds for must not reach back into it. see issues/0009.
+   * viewport draws bounds for must not reach back into it. see t9.
    */
   constructor(header, doodads, layers, generators = []) {
     this.header = header;
@@ -216,6 +217,12 @@ export class HideoutDocument {
    */
   static fromText(text) {
     const { doodads, ...header } = file.parse(text);
+    return HideoutDocument.fromFields(header, doodads);
+  }
+
+  /** The same from a header and `[name, fields]` pairs, as `file.parse`
+   *  returns them. */
+  static fromFields(header, doodads) {
     const layer = new Layer({
       id: "default",
       name: header.hideout_name || "Hideout",
@@ -388,7 +395,7 @@ export class HideoutDocument {
   /**
    * The doodads an export writes: the same walk, over the visible layers only.
    *
-   * Hiding reaches the export and `locked` does not, see issues/0026. The
+   * Hiding reaches the export and `locked` does not, see t26. The
    * document and the project file keep the hidden layers; the export omits
    * them.
    */
@@ -471,6 +478,23 @@ export class HideoutDocument {
       ),
     ];
     return copy;
+  }
+
+  /**
+   * Copies of doodads in the layer `id`, each `by` away from its original, and
+   * answered with in the same order.
+   */
+  duplicateDoodads(doodads, by, id) {
+    const copies = doodads.map((doodad) => {
+      const fields = doodad.toFields();
+      return new Doodad(
+        doodad.name,
+        { ...fields, x: fields.x + by.x, y: fields.y + by.y },
+        id,
+      );
+    });
+    this.doodads = [...this.doodads, ...copies];
+    return copies;
   }
 
   /** The generator the layer carries, or `undefined` for an ordinary layer. */

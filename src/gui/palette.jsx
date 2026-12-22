@@ -11,7 +11,7 @@
  *
  * Outside the viewport container, so that typing `g` into the search input
  * cannot align the view to the game -- the shortcuts are bound to that
- * container. see issues/0010, `app.jsx`.
+ * container. see t10, `app.jsx`.
  *
  * Loading a file closes it: a new document may be in another language, which
  * invalidates the table it was loaded with. see `gui/file.jsx`.
@@ -30,7 +30,14 @@ import { signal } from "@preact/signals";
 import * as state from "../state.js";
 import { INCLUDE, EXCLUDE } from "../hideout/palette.js";
 import { sourceDoodad } from "./arrays.jsx";
+import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
+import {
+  GIZMO_ART,
+  GIZMO_ROTATION,
+  GRID_MINOR_COLOR,
+  VIEW_ROTATION,
+} from "../viewport/look.js";
 
 /**
  * What the player is looking for. Kept across openings, because closing the
@@ -96,6 +103,9 @@ export function DoodadPalette() {
   useEffect(() => {
     if (shown && document_) loadTable(document_);
   }, [shown, document_, language]);
+  useEffect(() => {
+    if (shown) loadFootprints();
+  }, [shown]);
 
   if (!shown) return null;
   return (
@@ -333,18 +343,66 @@ function Entry({ entry }) {
       title={entry.id}
       onDblClick={(event) => chose(entry, event.shiftKey)}
     >
-      <span>
-        {entry.name}
-        {entry.distinguisher && (
-          <span class="palette-mark"> {entry.distinguisher}</span>
+      <OutlinePreview hash={entry.hash} />
+      <div class="palette-text">
+        <span>
+          {entry.name}
+          {entry.distinguisher && (
+            <span class="palette-mark"> {entry.distinguisher}</span>
+          )}
+        </span>
+        {entry.variations > 1 && (
+          <span class="palette-mark">{entry.variations} variants</span>
         )}
-      </span>
-      {entry.variations > 1 && (
-        <span class="palette-mark">{entry.variations} variants</span>
-      )}
-      {entry.hideout && <span class="palette-hideout">{entry.hideout}</span>}
+        {entry.hideout && <span class="palette-hideout">{entry.hideout}</span>}
+      </div>
     </li>
   );
+}
+
+/**
+ * The outline of the first variation, as it lies in the view when placed, or
+ * the marker the canvas draws for a doodad without one. An outline fills its
+ * square, so it tells the shape and not the size. see t98.
+ */
+function OutlinePreview({ hash }) {
+  const { paths, viewBox, transform } = previewOf(hash);
+  return (
+    <svg
+      class="palette-outline"
+      viewBox={viewBox}
+      stroke={GRID_MINOR_COLOR}
+      aria-hidden="true"
+    >
+      <g transform={transform}>
+        {paths.map((path) => (
+          <path d={path} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function previewOf(hash) {
+  // Which doodads have none is not known before the outlines have arrived.
+  if (!footprints.value && !footprintsError.value) return NO_PREVIEW;
+
+  const outline = footprints.value?.preview(hash, VIEW_ROTATION);
+  if (!outline) return MARKER;
+  return { ...outline, transform: `rotate(${VIEW_ROTATION})` };
+}
+
+const NO_PREVIEW = { paths: [] };
+const MARKER = markerPreview(GIZMO_ART);
+
+/** The marker turned about the middle of its page, which is the doodad. */
+function markerPreview({ data, left, top, width, height }) {
+  const middle = `${left + width / 2} ${top + height / 2}`;
+  return {
+    paths: [data],
+    viewBox: `${left} ${top} ${width} ${height}`,
+    transform: `rotate(${VIEW_ROTATION + GIZMO_ROTATION} ${middle})`,
+  };
 }
 
 /**
@@ -352,7 +410,7 @@ function Entry({ entry }) {
  *
  * Two layer checks and nothing else. Names disagreeing with the table are not
  * among them: the game rejects no name, and a German player reading an English
- * file is the ordinary case. see issues/0057, issues/0059.
+ * file is the ordinary case. see t57, t59.
  *
  * The checks are here rather than at the placement because a doodad placed into
  * a hidden layer appears nowhere. They do not apply to an array, which is being

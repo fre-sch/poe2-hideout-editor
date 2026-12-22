@@ -228,7 +228,7 @@ const names = (palette, wanted) =>
     .flatMap((group) => group.entries.map((entry) => entry.name));
 
 /**
- * The display rule of wiki issue 0059: the table answers for a hash it knows,
+ * The display rule of t59: the table answers for a hash it knows,
  * and the file answers for the rest. The document is never rewritten either
  * way -- what is asserted here is what a player is shown.
  */
@@ -266,7 +266,7 @@ describe("nameFor", () => {
 
 /**
  * Which of `nameFor`'s two branches answered, which is what the interface marks
- * a doodad with -- wiki issue 0060. It is a question about the table and not
+ * a doodad with -- t60. It is a question about the table and not
  * about the document, so it says nothing while there is no table.
  */
 describe("unknownHash", () => {
@@ -299,11 +299,11 @@ describe("unknownHash", () => {
 
 /**
  * Counts are not asserted here. What the tables offer is the blacklist's to
- * decide -- see `scripts/editor_data.py` -- and a suite that goes red
+ * decide -- see `poe2-hideout-editor-tools/editor_data.py` -- and a suite that goes red
  * because a category was dropped on purpose is a suite that has to be edited
  * to say yes. What is asserted is what must hold whatever the blacklist says.
- * The measurements live in wiki/issues/0030-scripts-doodad-palette-data.md and
- * wiki/issues/0054-scripts-doodad-table-names-every-hash.md.
+ * The measurements live in t30 and
+ * t54.
  */
 describe("the generated tables", () => {
   it("holds every placeable doodad under a category header", () => {
@@ -413,7 +413,7 @@ describe("the generated tables", () => {
   /**
    * The data is the current name and a file is as current as its export. Both
    * of these were renamed in game, and taking the older exports as the truth
-   * cost the palette two doodads it offers -- wiki issue 0057.
+   * cost the palette two doodads it offers -- t57.
    */
   it("names a renamed doodad the way the data does", () => {
     const palette = new Palette(table("English"));
@@ -423,7 +423,7 @@ describe("the generated tables", () => {
     expect(palette.find(1023253651).placeable).toBe(true);
   });
 
-  /** The blacklist of `scripts/editor_data.py`, seen from this end. */
+  /** The blacklist of `poe2-hideout-editor-tools/editor_data.py`, seen from this end. */
   it("offers nothing the game marks as not for use, and still names it", () => {
     const palette = new Palette(table("English"));
     const marked = (entries) =>
@@ -441,7 +441,7 @@ describe("the generated tables", () => {
  *
  * It is a claim about the generated tables and about nothing a player does. The
  * editor used to make the same comparison at every load and refuse the palette
- * over it, which is what wiki issue 0059 took out: the game reads the hashes,
+ * over it, which is what t59 took out: the game reads the hashes,
  * so a name that disagrees costs an import nothing. What is left is here, where
  * a table generated wrong is caught by the exports rather than by a player.
  *
@@ -457,7 +457,7 @@ describe("the generated tables", () => {
 /**
  * The one hash the exports hold that nothing in the data names: `The Hooded
  * One`, in four community exports, held by no row of `MtxTypes` in any prefix.
- * See wiki/issues/0056-scripts-the-hashes-the-table-cannot-name.md.
+ * See t56.
  *
  * It is enumerated because there is no rule to state -- a hash the data does
  * not have is not a category of anything. The pets that used to sit beside it
@@ -467,16 +467,22 @@ describe("the generated tables", () => {
 const UNNAMED = new Set([4210047056]);
 
 /**
- * What a doodad used to be called, per hash. A file exported before a rename
- * carries the old name and is not a damaged file -- the two NPC decorations
- * below were renamed in game, and the five exports still calling them by the
- * old names are the five downloaded from elsewhere. See
- * wiki/issues/0057-hideout-names-are-not-validated-and-old-files-hold-old-names.md.
+ * What a doodad used to be called, per hash, in any language. A file exported
+ * before a rename carries the old name and is not a damaged file. See
+ * t57,
+ * and t82 for the bench.
  */
 const SUPERSEDED = new Map([
   ["1023253651", ["Atalui, Blood Priestess"]], // now Zelina
   ["2204408127", ["Ketzuli, Architect of Time"]], // now Zolin
+  [
+    "3263423625", // now Forgemaster's Bench
+    ["Reforging Bench", "Établi de reforgeage", "Umschiedewerkbank"],
+  ],
 ]);
+
+const superseded = (hash, name) =>
+  (SUPERSEDED.get(String(hash)) ?? []).includes(name);
 
 /**
  * The doodads this table calls something else, one report per hash -- a hideout
@@ -520,8 +526,7 @@ describe.skipIf(skipExports)(
             palette.find(doodad.hash),
           );
           const disagreed = disagreements(palette, document_.doodads).filter(
-            (report) =>
-              !(SUPERSEDED.get(report.hash) ?? []).includes(report.name),
+            (report) => !superseded(report.hash, report.name),
           );
           const pets = mtxTypes.petHashes();
           const unnamed = document_.doodads
@@ -541,12 +546,12 @@ describe.skipIf(skipExports)(
 );
 
 /**
- * The measurement a switch of language rests on -- wiki issue 0053. The three
+ * The measurement a switch of language rests on -- t53. The three
  * `felled_*` exports are one hideout exported from an English, a French and a
  * German client, so the German names for the English file's doodads are known:
  * they are the German file's own, doodad for doodad.
  *
- * It is the display rule of wiki issue 0059 read across two files rather than
+ * It is the display rule of t59 read across two files rather than
  * one. What a switch does is hand `nameFor` another table, and this is what
  * that has to be worth.
  */
@@ -570,10 +575,13 @@ describe.skipIf(
       const theirs = others[index].doodads;
 
       expect(reference.doodads).toHaveLength(theirs.length);
-      const switched = reference.doodads.map((doodad, position) => [
-        nameFor(palette, doodad),
-        theirs[position].name,
-      ]);
+      const switched = reference.doodads
+        .map((doodad, position) => [
+          nameFor(palette, doodad),
+          theirs[position].name,
+          doodad.hash,
+        ])
+        .filter(([, wanted, hash]) => !superseded(hash, wanted));
 
       expect(switched.filter(([shown, wanted]) => shown !== wanted)).toEqual(
         [],

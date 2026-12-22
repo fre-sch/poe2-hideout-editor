@@ -7,8 +7,8 @@
  * decisions/transform-control-reparenting.
  *
  * Every doodad draws as the same gizmo, `src/gizmos/doodad.svg`, turned to face
- * the way the doodad does -- no doodad geometry is reachable. see
- * decisions/2d-rendering-with-konva.
+ * the way the doodad does. How much room it takes is drawn under it, see
+ * `outlines.js`.
  *
  * The gizmo is drawn art rather than code, so how a doodad looks is an SVG
  * edit. Imported rather than fetched because it is source under `src/`.
@@ -21,23 +21,14 @@
 
 import Konva from "konva";
 
-import gizmoSource from "../gizmos/doodad.svg?raw";
 import * as colors from "../hideout/colors.js";
 import * as units from "../hideout/units.js";
+import * as variation from "../hideout/variation.js";
+import { GIZMO_ART, GIZMO_ROTATION } from "./look.js";
 
 // Doodad units. Large enough to hit with a mouse at a zoom that shows a whole
 // hideout, small enough that adjacent placements stay distinguishable.
 const SIZE = 6;
-
-/**
- * How far the drawing is turned to face the way the game faces a doodad at
- * `r = 0`. Measured against the game, the only place the answer exists.
- *
- * A fact about the drawing, so it lives here and not in `units.js`. `apply`
- * takes it back off, so a rotation the player never touched is saved as it was
- * read. Redrawing the art pointing another way changes this number alone.
- */
-const GIZMO_ROTATION = -90;
 
 /**
  * doodad gizmo svg fill and stroke are ignored, only shape is used.
@@ -59,10 +50,50 @@ const OUTLINE_HIGHLIGHTED = "#FFFFFF";
 const STROKE = 1;
 const STROKE_HIGHLIGHTED = 3;
 
-const GIZMO = readGizmo(gizmoSource);
+const GIZMO = measuredGizmo(GIZMO_ART);
+
+/**
+ * The gizmo, drawn mirrored for a mirrored doodad.
+ *
+ * Mirrored in the drawing and never on the node: `Konva.Transformer` cannot tell
+ * a negative scale from a half turn, so one on the node would come back from a
+ * gesture as another rotation. Position, rotation and scale mean the same for
+ * every doodad, and a selection may mix both kinds. see t43.
+ */
+class Gizmo extends Konva.Path {
+  constructor(doodad, config) {
+    super(config);
+    this.doodad = doodad;
+  }
+
+  _sceneFunc(context) {
+    if (variation.mirrored(this.doodad.fv)) {
+      // The game mirrors along the doodad's own x before it turns it, which is
+      // across the drawing.
+      context.translate(2 * GIZMO.offsetX, 0);
+      context.scale(-1, 1);
+    }
+    super._sceneFunc(context);
+  }
+
+  /**
+   * How far the gizmo reaches on its own page.
+   *
+   * `Konva.Path` walks the path data and samples every curve at a hundred
+   * points, and keeps no answer -- while the box measures every selected doodad
+   * on every frame of a pan and the rubber band every doodad on every frame of a
+   * sweep. see t41.
+   *
+   * Every doodad is the same drawing, so it is measured once at import and
+   * `getClientRect` is left with the transform, which differs per doodad.
+   */
+  getSelfRect() {
+    return variation.mirrored(this.doodad.fv) ? GIZMO.mirroredRect : GIZMO.rect;
+  }
+}
 
 export function create(doodad) {
-  const node = new Konva.Path({
+  const node = new Gizmo(doodad, {
     data: GIZMO.data,
     // Scaled to `SIZE` and offset onto the middle of its page, so that a
     // rotation turns the doodad about itself rather than swinging it around a
@@ -82,29 +113,12 @@ export function create(doodad) {
     perfectDrawEnabled: false,
     shadowForStrokeEnabled: false,
   });
-  node.getSelfRect = gizmoSelfRect;
-  node.doodad = doodad;
   node.color = COLOR_NORMAL;
   node.outline = colors.outline(COLOR_NORMAL);
   node.selected = false;
   node.highlighted = false;
   place(node);
   return node;
-}
-
-/**
- * How far the gizmo reaches on its own page.
- *
- * `Konva.Path` walks the path data and samples every curve at a hundred points,
- * and keeps no answer -- while the box measures every selected doodad on every
- * frame of a pan and the rubber band every doodad on every frame of a sweep.
- * see issues/0041.
- *
- * Every doodad is the same drawing, so it is measured once at import and
- * `getClientRect` is left with the transform, which differs per doodad.
- */
-function gizmoSelfRect() {
-  return GIZMO.rect;
 }
 
 /**
@@ -118,7 +132,7 @@ export function apply(node) {
   const position = units.fromStage(node.position());
   node.doodad.x = position.x;
   node.doodad.y = position.y;
-  node.doodad.r = units.fromDegrees(node.rotation() - GIZMO_ROTATION);
+  node.doodad.r = units.fromDegrees(turnOf(node));
   place(node);
 }
 
@@ -149,6 +163,11 @@ export function undistort(node) {
   node.skew({ x: 0, y: 0 });
 }
 
+/** How far a node's doodad is turned as the node stands, in stage degrees. */
+export function turnOf(node) {
+  return node.rotation() - GIZMO_ROTATION;
+}
+
 /** The way the gizmo has to be turned to face the way the doodad faces. */
 function facing(doodad) {
   return units.toDegrees(doodad.r) + GIZMO_ROTATION;
@@ -158,7 +177,7 @@ function facing(doodad) {
  * Everything a resize did to a node except where it put it.
  *
  * Stretching a selection moves doodads apart and nothing else (see
- * issues/0038), so the scale and shear come off and the rotation goes back to
+ * t38), so the scale and shear come off and the rotation goes back to
  * the doodad's. The rotation is in here because the decomposition producing the
  * shear also turns the node a little; turning is the rotate handle's job.
  */
@@ -241,37 +260,19 @@ export function boundingRectangle(nodes) {
  * The gizmo as Konva needs it: one path, the scale that takes its page to
  * `SIZE` doodad units, and the offset that puts the middle of that page on the
  * node's origin.
- *
- * Several paths are joined into one rather than becoming several nodes: path
- * data concatenates, and one node per doodad is one node to colour, hit test
- * and hand the transformer.
- *
- * Only path data and the page are read, so a `transform` is refused rather than
- * quietly dropped -- a drawing program writes one whenever the art is moved.
- * Flatten it into the path.
  */
-function readGizmo(source) {
-  const viewBox = source.match(/\bviewBox="([^"]+)"/);
-  if (!viewBox) throw new Error("gizmo has no viewBox");
-  if (/\btransform="/.test(source)) {
-    throw new Error(
-      "gizmo has a transform, which is not applied; flatten it into the path",
-    );
-  }
-
-  const [left, top, width, height] = viewBox[1].trim().split(/\s+/).map(Number);
-  const paths = [...source.matchAll(/\bd="([^"]+)"/g)].map((match) => match[1]);
-  if (paths.length === 0) throw new Error("gizmo has no path");
-
-  const data = paths.join(" ");
+function measuredGizmo({ data, left, top, width, height }) {
+  // The one measurement of the drawing every node then shares, see
+  // `Gizmo.getSelfRect`. A throwaway node because parsing path data is what
+  // `Konva.Path` is for.
+  const rect = new Konva.Path({ data }).getSelfRect();
+  const offsetX = left + width / 2;
   return {
     data,
-    // The one measurement of the drawing every node then shares, see
-    // `gizmoSelfRect`. A throwaway node because parsing path data is what
-    // `Konva.Path` is for.
-    rect: new Konva.Path({ data }).getSelfRect(),
+    rect,
+    mirroredRect: { ...rect, x: 2 * offsetX - rect.x - rect.width },
     scale: SIZE / Math.max(width, height),
-    offsetX: left + width / 2,
+    offsetX,
     offsetY: top + height / 2,
   };
 }

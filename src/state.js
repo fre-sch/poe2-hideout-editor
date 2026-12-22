@@ -35,7 +35,7 @@ export const hideoutType = signal(null);
  *
  * The selector's list is built from this rather than from the header, so a type
  * the game data does not name is still offered after it has been left. see
- * issues/0007. Also the name restored when the player returns to it.
+ * t7. Also the name restored when the player returns to it.
  */
 export const fileType = signal(null);
 
@@ -43,7 +43,7 @@ export const fileType = signal(null);
  * Changes the document's hideout type: the hash, and the name that follows it.
  *
  * `switchLanguage`'s arrangement applied to a pair of fields.
- * `hideouts.headerFor` says what to write. see issues/0061.
+ * `hideouts.headerFor` says what to write. see t61.
  */
 export function switchHideoutType(header) {
   Object.assign(hideoutDocument.value.header, header);
@@ -63,8 +63,8 @@ export const language = signal(null);
  *
  * Nothing else in the document moves: positions, rotations, variations, layers
  * and generators are language-free, and so are the stored names -- what a
- * doodad is *shown* as is looked up per language. see issues/0053,
- * issues/0059.
+ * doodad is *shown* as is looked up per language. see t53,
+ * t59.
  */
 export function switchLanguage(chosen) {
   hideoutDocument.value.header.language = chosen;
@@ -128,7 +128,7 @@ export function toggleCollapsed(name) {
  * One signal, so opening a second editor closes the first: a name is edited by
  * double-clicking it, and the row that was open is not necessarily near the row
  * that just opened. Not stored and not saved, the way `collapsedGroups` is not:
- * it is a gesture in progress. see issues/0067.
+ * it is a gesture in progress. see t67.
  */
 export const editedName = signal(null);
 
@@ -155,7 +155,7 @@ export function editingName(kind, key) {
  * at the end of the list to leave its group by. So the drag is a signal and not
  * a property of the row it started on -- the strip is elsewhere. Not stored and
  * not saved, the way `editedName` is not: it is a gesture in progress. See wiki
- * issue 0070.
+ * t70.
  */
 export const draggedLayer = signal(null);
 
@@ -193,19 +193,24 @@ export const selection = signal([]);
 /**
  * Republishes the selection after a doodad in it was edited in place.
  *
- * `layersChanged`'s reasoning applied to the selection. The viewport is not
- * told and needs no telling: every doodad draws as the same gizmo whatever its
- * variation says. see issues/0042.
+ * `layersChanged`'s reasoning applied to the selection. The viewport is told
+ * apart from it: `selection` also changes with every step of a rubber band. see
+ * t42.
  */
 export function selectionChanged() {
   selection.value = [...selection.value];
+  doodadEdited.value++;
 }
+
+/** Counts the edits the sidebar made to doodads in place, for the viewport to
+ *  draw them again. */
+export const doodadEdited = signal(0);
 
 /**
  * The one `Doodad` the sidebar is pointing at, or `null`.
  *
- * Every doodad draws as the same gizmo, so a row of the selection list is a name
- * with nothing on the canvas to tie it to -- and the variation and mirror
+ * Many doodads look alike on the canvas, so a row of the selection list is a name
+ * with little there to tie it to -- and the variation and mirror
  * buttons on that row are aimed at a doodad. The viewport colours whichever
  * doodad this names, which is the tie.
  *
@@ -377,9 +382,12 @@ function storedFlag(key, fallback) {
   return flag;
 }
 
-/** What the viewport draws besides the doodads. Both are remembered. */
+/** What the viewport draws besides the doodads. All are remembered. */
 export const showLabels = storedFlag("show-labels", true);
 export const showGrid = storedFlag("show-grid", true);
+export const showOutlines = storedFlag("show-outlines", true);
+/** The parts of trees the game hides when they block the camera. */
+export const showRoofFades = storedFlag("show-roof-fades", true);
 
 /**
  * Whether the help modal is up, and whether it comes up by itself.

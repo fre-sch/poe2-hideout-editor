@@ -8,7 +8,7 @@
  * palette keeps the place it already had.
  *
  * Both are siblings of the viewport rather than children, which keeps their
- * inputs out of the viewport's keyboard shortcuts. see issues/0010.
+ * inputs out of the viewport's keyboard shortcuts. see t10.
  */
 
 import Sidebar from "./gui/sidebar.jsx";
