@@ -507,6 +507,15 @@ function jittered(placement, index, random) {
 }
 
 /**
+ * The variations a source doodad is drawn as: the chosen ones, or the one it
+ * came with. Never empty.
+ */
+export function variationsOf(source) {
+  if (source.variation?.length) return source.variation;
+  return [variation.of(source.fv)];
+}
+
+/**
  * Which variation of the doodad this placement is, keeping its mirror: the next
  * one it has not used, or any of the ones it was given.
  *
@@ -515,9 +524,7 @@ function jittered(placement, index, random) {
  * each still take their variations 1, 2, 3.
  */
 function variationAt(source, generator, index, use) {
-  const indices = source.variation;
-  if (!indices?.length) return source.fv;
-
+  const indices = variationsOf(source);
   const at =
     generator.pick.variation === CYCLE
       ? use
