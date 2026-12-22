@@ -36,7 +36,7 @@
  *
  * The panel shows before a file is loaded, holding an empty list. It takes the
  * sidebar's leftover height, and carries no prose above the list: what the list
- * means is in the help modal. see t79.
+ * means is in the manual. see t79.
  *
  * A tab rather than a section of its own, sharing the place with the selection.
  * see `tabs.jsx`, t48.
