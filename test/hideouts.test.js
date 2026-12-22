@@ -32,9 +32,10 @@ function languages() {
   return manifest.languages.map((entry) => entry.language);
 }
 
-/** Two types with an outline and one without, which is the ordinary case. */
+/** Two types enabled in the game and one that is not. */
 const DATA = {
   language: "English",
+  enabled: [13526, 26805],
   hideouts: {
     13526: "Felled Hideout",
     26805: "Shrine Hideout",
@@ -69,12 +70,18 @@ describe("Hideouts", () => {
 });
 
 describe("optionsFor", () => {
-  it("offers every known type for a hideout the data knows", () => {
-    const hideouts = new Hideouts(DATA);
+  it("offers the enabled types for a hideout that is one of them", () => {
+    const options = optionsFor(new Hideouts(DATA), 26805, "Shrine Hideout");
 
-    expect(optionsFor(hideouts, 26805, "Shrine Hideout")).toEqual(
-      hideouts.entries,
-    );
+    expect(options.map((option) => option.hash)).toEqual(["13526", "26805"]);
+  });
+
+  it("offers a type not enabled to its own file alone, first and named", () => {
+    const hideouts = new Hideouts(DATA);
+    const options = optionsFor(hideouts, 1739, "Darkwood Hideout");
+
+    expect(options).toEqual([hideouts.find(1739), ...hideouts.enabled]);
+    expect(options[0].name).toBe("Darkwood Hideout");
   });
 
   /**
@@ -93,7 +100,7 @@ describe("optionsFor", () => {
       file: undefined,
       unknown: true,
     });
-    expect(options.slice(1)).toEqual(hideouts.entries);
+    expect(options.slice(1)).toEqual(hideouts.enabled);
   });
 
   it("names an unknown hideout that names itself nothing", () => {
@@ -176,6 +183,7 @@ describe("the generated tables", () => {
     expect(english.length).toBeGreaterThan(80);
     for (const language of languages()) {
       expect(Object.keys(table(language).hideouts)).toEqual(english);
+      expect(table(language).enabled).toEqual(table("English").enabled);
     }
   });
 
@@ -195,12 +203,13 @@ describe("the generated tables", () => {
     }
   });
 
-  it("names every type the editor has an outline for", () => {
-    const hideouts = new Hideouts(table("English"));
+  /** Both come from one game version, or a type is offered without one. */
+  it("enables the types the editor has an outline for", () => {
+    const { enabled } = new Hideouts(table("English"));
 
-    for (const hash of bounds.hashes()) {
-      expect(hideouts.find(hash)?.name).toBeTruthy();
-    }
+    expect(enabled.map((entry) => entry.hash).sort()).toEqual(
+      bounds.hashes().sort(),
+    );
   });
 
   /** Written from memory, this was "Alpine Hideout" -- t21. */
