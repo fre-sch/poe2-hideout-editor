@@ -85,12 +85,12 @@ describe("outline geometry", () => {
     expect(bounds.roomiestPoint(bounds.ringsOf([sliver]))).toBeNull();
   });
 
-  it("finds a point inside every outline", () => {
-    for (const hash of bounds.hashes()) {
+  for (const hash of bounds.hashes()) {
+    it(`finds a point inside ${bounds.outlineFor(hash)}`, () => {
       const rings = readRings(hash);
       expect(bounds.encloses(rings, bounds.roomiestPoint(rings))).toBe(true);
-    }
-  });
+    });
+  }
 
   /**
    * The game puts its own map device near there too: 222,249 in
