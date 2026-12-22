@@ -174,6 +174,11 @@ function Shortcuts() {
         <span class="shortcut">Esc</span> clears it.
       </li>
       <li>
+        <span class="shortcut">d</span> duplicates the selection at the mouse
+        position, into the layer being worked on. Working on an array or a
+        group, or on a hidden or locked layer, it makes a new layer for them.
+      </li>
+      <li>
         <span class="shortcut">f</span> frames the selection,{" "}
         <span class="shortcut">g</span> turns the view back to the game's
         perspective.

@@ -480,6 +480,23 @@ export class HideoutDocument {
     return copy;
   }
 
+  /**
+   * Copies of doodads in the layer `id`, each `by` away from its original, and
+   * answered with in the same order.
+   */
+  duplicateDoodads(doodads, by, id) {
+    const copies = doodads.map((doodad) => {
+      const fields = doodad.toFields();
+      return new Doodad(
+        doodad.name,
+        { ...fields, x: fields.x + by.x, y: fields.y + by.y },
+        id,
+      );
+    });
+    this.doodads = [...this.doodads, ...copies];
+    return copies;
+  }
+
   /** The generator the layer carries, or `undefined` for an ordinary layer. */
   findGenerator(id) {
     return this.generators.find((array) => array.layer === id);

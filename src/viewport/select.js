@@ -26,6 +26,16 @@ export function rectangle(one, other) {
   };
 }
 
+/** The middle of the upright rectangle around some points. */
+export function middleOf(points) {
+  const across = points.map((point) => point.x);
+  const down = points.map((point) => point.y);
+  return {
+    x: (Math.min(...across) + Math.max(...across)) / 2,
+    y: (Math.min(...down) + Math.max(...down)) / 2,
+  };
+}
+
 /**
  * Overlap, edges included. A click is a rectangle of no width or height, so
  * excluding the edges would make clicking a doodad impossible.

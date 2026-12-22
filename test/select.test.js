@@ -102,7 +102,11 @@ describe("Selection", () => {
     selected.drag(area(-1, 1), all);
     selected.end();
 
-    expect(changes.map((change) => change.settled)).toEqual([false, false, true]);
+    expect(changes.map((change) => change.settled)).toEqual([
+      false,
+      false,
+      true,
+    ]);
     expect(changes[1].added).toEqual([first]);
     expect(changes[2].added).toEqual([]);
   });
@@ -112,5 +116,21 @@ describe("Selection", () => {
     selected.set([first, second]);
     selected.discard([first]);
     expect(selected.nodes).toEqual([second]);
+  });
+});
+
+describe("middleOf", () => {
+  it("is the point itself for one", () => {
+    expect(select.middleOf([{ x: 3, y: 7 }])).toEqual({ x: 3, y: 7 });
+  });
+
+  it("is the middle of the extent, however the points crowd", () => {
+    const points = [
+      { x: 0, y: 10 },
+      { x: 1, y: 10 },
+      { x: 2, y: 30 },
+      { x: 10, y: 11 },
+    ];
+    expect(select.middleOf(points)).toEqual({ x: 5, y: 20 });
   });
 });
