@@ -173,8 +173,7 @@ details[open] > summary::before {
 .sidebar-item > summary,
 .palette-heading,
 .palette-mark,
-.palette-hideout,
-.palette-refused .palette-row {
+.palette-hideout {
   color: var(--bs-secondary);
 }
 
@@ -578,16 +577,6 @@ details[open] > summary::before {
 }
 .palette-row:hover {
   background-color: var(--bs-secondary-bg);
-}
-
-/* Nothing can be placed, and the message above the list says why. The rows stay
-   where they are: a list that emptied itself would leave the player wondering
-   what else had gone. */
-.palette-refused .palette-row {
-  cursor: default;
-}
-.palette-refused .palette-row:hover {
-  background-color: transparent;
 }
 
 /* The hideout that grants the doodad, under its name. Smaller and quieter: it

@@ -333,6 +333,12 @@ export function requestPlacement(hash, name) {
 }
 
 /**
+ * The doodad being dragged out of the palette, as `{ hash, name }`, or `null`.
+ * What the drop does is the viewport's, see `Scene.dropDoodad`.
+ */
+export const draggedDoodad = signal(null);
+
+/**
  * The rubber band while it is down, in pixels inside the viewport, or `null`.
  *
  * It is a DOM element rather than a `Konva.Rect` because the view is turned --
