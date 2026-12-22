@@ -66,6 +66,29 @@ describe("withSource", () => {
   });
 });
 
+describe("variationsToggled", () => {
+  const MIRRORED_THIRD = 128 + 2;
+  const made = arrays.fromSelection([doodad(0, 0, MIRRORED_THIRD)]).source[0];
+
+  it("starts from the variation the doodad came with", () => {
+    expect(generator.variationsOf(made)).toEqual([2]);
+    expect(arrays.variationsToggled(made, 0)).toEqual([0, 2]);
+  });
+
+  it("takes out one of several", () => {
+    const both = { ...made, variation: [0, 2] };
+
+    expect(arrays.variationsToggled(both, 2)).toEqual([0]);
+  });
+
+  it("keeps the last one, whether it was chosen or came with the doodad", () => {
+    expect(arrays.variationsToggled(made, 2)).toEqual([2]);
+    expect(arrays.variationsToggled({ ...made, variation: [4] }, 4)).toEqual([
+      4,
+    ]);
+  });
+});
+
 describe("fromSelection", () => {
   it("makes the selection the source, in order and with its variations", () => {
     const made = arrays.fromSelection([doodad(0, 0, 3), doodad(10, 10)]);

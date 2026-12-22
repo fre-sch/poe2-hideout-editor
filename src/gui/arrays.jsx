@@ -470,9 +470,9 @@ function Randomness({ parameters }) {
 /**
  * Which variations this doodad may be drawn as, chosen from the ones it has.
  *
- * An empty set is not "none": it is "leave this doodad alone", and it is drawn
- * as the variation it was added with. The generator is handed the indices and
- * never the table -- it is framework-free, and the table is fetched.
+ * One is always chosen, to begin with the one the doodad was added with. The
+ * generator is handed the indices and never the table -- it is framework-free,
+ * and the table is fetched. see t106.
  */
 function Variations({ index, chosen, count }) {
   if (count < 2) return <p class="list-empty">{noVariations(count)}</p>;
@@ -483,7 +483,7 @@ function Variations({ index, chosen, count }) {
           index={index}
           at={at}
           on={chosen.includes(at)}
-          chosen={chosen}
+          only={chosen.length === 1}
         />
       ))}
     </div>
@@ -495,18 +495,23 @@ function noVariations(count) {
   return "The doodad table does not know this one, so its variations are unknown.";
 }
 
-function VariationButton({ index, at, on, chosen }) {
+function VariationButton({ index, at, on, only }) {
   return (
     <button
       type="button"
       class={`btn btn-sm ${on ? "btn-primary" : "btn-outline-secondary"}`}
       aria-pressed={on}
-      title={`Variation ${at + 1}`}
-      onClick={() => toggleVariation(index, chosen, at)}
+      title={variationTitle(at, on && only)}
+      onClick={() => toggleVariation(index, at)}
     >
       {at + 1}
     </button>
   );
+}
+
+function variationTitle(at, last) {
+  if (last) return `Variation ${at + 1}. The only one chosen, so it stays`;
+  return `Variation ${at + 1}`;
 }
 
 /**
@@ -535,7 +540,7 @@ function Source({ source, pick }) {
             entry={entry}
             index={index}
             only={source.length === 1}
-            chosen={entry.variation ?? []}
+            chosen={generator.variationsOf(entry)}
           />
         ))}
       </ul>
@@ -824,11 +829,9 @@ function updatePick(changes) {
 }
 
 /** One variation on or off, for one doodad of the source. */
-function toggleVariation(index, chosen, at) {
-  const next = chosen.includes(at)
-    ? chosen.filter((other) => other !== at)
-    : [...chosen, at].sort((first, second) => first - second);
-  updateSource(index, { variation: next });
+function toggleVariation(index, at) {
+  const entry = edited().source[index];
+  updateSource(index, { variation: arrays.variationsToggled(entry, at) });
 }
 
 function updateSource(index, changes) {
