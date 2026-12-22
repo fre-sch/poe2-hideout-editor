@@ -16,13 +16,13 @@ export default function ViewToggles() {
       <Toggle
         flag={state.showOutlines}
         label="Outlines"
-        title="How much room each doodad takes."
+        title="The shape of each doodad, seen from above."
         error={footprintsError.value}
       />
       <Toggle
         flag={state.showRoofFades}
-        label="Roof fades"
-        title="The outlines of tree crowns the game hides when they block the camera."
+        label="Tree crowns"
+        title="The parts of trees the game hides when they block the camera."
       />
     </div>
   );

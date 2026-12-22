@@ -135,24 +135,21 @@ function Viewport() {
           Drag with the <Key>middle mouse button</Key> to pan.
         </li>
         <li>
-          Turn the <Key>mouse wheel</Key> to zoom at the pointer.
+          Use the <Key>mouse wheel</Key> to zoom at the pointer.
         </li>
         <li>
-          Drag sideways with the <Key>right mouse button</Key> to turn the view,
-          and press <Key>G</Key> to turn it back to the game's perspective.
+          Drag sideways with the <Key>right mouse button</Key> to rotate the
+          view, and press <Key>G</Key> to reset the rotation.
         </li>
         <li>
           Press <Key>F</Key> to frame the selection.
         </li>
       </ul>
+
       <p>
-        Turning the view helps with selecting: line a diagonal row of doodads up
-        with the screen, and a box fits around it.
-      </p>
-      <p>
-        The checkboxes over the view show and hide the doodads' names, the grid,
-        how much room each doodad takes, and the tree crowns the game hides when
-        they block the camera.
+        The checkboxes over the view show and hide the labels, the grid, the
+        outlines of doodads, and the tree crowns the game hides when they block
+        the camera.
       </p>
       <p>
         The line around the hideout is a guide. The editor does not check where
@@ -202,7 +199,7 @@ function SelectingDoodads() {
       <p>The selection has a box of its own:</p>
       <ul>
         <li>Drag inside of it to move the doodads.</li>
-        <li>Drag the handle above it to turn them.</li>
+        <li>Drag the handle above it to rotate them.</li>
         <li>
           Drag its edges and corners to spread the doodads out or bring them
           together. They keep their size.
@@ -276,7 +273,7 @@ function ConfiguringAnArray() {
       </ul>
       <p>
         In the view, drag the outline to move the array, and its handles to
-        resize or turn it. Lines and curves have a handle at each end, and a
+        resize or rotate it. Lines and curves have a handle at each end, and a
         curve two more to bend it.
       </p>
       <p>
@@ -335,8 +332,8 @@ function Groups() {
     <>
       <p>
         A group holds layers that belong together. <Key>Click</Key> its row to
-        move and turn all of them at once, arrays included. Click a layer in it
-        to work on that layer alone. Hidden and locked layers stay where they
+        move and rotate all of them at once, arrays included. Click a layer in
+        it to work on that layer alone. Hidden and locked layers stay where they
         are.
       </p>
       <ul>
@@ -353,10 +350,7 @@ function Groups() {
         </li>
         <li>Drag the group's row to move the group in the list.</li>
       </ul>
-      <p>
-        A group cannot be spread out. Select the doodads with a box, or work on
-        the array by itself.
-      </p>
+
       <p>
         <Icon name="bi-bullseye" label="Align" /> puts the other arrays of the
         group on the centre of the array being worked on.
@@ -393,13 +387,13 @@ const ACTIONS = [
   ["Ctrl + drag", "Remove from the selection"],
   ["Drag in the box", "Move the selection"],
   ["Middle drag", "Pan"],
-  ["Right drag", "Turn the view"],
+  ["Right drag", "Rotate the view"],
   ["Wheel", "Zoom"],
   ["D", "Duplicate at the mouse position"],
   ["Del", "Delete the selection"],
   ["Esc", "Clear the selection"],
   ["F", "Frame the selection"],
-  ["G", "Back to the game's perspective"],
+  ["G", "Reset the rotation"],
   ["H", "Open and close this manual"],
 ];
 
