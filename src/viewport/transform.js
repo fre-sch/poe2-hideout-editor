@@ -281,6 +281,11 @@ export class Transform extends EventTarget {
     this.konva.visible(all.length > 0);
   }
 
+  /** Whether anything is being dragged, turned or resized right now. */
+  get busy() {
+    return Konva.isDragging() || Konva.isTransforming();
+  }
+
   /** Whether a node is one the box would move. */
   holds(node) {
     return this.nodes.includes(node) || this.riders.includes(node);

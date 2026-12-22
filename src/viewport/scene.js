@@ -592,6 +592,62 @@ export class Scene {
     state.selection.value = this.selection.nodes.map((node) => node.doodad);
   };
 
+  // -- duplicating ----------------------------------------------------------
+
+  /** Copies of the selected doodads at the pointer, which become the selection. */
+  duplicateSelection() {
+    const originals = this.selection.nodes;
+    if (originals.length === 0) return;
+    if (state.band.value !== null || this.transform.busy) return;
+
+    const hideout = state.hideoutDocument.value;
+    const copies = hideout.duplicateDoodads(
+      originals.map((node) => node.doodad),
+      this.wayToPointer(originals),
+      this.landingLayer(hideout).id,
+    );
+    state.doodadCount.value = hideout.doodads.length;
+    this.showLayers(hideout.layers);
+    this.selectDoodads(copies);
+  }
+
+  /**
+   * How far the nodes are from the pointer, in doodad units, measured from the
+   * middle of them as seen on screen. Rounded once for all of them, which keeps
+   * their arrangement.
+   *
+   * Without a pointer over the viewport it is where the palette would place.
+   */
+  wayToPointer(nodes) {
+    const middle = select.middleOf(
+      nodes.map((node) => node.getAbsolutePosition()),
+    );
+    const from = units.fromStageExact(this.stage.contentAt(middle));
+    const pointer = this.stage.pointerInView();
+    const to = pointer
+      ? units.fromStageExact(this.stage.contentAt(pointer))
+      : this.nextPlacement();
+    return { x: Math.round(to.x - from.x), y: Math.round(to.y - from.y) };
+  }
+
+  /**
+   * The active layer, or a new one, made active, where that could not hold a
+   * selection: an array, a hidden or locked layer, or none while a group is
+   * worked on.
+   */
+  landingLayer(hideout) {
+    const active = hideout.findLayer(state.activeLayer.value);
+    const isArray = Boolean(active && hideout.findGenerator(active.id));
+    if (groups.selectable(active, isArray)) return active;
+
+    const layer = hideout.addLayer(`Layer ${hideout.layers.length + 1}`);
+    state.workOnLayer(layer.id);
+    state.movingArrays.value = [];
+    state.editArray(null);
+    state.layersChanged();
+    return layer;
+  }
+
   // -- keyboard -------------------------------------------------------------
 
   onKeyDown = (event) => {
@@ -601,6 +657,11 @@ export class Scene {
         break;
       case "Escape":
         this.selection.clear();
+        break;
+      case "d":
+        // Ctrl+D is the browser's, and a held key is one duplicate.
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event.repeat) this.duplicateSelection();
         break;
       case "f":
         this.stage.fit(doodads.boundingRectangle(this.selection.nodes));

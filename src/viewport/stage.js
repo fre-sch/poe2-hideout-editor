@@ -205,6 +205,20 @@ export class Stage extends EventTarget {
     this.viewChanged();
   }
 
+  /** The pointer on screen, or `null` while it is not over the viewport. */
+  pointerInView() {
+    const pointer = this.konva.getPointerPosition();
+    if (!pointer) return null;
+
+    // A drag that left the canvas keeps reporting where it went.
+    const inside =
+      pointer.x >= 0 &&
+      pointer.y >= 0 &&
+      pointer.x <= this.konva.width() &&
+      pointer.y <= this.konva.height();
+    return inside ? pointer : null;
+  }
+
   /** The doodad-unit point drawn at a point on screen. */
   contentAt(point) {
     return this.konva.getAbsoluteTransform().copy().invert().point(point);

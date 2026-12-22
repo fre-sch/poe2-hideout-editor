@@ -413,12 +413,7 @@ describe("layer groups as a tree", () => {
     document_.tidyGroups();
     document_.groupLayer(wall.id, "Yard");
 
-    expect(ids(document_)).toEqual([
-      "default",
-      garden.id,
-      fence.id,
-      wall.id,
-    ]);
+    expect(ids(document_)).toEqual(["default", garden.id, fence.id, wall.id]);
     expect(document_.groupOf(wall.id)).toHaveLength(3);
   });
 
@@ -469,20 +464,10 @@ describe("layer groups as a tree", () => {
     document_.tidyGroups();
     document_.moveInGroup(fence.id, -1);
 
-    expect(ids(document_)).toEqual([
-      "default",
-      fence.id,
-      garden.id,
-      wall.id,
-    ]);
+    expect(ids(document_)).toEqual(["default", fence.id, garden.id, wall.id]);
 
     document_.moveInGroup(fence.id, -1);
-    expect(ids(document_)).toEqual([
-      "default",
-      fence.id,
-      garden.id,
-      wall.id,
-    ]);
+    expect(ids(document_)).toEqual(["default", fence.id, garden.id, wall.id]);
   });
 
   it("renames a group by writing the name on every member", () => {
@@ -490,9 +475,9 @@ describe("layer groups as a tree", () => {
     document_.renameGroup("Yard", "Courtyard");
 
     expect(document_.groupNames()).toEqual(["Courtyard"]);
-    expect(document_.layersInGroup("Courtyard").map((layer) => layer.id)).toEqual(
-      [garden.id, fence.id],
-    );
+    expect(
+      document_.layersInGroup("Courtyard").map((layer) => layer.id),
+    ).toEqual([garden.id, fence.id]);
   });
 
   it("merges two groups renamed onto one name, a group being its name", () => {
@@ -545,6 +530,34 @@ describe("layer groups as a tree", () => {
     expect(() => document_.removeGroup("Yard", garden.id)).toThrow(
       /in the group being deleted/,
     );
+  });
+});
+
+describe("duplicateDoodads", () => {
+  it("copies doodads of any layer into one, moved but otherwise the same", () => {
+    const document_ = HideoutDocument.fromText(SHRINE);
+    const garden = document_.addLayer("Garden");
+    const originals = [...document_.doodads];
+    document_.assign([originals[1]], garden.id);
+    const before = originals.map((doodad) => doodad.toFields());
+
+    const copies = document_.duplicateDoodads(
+      originals,
+      { x: 10, y: -5 },
+      garden.id,
+    );
+
+    expect(names(copies)).toEqual(names(originals));
+    expect(copies.map((copy) => copy.toFields())).toEqual(
+      before.map((fields) => ({
+        ...fields,
+        x: fields.x + 10,
+        y: fields.y - 5,
+      })),
+    );
+    expect(copies.map((copy) => copy.layer)).toEqual([garden.id, garden.id]);
+    expect(document_.doodads).toEqual([...originals, ...copies]);
+    expect(originals.map((doodad) => doodad.toFields())).toEqual(before);
   });
 });
 
