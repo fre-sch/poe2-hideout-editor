@@ -30,7 +30,7 @@ export function WelcomeDialog() {
         it when you are done, and import it in the game.
       </p>
       <ul class="ps-3 mb-3">
-        <li>Select, move and turn many doodads at once.</li>
+        <li>Select, move and rotate many doodads at once.</li>
         <li>Place doodads along lines, curves, ellipses and grids.</li>
         <li>Organise a hideout in layers and groups.</li>
         <li>What you work on is kept in this browser.</li>
