@@ -29,13 +29,16 @@ export function parse(text) {
  */
 export function serialize(data) {
   const doodads = data.doodads
-    .map(([name, fields]) => `"${name}": ${JSON.stringify(fields, null, 2)}`)
+    .map(
+      ([name, fields]) =>
+        `${JSON.stringify(name)}: ${JSON.stringify(fields, null, 2)}`,
+    )
     .join(",\n")
     .replaceAll(/^/gm, "    ");
   return `${BOM}{
   "version": ${data.version},
-  "language": "${data.language}",
-  "hideout_name": "${data.hideout_name}",
+  "language": ${JSON.stringify(data.language)},
+  "hideout_name": ${JSON.stringify(data.hideout_name)},
   "hideout_hash": ${data.hideout_hash},
   "doodads": {
 ${doodads}
@@ -52,6 +55,17 @@ const KEYWORDS = [
   ["false", false],
   ["null", null],
 ];
+
+const ESCAPES = {
+  '"': '"',
+  "\\": "\\",
+  "/": "/",
+  b: "\b",
+  f: "\f",
+  n: "\n",
+  r: "\r",
+  t: "\t",
+};
 
 /**
  * Recursive descent over the whole text, with `offset` as the read cursor.
@@ -102,7 +116,7 @@ class Parser {
     if (character === "{") return this.parseObject(parentKey);
     if (character === "[") return this.parseArray();
     if (character === '"') return this.parseString();
-    if (isDigit(character)) return this.parseNumber();
+    if (startsNumber(character)) return this.parseNumber();
     return this.parseKeyword();
   }
 
@@ -170,30 +184,21 @@ class Parser {
     return result;
   }
 
-  /**
-   * Unsigned decimal only. Signs and exponents appear in no observed file.
-   * see t3.
-   */
+  /** Takes every character a number can hold, so `1.2.3` fails as a whole. */
   parseNumber() {
     const start = this.offset;
-    while (!this.atEnd() && isDigit(this.current())) {
+    while (!this.atEnd() && /[-+.\deE]/.test(this.current())) {
       this.offset++;
     }
 
     const digits = this.text.slice(start, this.offset);
     const value = Number(digits);
-    if (Number.isNaN(value)) {
-      this.offset = start;
-      this.fail(`Not a number: '${digits}'`);
-    }
-    return value;
+    if (Number.isFinite(value)) return value;
+
+    this.offset = start;
+    this.fail(`Not a number: '${digits}'`);
   }
 
-  /**
-   * Escape sequences appear in no observed file and are rejected rather than
-   * silently mangled -- a backslash read as a literal would be written back
-   * doubled. see t3.
-   */
   parseString() {
     const start = this.offset;
     this.offset++;
@@ -204,12 +209,30 @@ class Parser {
         this.offset = start;
         this.fail("Unterminated string");
       }
-      if (this.current() === "\\") this.fail("Escape sequences unsupported");
-      result += this.text[this.offset++];
+      result +=
+        this.current() === "\\" ? this.parseEscape() : this.text[this.offset++];
     }
 
     this.offset++;
     return result;
+  }
+
+  parseEscape() {
+    const character = this.text[this.offset + 1];
+    if (character === "u") return this.parseUnicodeEscape();
+    if (!Object.hasOwn(ESCAPES, character)) this.fail("Unknown escape");
+
+    this.offset += 2;
+    return ESCAPES[character];
+  }
+
+  /** One UTF-16 unit; a surrogate pair is two escapes that join by themselves. */
+  parseUnicodeEscape() {
+    const digits = this.text.slice(this.offset + 2, this.offset + 6);
+    if (!/^[\da-f]{4}$/i.test(digits)) this.fail("Malformed unicode escape");
+
+    this.offset += 6;
+    return String.fromCharCode(parseInt(digits, 16));
   }
 
   parseKeyword() {
@@ -225,6 +248,6 @@ class Parser {
 
 // A leading '.' is not valid JSON, but the original parser accepted it and no
 // observed file has one either way; `parseNumber` rejects what `Number` does.
-function isDigit(character) {
-  return (character >= "0" && character <= "9") || character === ".";
+function startsNumber(character) {
+  return /[-.\d]/.test(character);
 }

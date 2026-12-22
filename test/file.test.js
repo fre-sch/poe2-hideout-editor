@@ -59,6 +59,21 @@ describe("parse", () => {
   });
 });
 
+describe("parse agrees with JSON.parse", () => {
+  const values = [
+    String.raw`"\" \\ \/ \b \f \n \r \t"`,
+    String.raw`"\u00e9 \u00E9 \ud83d\ude00"`,
+    String.raw`"\\n \\\" \\u0041"`,
+    "[-5, -0.5, 1e2, 1E+2, 25e-1, -1.5e3]",
+  ];
+
+  for (const text of values) {
+    it(`on ${text}`, () => {
+      expect(file.parse(text)).toEqual(JSON.parse(text));
+    });
+  }
+});
+
 describe("parse rejects malformed input", () => {
   // Each of these hung the browser or passed silently before, t2.
   const truncations = {
@@ -78,9 +93,33 @@ describe("parse rejects malformed input", () => {
     expect(() => file.parse('{ "name": "abc')).toThrow(/offset 10/);
   });
 
-  it("rejects escape sequences rather than mangling them", () => {
-    expect(() => file.parse('{ "name": "a\\"b" }')).toThrow(/Escape sequences/);
+  const malformed = {
+    "an unknown escape": ["a\\x", /Unknown escape at offset 12/],
+    "a short unicode escape": ["a\\u12", /unicode escape at offset 12/],
+    "a unicode escape without digits": [
+      "\\uzzzz",
+      /unicode escape at offset 11/,
+    ],
+  };
+
+  for (const [what, [text, message]] of Object.entries(malformed)) {
+    it(`rejects ${what} at its offset`, () => {
+      expect(() => file.parse(`{ "name": "${text}" }`)).toThrow(message);
+    });
+  }
+
+  it("rejects a string ending in a backslash", () => {
+    expect(() => file.parse('{ "name": "a\\')).toThrow(SyntaxError);
+    expect(() => file.parse('{ "name": "a\\"')).toThrow(/Unterminated string/);
   });
+
+  for (const digits of ["-", "1.2.3", "1e", "--1", "1-2", "1e999"]) {
+    it(`rejects ${digits} as a number at its offset`, () => {
+      expect(() => file.parse(`{ "x": ${digits} }`)).toThrow(
+        `Not a number: '${digits}' at offset 7`,
+      );
+    });
+  }
 
   it("rejects trailing content after the document", () => {
     expect(() => file.parse("{} garbage")).toThrow(/Expected end of input/);
@@ -94,6 +133,20 @@ describe("parse rejects malformed input", () => {
 describe("serialize", () => {
   it("writes back what was read, byte for byte", () => {
     expect(file.serialize(file.parse(TWO_BURNERS))).toBe(TWO_BURNERS);
+  });
+
+  it("writes escaped strings and negative positions back as read", () => {
+    const text = TWO_BURNERS.replace("English", String.raw`Eng\\lish`)
+      .replace("Shrine Hideout", String.raw`\"Shrine\"\nHideout`)
+      .replaceAll("Maraketh Incense Burner", String.raw`Poço \"Karui\"`)
+      .replace('"x": 392', '"x": -5');
+    const data = file.parse(text);
+
+    expect(data.language).toBe("Eng\\lish");
+    expect(data.hideout_name).toBe('"Shrine"\nHideout');
+    expect(data.doodads[0]).toEqual(['Poço "Karui"', expect.any(Object)]);
+    expect(data.doodads[0][1].x).toBe(-5);
+    expect(file.serialize(data)).toBe(text);
   });
 
   it("emits the byte order mark the game writes", () => {

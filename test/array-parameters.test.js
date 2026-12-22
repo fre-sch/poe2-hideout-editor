@@ -46,6 +46,26 @@ describe("boxAround", () => {
   });
 });
 
+describe("withSource", () => {
+  const chair = { hash: "42", name: "Chair" };
+  const entry = { hash: 42, name: "Chair", fv: 0, variation: [] };
+
+  it("adds a doodad after the ones the array has", () => {
+    const array = arrays.fromSelection([doodad(0, 0, 3)]);
+    const added = arrays.withSource(array, chair, true);
+
+    expect(added.source).toEqual([...array.source, entry]);
+    expect(added.box).toEqual(array.box);
+    expect(array.source).toHaveLength(1);
+  });
+
+  it("makes a doodad the whole source", () => {
+    const array = arrays.fromSelection([doodad(0, 0), doodad(10, 10)]);
+
+    expect(arrays.withSource(array, chair, false).source).toEqual([entry]);
+  });
+});
+
 describe("fromSelection", () => {
   it("makes the selection the source, in order and with its variations", () => {
     const made = arrays.fromSelection([doodad(0, 0, 3), doodad(10, 10)]);

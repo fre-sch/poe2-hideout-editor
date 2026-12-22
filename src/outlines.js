@@ -11,7 +11,7 @@ import * as bounds from "./hideout/bounds.js";
 const CACHE = new Map();
 
 /** The `d` attributes of the outline of a `hideout_hash`; none for a hash
- *  nobody has traced. */
+ *  without one. */
 export async function pathData(hash) {
   const file = bounds.outlineFor(hash);
   if (!file) return [];

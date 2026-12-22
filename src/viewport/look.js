@@ -20,8 +20,6 @@ import gizmoSource from "../gizmos/doodad.svg?raw";
  */
 export const VIEW_ROTATION = 225;
 
-export const GRID_MINOR_COLOR = "#103060";
-
 /**
  * How far the drawing is turned to face the way the game faces a doodad at
  * `r = 0`. Measured against the game, the only place the answer exists.

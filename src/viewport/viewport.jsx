@@ -119,16 +119,38 @@ export default function Viewport() {
     scene.current.placeDoodad(placementRequest);
   }, [placementRequest]);
 
+  function dropDoodad(event) {
+    const dragged = state.draggedDoodad.value;
+    if (dragged === null) return;
+
+    event.preventDefault();
+    scene.current.dropDoodad(dragged, event);
+  }
+
   // Konva appends its canvases to the inner element, so nothing Preact renders
   // may live there -- the two would diff against each other's children.
   return (
     <div id="viewport-container">
-      <div class="viewport-stage" ref={container} tabIndex={0} />
+      <div
+        class="viewport-stage"
+        ref={container}
+        tabIndex={0}
+        onDragOver={allowDoodad}
+        onDrop={dropDoodad}
+      />
       <Band />
       <Overlay />
       <ViewToggles />
     </div>
   );
+}
+
+/** A drag from the palette may drop here, anything else may not. */
+function allowDoodad(event) {
+  if (state.draggedDoodad.value === null) return;
+
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
 }
 
 /**

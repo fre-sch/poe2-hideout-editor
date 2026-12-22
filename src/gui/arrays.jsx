@@ -858,25 +858,11 @@ function removeSource(index) {
  * The doodad an array is made of, as the palette says it: a double-click makes
  * it the whole source, and Shift adds it to the cycle -- the editor's Shift,
  * which adds to a selection.
- *
- * It arrives as the first variation and chooses none, the same as a placed
- * doodad does. Which of its variations the array may draw it as is its own row's
- * question, asked of the table.
  */
-export function sourceDoodad(layer, { hash, name }, adding) {
+export function sourceDoodad(layer, entry, adding) {
   const array = document_().findGenerator(layer);
-  const entry = {
-    hash: Number(hash),
-    name,
-    fv: FIRST_VARIATION,
-    variation: [],
-  };
-  updateArray(layer, {
-    source: adding ? [...array.source, entry] : [entry],
-  });
+  updateArray(layer, arrays.withSource(array, entry, adding));
 }
-
-const FIRST_VARIATION = 0;
 
 /**
  * A new array layer out of the selection, with its settings open.

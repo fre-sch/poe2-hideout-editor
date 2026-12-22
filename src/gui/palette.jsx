@@ -21,6 +21,10 @@
  * question this list answers, so the palette is where a doodad is chosen
  * whoever is asking.
  *
+ * A row is also dragged into the view, which answers for every layer: one that
+ * cannot take the doodad gets a new layer beside it. see `Scene.dropDoodad`,
+ * t103.
+ *
  * The table itself is `table.js`, which the Selection section reads too.
  */
 
@@ -32,12 +36,9 @@ import { INCLUDE, EXCLUDE } from "../hideout/palette.js";
 import { sourceDoodad } from "./arrays.jsx";
 import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
-import {
-  GIZMO_ART,
-  GIZMO_ROTATION,
-  GRID_MINOR_COLOR,
-  VIEW_ROTATION,
-} from "../viewport/look.js";
+import { GIZMO_ART, GIZMO_ROTATION, VIEW_ROTATION } from "../viewport/look.js";
+
+const PREVIEW_COLOR = "#103060";
 
 /**
  * What the player is looking for. Kept across openings, because closing the
@@ -71,19 +72,12 @@ function purpose() {
  */
 export function AddDoodadButton() {
   const { title, icon } = purpose();
-  // A group is not a place a doodad lands, and which of its layers should take
-  // one is the list's question, not this button's -- so it says so and waits.
-  const group = state.activeGroup.value;
   return (
     <button
       type="button"
       class="btn btn-secondary btn-sm text-nowrap"
-      title={
-        group === null
-          ? "The doodad palette"
-          : `The group '${group}' is being worked on. Pick a layer inside it to place doodads.`
-      }
-      disabled={state.hideoutDocument.value === null || group !== null}
+      title="The doodad palette"
+      disabled={state.hideoutDocument.value === null}
       onClick={() => {
         state.showPalette.value = !state.showPalette.value;
       }}
@@ -151,16 +145,27 @@ function Instructions() {
       <p class="usage-text">
         Double-click a doodad to make this array out of it. Hold{" "}
         <span class="shortcut">Shift</span> to add it to the ones the array
-        already uses, which it then places in turn.
+        already uses, which it then places in turn. <DragInstruction />
       </p>
     );
   }
   return (
     <p class="usage-text">
       Double-click a doodad to place it in the view. Place several and they step
-      away from each other; move the view to start again.
+      away from each other; move the view to start again. <DragInstruction />
     </p>
   );
+}
+
+function DragInstruction() {
+  const layer = activeLayer();
+  if (!layer || !layer.visible || layer.locked) {
+    return "Drag one into the view to put it in a new layer.";
+  }
+  if (activeArray() === null) {
+    return "Drag one into the view to place it where you drop it.";
+  }
+  return "Dragging one into the view adds it, too.";
 }
 
 function Search() {
@@ -291,11 +296,8 @@ function List() {
     return <p class="list-empty">Nothing matches.</p>;
   }
 
-  // Said once for the whole list rather than per row: it is one answer, and
-  // there are a thousand rows to ask it of.
-  const refused = refusal() === null ? "" : "palette-refused";
   return (
-    <div class={`palette-list ${refused}`}>
+    <div class="palette-list">
       {found.map((group) => (
         <Category group={group} />
       ))}
@@ -341,6 +343,9 @@ function Entry({ entry }) {
     <li
       class="palette-row"
       title={entry.id}
+      draggable
+      onDragStart={(event) => startDrag(event, entry)}
+      onDragEnd={endDrag}
       onDblClick={(event) => chose(entry, event.shiftKey)}
     >
       <OutlinePreview hash={entry.hash} />
@@ -361,6 +366,26 @@ function Entry({ entry }) {
 }
 
 /**
+ * The outline is what is dragged, its middle at the pointer, where the doodad
+ * will stand. The text is for Firefox, see `startDrag` in `gui/layers.jsx`.
+ */
+function startDrag(event, { hash, name }) {
+  const outline = event.currentTarget.querySelector(".palette-outline");
+  event.dataTransfer.effectAllowed = "copy";
+  event.dataTransfer.setData("text/plain", name);
+  event.dataTransfer.setDragImage(
+    outline,
+    outline.clientWidth / 2,
+    outline.clientHeight / 2,
+  );
+  state.draggedDoodad.value = { hash, name };
+}
+
+function endDrag() {
+  state.draggedDoodad.value = null;
+}
+
+/**
  * The outline of the first variation, as it lies in the view when placed, or
  * the marker the canvas draws for a doodad without one. An outline fills its
  * square, so it tells the shape and not the size. see t98.
@@ -371,7 +396,7 @@ function OutlinePreview({ hash }) {
     <svg
       class="palette-outline"
       viewBox={viewBox}
-      stroke={GRID_MINOR_COLOR}
+      stroke={PREVIEW_COLOR}
       aria-hidden="true"
     >
       <g transform={transform}>
@@ -406,7 +431,7 @@ function markerPreview({ data, left, top, width, height }) {
 }
 
 /**
- * Why nothing can be chosen right now, or `null`.
+ * Why a double-click places nothing right now, or `null`. Dragging still does.
  *
  * Two layer checks and nothing else. Names disagreeing with the table are not
  * among them: the game rejects no name, and a German player reading an English
@@ -422,8 +447,8 @@ function refusal() {
   const group = state.activeGroup.value;
   if (group !== null) {
     return (
-      `The group '${group}' is being worked on, and a group is not a layer ` +
-      `a doodad can land in. Pick a layer inside it in the layer list.`
+      `The group '${group}' is being worked on. Drag a doodad into the view ` +
+      `to put it in a new layer, or pick a layer in the list to add to that.`
     );
   }
   if (activeArray() !== null) return null;
@@ -439,15 +464,15 @@ function refusal() {
 
 function hiddenOrLocked(layer, flag) {
   return (
-    `New doodads land in the layer '${layer.name}', which is ${flag}. ` +
-    `Make it the way you want it, or make another layer the active one.`
+    `The layer '${layer.name}' is ${flag}. Drag a doodad into the view to put ` +
+    `it in a new layer, or pick another layer in the list to add to that.`
   );
 }
 
 function Refusal() {
   const reason = refusal();
   if (reason === null) return null;
-  return <p class="text-danger mb-1">{reason}</p>;
+  return <p class="text-warning mb-1">{reason}</p>;
 }
 
 function activeLayer() {
