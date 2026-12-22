@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- 32 pixels: bolder, without the double strokes, which blur. -->
+<defs>
+<linearGradient id="bubble" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3E0508"/>
+<stop offset="1" stop-color="#8E1216"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E6DABB" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#E6DABB" stop-opacity="0.2"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="88" fill="#000000"/>
+<circle cx="256" cy="256" r="204" fill="url(#bubble)" stroke="#2B0406" stroke-width="12"/>
+<ellipse cx="256" cy="159.5" rx="137" ry="96.5" fill="url(#shine)"/>
+<g fill="#E6DABB" fill-rule="evenodd">
+<path d="M146,118 L227,118 L227,127 Q212,127 212,148 L212,364 Q212,385 227,385 L227,394 L131,394 L131,385 Q146,385 146,364 L146,148 Z"/>
+<path d="M285,118 L366,118 L366,364 L366,394 L285,394 L285,385 Q300,385 300,364 L300,148 Q300,127 285,127 Z"/>
+<path d="M150,118 L122.1,118 C74,118 42,149.4 42,196.5 C42,243.6 74,275 122.1,275 L150,275 Z M150,149 L150,244 L122.1,244 C110,244 102,225 102,196.5 C102,168 110,149 122.1,149 Z"/>
+<path d="M210,241 H302 V275 H210 Z"/>
+<path d="M364,118 L436,118 L470,118 L470,199 L466,199 Q464,149 436,149 L364,149 Z"/>
+<path d="M364,241 L416,241 Q440,241 442,215 L446,215 L446,301 L442,301 Q440,275 416,275 L364,275 Z"/>
+<path d="M364,363 L432,363 Q464,363 466,305 L470,305 L470,394 L364,394 Z"/></g>
+</svg>
