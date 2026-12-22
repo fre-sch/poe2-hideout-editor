@@ -30,7 +30,9 @@ import { signal } from "@preact/signals";
 import * as state from "../state.js";
 import { INCLUDE, EXCLUDE } from "../hideout/palette.js";
 import { sourceDoodad } from "./arrays.jsx";
+import { footprints, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
+import { GRID_MINOR_COLOR, VIEW_ROTATION } from "../viewport/look.js";
 
 /**
  * What the player is looking for. Kept across openings, because closing the
@@ -96,6 +98,9 @@ export function DoodadPalette() {
   useEffect(() => {
     if (shown && document_) loadTable(document_);
   }, [shown, document_, language]);
+  useEffect(() => {
+    if (shown) loadFootprints();
+  }, [shown]);
 
   if (!shown) return null;
   return (
@@ -333,17 +338,43 @@ function Entry({ entry }) {
       title={entry.id}
       onDblClick={(event) => chose(entry, event.shiftKey)}
     >
-      <span>
-        {entry.name}
-        {entry.distinguisher && (
-          <span class="palette-mark"> {entry.distinguisher}</span>
+      <OutlinePreview hash={entry.hash} />
+      <div class="palette-text">
+        <span>
+          {entry.name}
+          {entry.distinguisher && (
+            <span class="palette-mark"> {entry.distinguisher}</span>
+          )}
+        </span>
+        {entry.variations > 1 && (
+          <span class="palette-mark">{entry.variations} variants</span>
         )}
-      </span>
-      {entry.variations > 1 && (
-        <span class="palette-mark">{entry.variations} variants</span>
-      )}
-      {entry.hideout && <span class="palette-hideout">{entry.hideout}</span>}
+        {entry.hideout && <span class="palette-hideout">{entry.hideout}</span>}
+      </div>
     </li>
+  );
+}
+
+/**
+ * The outline of the first variation, as it lies in the view when placed. Each
+ * fills its square, so it tells the shape and not the size. Empty for a doodad
+ * without one, see `footprints.js`. see t98.
+ */
+function OutlinePreview({ hash }) {
+  const preview = footprints.value?.preview(hash, VIEW_ROTATION);
+  return (
+    <svg
+      class="palette-outline"
+      viewBox={preview?.viewBox}
+      stroke={GRID_MINOR_COLOR}
+      aria-hidden="true"
+    >
+      <g transform={`rotate(${VIEW_ROTATION})`}>
+        {preview?.paths.map((path) => (
+          <path d={path} />
+        ))}
+      </g>
+    </svg>
   );
 }
 
