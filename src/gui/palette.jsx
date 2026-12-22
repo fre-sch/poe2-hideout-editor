@@ -32,12 +32,9 @@ import { INCLUDE, EXCLUDE } from "../hideout/palette.js";
 import { sourceDoodad } from "./arrays.jsx";
 import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
-import {
-  GIZMO_ART,
-  GIZMO_ROTATION,
-  GRID_MINOR_COLOR,
-  VIEW_ROTATION,
-} from "../viewport/look.js";
+import { GIZMO_ART, GIZMO_ROTATION, VIEW_ROTATION } from "../viewport/look.js";
+
+const PREVIEW_COLOR = "#103060";
 
 /**
  * What the player is looking for. Kept across openings, because closing the
@@ -371,7 +368,7 @@ function OutlinePreview({ hash }) {
     <svg
       class="palette-outline"
       viewBox={viewBox}
-      stroke={GRID_MINOR_COLOR}
+      stroke={PREVIEW_COLOR}
       aria-hidden="true"
     >
       <g transform={transform}>
