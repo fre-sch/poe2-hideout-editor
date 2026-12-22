@@ -3,7 +3,9 @@ import * as path from "node:path";
 import * as url from "node:url";
 import { describe, expect, it } from "vitest";
 
+import * as gameExport from "./game-export.js";
 import * as bounds from "../src/hideout/bounds.js";
+import { HideoutDocument } from "../src/hideout/model.js";
 
 const OUTLINES = path.resolve(
   path.dirname(url.fileURLToPath(import.meta.url)),
@@ -12,11 +14,11 @@ const OUTLINES = path.resolve(
 
 describe("bounds", () => {
   it("finds an outline by hash, as a number or as a string", () => {
-    expect(bounds.outlineFor(13526)).toBe("felled_13526.svg");
-    expect(bounds.outlineFor("13526")).toBe("felled_13526.svg");
+    expect(bounds.outlineFor(13526)).toBe("HideoutFelled_13526.svg");
+    expect(bounds.outlineFor("13526")).toBe("HideoutFelled_13526.svg");
   });
 
-  it("has no outline for a hash nobody has traced", () => {
+  it("has no outline for a hash the table does not have", () => {
     expect(bounds.outlineFor(1)).toBeUndefined();
   });
 
@@ -28,9 +30,7 @@ describe("bounds", () => {
   });
 
   /**
-   * The other direction: an SVG nothing points at is drawn under no hideout,
-   * and a traced outline that never reaches the screen is the whole of the work
-   * wasted quietly.
+   * The other direction: an SVG nothing points at is drawn under no hideout.
    */
   it("points at every outline file there is", () => {
     const named = bounds.hashes().map((hash) => bounds.outlineFor(hash));
@@ -85,7 +85,7 @@ describe("outline geometry", () => {
     expect(bounds.roomiestPoint(bounds.ringsOf([sliver]))).toBeNull();
   });
 
-  it("finds a point inside every traced outline", () => {
+  it("finds a point inside every outline", () => {
     for (const hash of bounds.hashes()) {
       const rings = readRings(hash);
       expect(bounds.encloses(rings, bounds.roomiestPoint(rings))).toBe(true);
@@ -108,3 +108,27 @@ describe("outline geometry", () => {
     ).toBeLessThan(10);
   });
 });
+
+/**
+ * What the game wrote is what the game accepted, so it lies inside. One doodad
+ * of the thousands does not: the terrain is not the only thing the game asks.
+ */
+describe.skipIf(gameExport.listFiles().length === 0)(
+  "the outlines against the game's own exports",
+  () => {
+    for (const file of gameExport.listFiles()) {
+      it.skipIf(gameExport.HAND_EDITED.has(file.name))(
+        `encloses the doodads of ${file.name}`,
+        () => {
+          const document = HideoutDocument.fromText(gameExport.readText(file));
+          const rings = readRings(document.header.hideout_hash);
+          const outside = document.doodads.filter(
+            (doodad) => !bounds.encloses(rings, doodad),
+          );
+
+          expect(outside.length).toBeLessThanOrEqual(1);
+        },
+      );
+    }
+  },
+);

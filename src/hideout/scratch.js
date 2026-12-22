@@ -17,8 +17,8 @@
  * leaves north and south to the Wardrobe and the Waypoint, which stand further
  * out. Everything on the circle faces the map device.
  *
- * The map device stands where the outline has the most room. A type nobody has
- * traced gets a guess; the game moves an essential it finds out of bounds to a
+ * The map device stands where the outline has the most room. A type without
+ * one gets a guess; the game moves an essential it finds out of bounds to a
  * default position. see specifications/game-facts, "Placement and geometry".
  */
 
@@ -40,7 +40,7 @@ const EAST = { x: Math.SQRT1_2, y: -Math.SQRT1_2 };
 /**
  * The document of a new hideout of type `{ hash, name }`, written the way the
  * game writes an English export. `rings` is its outline, `bounds.ringsOf`, and
- * empty for a type nobody has traced.
+ * empty for a type without one.
  */
 export function hideout({ hash, name }, rings) {
   const header = {
