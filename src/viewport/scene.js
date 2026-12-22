@@ -594,16 +594,21 @@ export class Scene {
 
   // -- duplicating ----------------------------------------------------------
 
-  /** Copies of the selected doodads at the pointer, which become the selection. */
+  /**
+   * Copies of the selected doodads at the pointer, which become the selection.
+   * Nothing while the pointer is not over the viewport.
+   */
   duplicateSelection() {
     const originals = this.selection.nodes;
     if (originals.length === 0) return;
     if (state.band.value !== null || this.transform.busy) return;
+    const pointer = this.stage.pointerInView();
+    if (!pointer) return;
 
     const hideout = state.hideoutDocument.value;
     const copies = hideout.duplicateDoodads(
       originals.map((node) => node.doodad),
-      this.wayToPointer(originals),
+      this.wayTo(pointer, originals),
       this.landingLayer(hideout).id,
     );
     state.doodadCount.value = hideout.doodads.length;
@@ -612,21 +617,16 @@ export class Scene {
   }
 
   /**
-   * How far the nodes are from the pointer, in doodad units, measured from the
-   * middle of them as seen on screen. Rounded once for all of them, which keeps
+   * How far the nodes are from a point on screen, in doodad units, measured from
+   * the middle of them as seen there. Rounded once for all of them, which keeps
    * their arrangement.
-   *
-   * Without a pointer over the viewport it is where the palette would place.
    */
-  wayToPointer(nodes) {
+  wayTo(point, nodes) {
     const middle = select.middleOf(
       nodes.map((node) => node.getAbsolutePosition()),
     );
     const from = units.fromStageExact(this.stage.contentAt(middle));
-    const pointer = this.stage.pointerInView();
-    const to = pointer
-      ? units.fromStageExact(this.stage.contentAt(pointer))
-      : this.nextPlacement();
+    const to = units.fromStageExact(this.stage.contentAt(point));
     return { x: Math.round(to.x - from.x), y: Math.round(to.y - from.y) };
   }
 
