@@ -299,7 +299,7 @@ describe("unknownHash", () => {
 
 /**
  * Counts are not asserted here. What the tables offer is the blacklist's to
- * decide -- see `scripts/editor_data.py` -- and a suite that goes red
+ * decide -- see `poe2-hideout-editor-tools/editor_data.py` -- and a suite that goes red
  * because a category was dropped on purpose is a suite that has to be edited
  * to say yes. What is asserted is what must hold whatever the blacklist says.
  * The measurements live in t30 and
@@ -423,7 +423,7 @@ describe("the generated tables", () => {
     expect(palette.find(1023253651).placeable).toBe(true);
   });
 
-  /** The blacklist of `scripts/editor_data.py`, seen from this end. */
+  /** The blacklist of `poe2-hideout-editor-tools/editor_data.py`, seen from this end. */
   it("offers nothing the game marks as not for use, and still names it", () => {
     const palette = new Palette(table("English"));
     const marked = (entries) =>
