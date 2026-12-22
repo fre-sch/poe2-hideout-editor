@@ -117,6 +117,17 @@ describe("Selection", () => {
     selected.discard([first]);
     expect(selected.nodes).toEqual([second]);
   });
+
+  it("reports discarded nodes as removed, so they lose their colour", () => {
+    const selected = selection();
+    selected.set([first, second]);
+    const removed = [];
+    selected.addEventListener("changed", (event) =>
+      removed.push(...event.detail.removed),
+    );
+    selected.discard([first, third]);
+    expect(removed).toEqual([first]);
+  });
 });
 
 describe("middleOf", () => {

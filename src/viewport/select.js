@@ -101,11 +101,10 @@ export class Selection extends EventTarget {
     this.set([]);
   }
 
-  /** Forget nodes that no longer exist. Deletion is the only caller. */
+  /** Takes out nodes about to be destroyed, or no longer selectable. */
   discard(nodes) {
     for (const node of nodes) {
       this.committed.delete(node);
-      this.reported.delete(node);
     }
     this.changed();
   }
