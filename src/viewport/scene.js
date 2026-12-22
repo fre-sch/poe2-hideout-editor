@@ -269,6 +269,11 @@ export class Scene {
     if (node !== null) doodads.setHighlighted(node, true);
   }
 
+  /** Draws doodads edited in place, whose nodes read `fv` as they draw. */
+  redrawDoodads() {
+    this.stage.doodads.batchDraw();
+  }
+
   /**
    * Places a doodad the palette named, and selects it.
    *

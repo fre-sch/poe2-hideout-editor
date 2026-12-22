@@ -31,6 +31,7 @@ export default function Viewport() {
   const movingArrays = state.movingArrays.value;
   const arrayEdit = state.arrayEdit.value;
   const selectionRequest = state.selectionRequest.value;
+  const doodadEdited = state.doodadEdited.value;
   const hoveredDoodad = state.hoveredDoodad.value;
   const placementRequest = state.placementRequest.value;
 
@@ -88,6 +89,9 @@ export default function Viewport() {
     if (selectionRequest === null) return;
     scene.current.selectDoodads(selectionRequest);
   }, [selectionRequest]);
+  useEffect(() => {
+    scene.current.redrawDoodads();
+  }, [doodadEdited]);
   // `null` is a value here and not "nothing asked for": it is the pointer having
   // left the row, and putting the doodad back is the whole of it.
   useEffect(() => {

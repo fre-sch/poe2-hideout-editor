@@ -288,3 +288,55 @@ describe("boundingRectangle", () => {
     expect(box.y + box.height).toBeGreaterThan(30);
   });
 });
+
+describe("drawing a mirrored doodad", () => {
+  /** What the drawing asks of a canvas before its path begins. */
+  function drawn(node) {
+    const calls = [];
+    const context = new Proxy(
+      {},
+      {
+        get:
+          (_, name) =>
+          (...values) =>
+            calls.push([name, ...values]),
+      },
+    );
+    node.getSceneFunc().call(node, context);
+    return calls
+      .slice(
+        0,
+        calls.findIndex(([name]) => name === "beginPath"),
+      )
+      .map(([name]) => name);
+  }
+
+  it("mirrors the drawing for the mirror bit and for nothing else", () => {
+    const of = (fv) => drawn(doodads.create(doodad({ x: 0, y: 0, fv })));
+
+    expect(of(0x80)).toEqual(["translate", "scale"]);
+    expect(of(0x83)).toEqual(["translate", "scale"]);
+    expect(of(3)).toEqual([]);
+  });
+
+  it("follows the bit as the sidebar changes it", () => {
+    const edited = doodad({ x: 0, y: 0, fv: 0 });
+    const node = doodads.create(edited);
+
+    edited.fv = 0x80;
+    expect(drawn(node)).toEqual(["translate", "scale"]);
+    edited.fv = 0;
+    expect(drawn(node)).toEqual([]);
+  });
+
+  // A negative scale is what `Konva.Transformer` cannot carry. see t43.
+  it("leaves the node as an unmirrored one", () => {
+    const at = { x: 3, y: 4, r: 9000 };
+    const plain = doodads.create(doodad({ ...at, fv: 0 }));
+    const mirrored = doodads.create(doodad({ ...at, fv: 0x80 }));
+
+    expect(mirrored.getTransform().getMatrix()).toEqual(
+      plain.getTransform().getMatrix(),
+    );
+  });
+});
