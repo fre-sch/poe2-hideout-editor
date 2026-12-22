@@ -193,13 +193,18 @@ export const selection = signal([]);
 /**
  * Republishes the selection after a doodad in it was edited in place.
  *
- * `layersChanged`'s reasoning applied to the selection. The viewport is not
- * told and needs no telling: every doodad draws as the same gizmo whatever its
- * variation says. see t42.
+ * `layersChanged`'s reasoning applied to the selection. The viewport is told
+ * apart from it: `selection` also changes with every step of a rubber band. see
+ * t42.
  */
 export function selectionChanged() {
   selection.value = [...selection.value];
+  doodadEdited.value++;
 }
+
+/** Counts the edits the sidebar made to doodads in place, for the viewport to
+ *  draw them again. */
+export const doodadEdited = signal(0);
 
 /**
  * The one `Doodad` the sidebar is pointing at, or `null`.

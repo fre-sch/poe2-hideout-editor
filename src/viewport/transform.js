@@ -81,7 +81,7 @@ const BOX_DEFAULTS = {
   rotationSnaps: ROTATION_SNAPS,
   rotationSnapTolerance: ROTATION_SNAP_TOLERANCE,
   // Mirroring would leave every gizmo pointing the way it was while the
-  // arrangement turned inside out, and a doodad has no mirror to save.
+  // arrangement turned inside out. A doodad is mirrored from the sidebar.
   flipEnabled: false,
   // Stretching one axis is the point of having the anchors at all, so the
   // corners are free too; Shift is Konva's own way to ask for the ratio.
