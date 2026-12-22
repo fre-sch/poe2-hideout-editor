@@ -13,6 +13,7 @@
 
 import { useEffect, useRef } from "preact/hooks";
 
+import ViewToggles from "../gui/view.jsx";
 import * as state from "../state.js";
 import { loadTable, nameOf, unknownHash } from "../table.js";
 import { Scene } from "./scene.js";
@@ -106,6 +107,7 @@ export default function Viewport() {
       <div class="viewport-stage" ref={container} tabIndex={0} />
       <Band />
       <Overlay />
+      <ViewToggles />
     </div>
   );
 }

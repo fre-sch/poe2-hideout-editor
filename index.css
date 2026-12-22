@@ -198,14 +198,6 @@ details[open] > summary::before {
 .selection-more {
   margin-bottom: 0;
 }
-/* The view toggles, spaced. The layout goes on the content and not on the
-   `<details>` itself, which would make the summary a flex item beside it. */
-.view-flags[open]::details-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 /* The layers and the selection, tabbed: the section that takes the leftover
    height, and the panel inside it takes that height in turn. `min-height: 0` on
    the panel because a flex item refuses to shrink past its content without it,
@@ -309,6 +301,38 @@ details[open] > summary::before {
   background-color: rgba(75, 160, 255, 0.3);
   position: absolute;
   pointer-events: none;
+}
+
+/* Over the canvas, which keeps the pointer everywhere but on a toggle. */
+.view-toggles {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+/* A small secondary button in padding, corners and type, half see-through. */
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius-sm);
+  background-color: rgba(var(--bs-secondary-rgb), 0.5);
+  color: var(--bs-white);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+  pointer-events: auto;
+}
+.view-toggle .form-check-input {
+  margin: 0;
+  cursor: inherit;
 }
 
 .shortcut {
