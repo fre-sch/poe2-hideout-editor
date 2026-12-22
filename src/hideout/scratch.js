@@ -107,7 +107,7 @@ function placedAt(essential, center, bearing, radius) {
 
 /**
  * A doodad points against the direction its rotation is the angle of: the
- * gizmo is drawn turned by `GIZMO_ROTATION`, `viewport/doodads.js`.
+ * gizmo is drawn turned by `GIZMO_ROTATION`, `viewport/look.js`.
  */
 function facingAgainst(direction) {
   return units.fromDegrees(generator.angleOf(direction));

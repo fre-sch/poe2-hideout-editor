@@ -568,6 +568,8 @@ details[open] > summary::before {
   flex: none;
   width: 48px;
   height: 48px;
+  /* As the buttons, which are Bootstrap's small ones. */
+  border-radius: var(--bs-border-radius-sm);
   background-color: var(--canvas-background);
   fill: none;
 }
