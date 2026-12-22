@@ -920,6 +920,7 @@ export function openSettings(layer) {
   state.requestSelection([]);
   state.workOnLayer(layer);
   state.editArray(layer);
+  state.showProjects.value = false;
   state.showArraySettings.value = true;
 }
 

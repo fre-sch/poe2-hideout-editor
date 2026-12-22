@@ -18,7 +18,9 @@ const FORMAT = "poe2-hideout-editor-project";
 /**
  * The format this build reads and writes. A file carrying anything else is
  * refused rather than partially read: a project half-read is a layout
- * half-lost, and the file still loads whole in the build that matches.
+ * half-lost, and the file still loads whole in the build that matches. The
+ * projects kept in the browser meet only the newest build, so a new version has
+ * to read the one before it.
  *
  * An added field does not move it. Constructors name their fields, so this
  * build fills in what an older file leaves out and an older build drops what it
@@ -39,7 +41,11 @@ export function looksLikeProject(text) {
 }
 
 export function parse(text) {
-  const data = JSON.parse(file.stripBom(text));
+  return fromData(JSON.parse(file.stripBom(text)));
+}
+
+/** The document of a project file's parsed JSON. */
+export function fromData(data) {
   if (data.format !== FORMAT) {
     throw new Error(`Not a hideout editor project: '${data.format}'`);
   }
@@ -61,25 +67,30 @@ export function parse(text) {
 }
 
 /**
- * The document as project text.
+ * The document as what a project file holds.
  *
  * `generators` carries the parameters of every array; an array's doodads are
  * not written, being computed from those parameters on load. Writing both would
  * write a claim that can disagree with them. see decisions/array-placement.
  */
+export function toData(document_) {
+  return {
+    format: FORMAT,
+    format_version: FORMAT_VERSION,
+    hideout: pick(document_.header, HEADER_FIELDS),
+    layers: document_.layers.map((layer) => ({ ...layer })),
+    doodads: authoredDoodads(document_).map(toEntry),
+    generators: document_.generators.map((array) => ({ ...array })),
+  };
+}
+
+/** The document as the text of a project file. */
 export function serialize(document_) {
-  return JSON.stringify(
-    {
-      format: FORMAT,
-      format_version: FORMAT_VERSION,
-      hideout: pick(document_.header, HEADER_FIELDS),
-      layers: document_.layers.map((layer) => ({ ...layer })),
-      doodads: authoredDoodads(document_).map(toEntry),
-      generators: document_.generators.map((array) => ({ ...array })),
-    },
-    null,
-    2,
-  );
+  return fileText(toData(document_));
+}
+
+export function fileText(data) {
+  return JSON.stringify(data, null, 2);
 }
 
 /**

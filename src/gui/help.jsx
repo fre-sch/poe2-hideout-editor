@@ -68,6 +68,8 @@ export function HelpModal() {
       <Shortcuts />
       <h3>Layers</h3>
       <Layers />
+      <h3>Projects</h3>
+      <Projects />
       <form
         method="dialog"
         class="d-flex justify-content-between align-items-center"
@@ -111,6 +113,17 @@ function Layers() {
       Layers are exported in the order of the list, the first at the top. A
       hidden layer is left out of the export; a locked one exports like any
       other, it is only kept from being selected.
+    </p>
+  );
+}
+
+function Projects() {
+  return (
+    <p>
+      What you work on is a project, and every change to it is kept in this
+      browser. <span class="shortcut">Projects</span> lists them. There is no
+      undo: duplicate a project before trying something. Clearing the browser's
+      site data deletes them, so save those worth keeping as files.
     </p>
   );
 }

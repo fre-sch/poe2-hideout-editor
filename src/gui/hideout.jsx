@@ -61,8 +61,8 @@ export default function Hideout() {
         </span>
       </summary>
       <div class="grid-2">
-        <div class="field-label">File:</div>
-        <div style="line-break: anywhere">{state.fileName.value}</div>
+        <div class="field-label">Project:</div>
+        <div style="line-break: anywhere">{state.projectName.value}</div>
         <div class="field-label">Version:</div>
         <div>{header.version}</div>
         <div class="field-label">Language:</div>
