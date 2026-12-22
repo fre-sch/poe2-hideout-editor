@@ -563,8 +563,7 @@ function Source({ source, pick }) {
         onChange={(variation) => updatePick({ variation })}
       />
       <p class="usage-text">
-        Double-click one in <strong>Set array doodad</strong> to change this,
-        and hold <span class="shortcut">Shift</span> there to add another.
+        Drag a doodad from the palette into the view to add it.
       </p>
     </details>
   );
@@ -787,15 +786,7 @@ function edited() {
  * its gizmo from the document rather than from the reference it was handed.
  */
 function update(changes) {
-  updateArray(state.editedArray.value, changes);
-}
-
-/**
- * The same, for a caller that names its array: the palette sets the source of
- * the *active* layer's array, which is the one being worked on -- but it is the
- * active layer it is answering about, so it says which.
- */
-function updateArray(layer, changes) {
+  const layer = state.editedArray.value;
   const array = document_().findGenerator(layer);
   document_().replaceGenerator({ ...array, ...changes });
   state.arrayEdited(layer);
@@ -867,16 +858,6 @@ function removeSource(index) {
 }
 
 /**
- * The doodad an array is made of, as the palette says it: a double-click makes
- * it the whole source, and Shift adds it to the cycle -- the editor's Shift,
- * which adds to a selection.
- */
-export function sourceDoodad(layer, entry, adding) {
-  const array = document_().findGenerator(layer);
-  updateArray(layer, arrays.withSource(array, entry, adding));
-}
-
-/**
  * A new array layer out of the selection, with its settings open.
  *
  * It takes the doodads it was made from. The array's first generation stands
@@ -911,8 +892,8 @@ function addArray() {
  * array, and that array is the one being worked on.
  *
  * It becomes the active layer as well, because that is what "being worked on"
- * means everywhere else -- and it is what the palette reads to know that a
- * double-click sets this array's doodad rather than placing one.
+ * means everywhere else -- and it is what makes a doodad dropped in the view
+ * join this array.
  *
  * What was selected belongs to the layer worked on before, and is dismissed.
  */

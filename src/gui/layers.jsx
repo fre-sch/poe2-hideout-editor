@@ -586,8 +586,8 @@ function arrayOf(layer) {
  * doodads make out there.
  *
  * An array's row carries the button for its settings and no lock, its doodads
- * being unselectable already. It can still be the active layer, and the palette refuses to place
- * there and says why.
+ * being unselectable already. It can still be the active layer, and a doodad
+ * dropped in the view then joins its source.
  *
  * Everything the row draws is passed as well as the layer it came off, and has
  * to be: `@preact/signals` skips a render when no prop changed by reference and
@@ -921,8 +921,8 @@ function activate(layer) {
  * has moved without the player watching.
  *
  * No layer is active while a group is. A group is not a place a doodad lands, so
- * the palette refuses and names the layer to pick instead -- falling through to
- * some member would be the editor answering the question the pick asks.
+ * one dropped in the view gets a new layer -- falling through to some member would
+ * be the editor answering the question the pick asks.
  */
 function activateGroup(group, layers) {
   state.workOnGroup(group);

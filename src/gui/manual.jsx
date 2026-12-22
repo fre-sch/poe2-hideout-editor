@@ -167,20 +167,15 @@ function AddingDoodads() {
         name, or narrow it by category and tag: a click includes one, a second
         click excludes it.
       </p>
-      <ul>
-        <li>
-          <Key>Drag</Key> a doodad into the view to place it there.
-        </li>
-        <li>
-          <Key>Double-click</Key> one to place it in the middle of the view.
-        </li>
-      </ul>
       <p>
-        It goes in the layer being worked on. If that is hidden or locked, or if
-        you are working on a group, dragging makes a new layer for it.
+        <Key>Drag</Key> a doodad into the view to place it.
       </p>
       <p>
-        Working on an array, the palette sets what the array is made of. See{" "}
+        It goes in the layer being worked on. If that is hidden or locked, or if
+        you are working on a group, it gets a new layer.
+      </p>
+      <p>
+        Working on an array, it joins the doodads the array is made of. See{" "}
         <i>Configuring an array</i>.
       </p>
     </>
@@ -277,9 +272,8 @@ function ConfiguringAnArray() {
         curve two more to bend it.
       </p>
       <p>
-        To change its doodads, <Key>double-click</Key> one in the palette. With{" "}
-        <Key>Shift</Key> held, or by dragging it into the view, it joins the
-        ones already used.
+        <Key>Drag</Key> a doodad from the palette into the view to add it to the
+        array. To replace one, remove the old one under <b>Source</b>.
       </p>
       <p>
         <Icon name="bi-scissors" label="Detach" /> under the layer list turns

@@ -16,14 +16,9 @@
  * Loading a file closes it: a new document may be in another language, which
  * invalidates the table it was loaded with. see `gui/file.jsx`.
  *
- * With an array as the active layer it sets that array's doodad instead of
- * placing one. An array's doodads are computed, but "which doodad" is the
- * question this list answers, so the palette is where a doodad is chosen
- * whoever is asking.
- *
- * A row is also dragged into the view, which answers for every layer: one that
- * cannot take the doodad gets a new layer beside it. see `Scene.dropDoodad`,
- * t103.
+ * A row is dragged into the view. What the drop does is the active layer's
+ * business: it takes the doodad, an array adds it to its source, and one that
+ * cannot take it gets a new layer beside it. see `Scene.dropDoodad`, t103, t114.
  *
  * The table itself is `table.js`, which the Selection section reads too.
  */
@@ -33,7 +28,6 @@ import { signal } from "@preact/signals";
 
 import * as state from "../state.js";
 import { INCLUDE, EXCLUDE } from "../hideout/palette.js";
-import { sourceDoodad } from "./arrays.jsx";
 import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
 import { GIZMO_ART, GIZMO_ROTATION, VIEW_ROTATION } from "../viewport/look.js";
@@ -53,25 +47,10 @@ const categoryFilter = signal(new Map());
 const tagFilter = signal(new Map());
 
 /**
- * The button, and the palette's name. Both follow the active layer: an array
- * takes a doodad rather than being given one, and a list that says "add" while
- * it sets is a list a player double-clicks once and then wonders about.
- */
-const ADD = { title: "Add doodad", icon: "bi-plus-lg" };
-const SET = { title: "Set doodad(s)", icon: "bi-pencil-square" };
-
-function purpose() {
-  return activeArray() === null ? ADD : SET;
-}
-
-/**
  * The first slot of the layer actions bar. Where a doodad lands is the active
- * layer's business, and the layer being worked on is the list right above --
- * with an array active this button sets that array's doodad, which is the same
- * reading, and is why the bar is built of slots whose meaning follows the layer.
+ * layer's business, and the layer being worked on is the list right above.
  */
 export function AddDoodadButton() {
-  const { title, icon } = purpose();
   return (
     <button
       type="button"
@@ -80,7 +59,7 @@ export function AddDoodadButton() {
       disabled={state.hideoutDocument.value === null}
       onClick={state.togglePalette}
     >
-      <i class={`bi ${icon}`}></i> {title}
+      <i class="bi bi-plus-lg"></i> Add doodad
     </button>
   );
 }
@@ -103,7 +82,7 @@ export function DoodadPalette() {
   return (
     <div class="sidebar" id="doodad-sidebar">
       <div class="d-flex justify-content-between align-items-center">
-        <h2>{purpose().title}</h2>
+        <h2>Add doodad</h2>
         <button
           type="button"
           class="btn-close btn-close-white"
@@ -115,7 +94,7 @@ export function DoodadPalette() {
       </div>
       <hr />
       <Search />
-      <Refusal />
+
       <Filters
         title="Categories"
         items={table.value?.palette.categories}
@@ -132,38 +111,27 @@ export function DoodadPalette() {
   );
 }
 
-/**
- * What a double-click does, which is not the same question in the two cases.
- * Shift adds, as it does to a selection, so an array made of two doodads in turn
- * is two double-clicks.
- */
+/** What a drop does right now, see `Scene.dropDoodad`. */
 function Instructions() {
-  if (activeArray() !== null) {
-    return (
-      <p class="usage-text">
-        Double-click a doodad to make this array out of it. Hold{" "}
-        <span class="shortcut">Shift</span> to add it to the ones the array
-        already uses, which it then places in turn. <DragInstruction />
-      </p>
-    );
-  }
-  return (
-    <p class="usage-text">
-      Double-click a doodad to place it in the view. Place several and they step
-      away from each other; move the view to start again. <DragInstruction />
-    </p>
-  );
+  return <p class="usage-text">{dropInstruction()}</p>;
 }
 
-function DragInstruction() {
+function dropInstruction() {
   const layer = activeLayer();
   if (!layer || !layer.visible || layer.locked) {
-    return "Drag one into the view to put it in a new layer.";
+    return "Drag a doodad into the view to place it in a new layer.";
   }
-  if (activeArray() === null) {
-    return "Drag one into the view to place it where you drop it.";
+  if (state.hideoutDocument.value.findGenerator(layer.id)) {
+    return "Drag a doodad into the view to add it to the ones the array is made of.";
   }
-  return "Dragging one into the view adds it, too.";
+  return "Drag a doodad into the view to place it.";
+}
+
+/** Out of the layer list, a detached array or a flag being a change to it. */
+function activeLayer() {
+  return state.layers.value.find(
+    (layer) => layer.id === state.activeLayer.value,
+  );
 }
 
 function Search() {
@@ -344,7 +312,6 @@ function Entry({ entry }) {
       draggable
       onDragStart={(event) => startDrag(event, entry)}
       onDragEnd={endDrag}
-      onDblClick={(event) => chose(entry, event.shiftKey)}
     >
       <OutlinePreview hash={entry.hash} />
       <div class="palette-text">
@@ -426,87 +393,4 @@ function markerPreview({ data, left, top, width, height }) {
     viewBox: `${left} ${top} ${width} ${height}`,
     transform: `rotate(${VIEW_ROTATION + GIZMO_ROTATION} ${middle})`,
   };
-}
-
-/**
- * Why a double-click places nothing right now, or `null`. Dragging still does.
- *
- * Two layer checks and nothing else. Names disagreeing with the table are not
- * among them: the game rejects no name, and a German player reading an English
- * file is the ordinary case. see t57, t59.
- *
- * The checks are here rather than at the placement because a doodad placed into
- * a hidden layer appears nowhere. They do not apply to an array, which is being
- * told what it is made of rather than handed a doodad.
- */
-function refusal() {
-  // A group first: with one up there is no active layer at all, so the two
-  // checks below have nothing to read and the answer is about the group anyway.
-  const group = state.activeGroup.value;
-  if (group !== null) {
-    return (
-      `The group '${group}' is being worked on. Drag a doodad into the view ` +
-      `to put it in a new layer, or pick a layer in the list to add to that.`
-    );
-  }
-  if (activeArray() !== null) return null;
-
-  const layer = activeLayer();
-  // Said in plain terms rather than asked of `viewport/groups.js`, which would
-  // bring Konva into the sidebar to answer a question about two booleans --
-  // the same trade `gui/layers.jsx` makes.
-  if (layer && !layer.visible) return hiddenOrLocked(layer, "hidden");
-  if (layer && layer.locked) return hiddenOrLocked(layer, "locked");
-  return null;
-}
-
-function hiddenOrLocked(layer, flag) {
-  return (
-    `The layer '${layer.name}' is ${flag}. Drag a doodad into the view to put ` +
-    `it in a new layer, or pick another layer in the list to add to that.`
-  );
-}
-
-function Refusal() {
-  const reason = refusal();
-  if (reason === null) return null;
-  return <p class="text-warning mb-1">{reason}</p>;
-}
-
-function activeLayer() {
-  return state.layers.value.find(
-    (layer) => layer.id === state.activeLayer.value,
-  );
-}
-
-/**
- * The id of the active layer's array, or `null` where it has none.
- *
- * `editedArray` would answer the same question -- working on an array is what
- * makes it the active layer, and the other way round -- but the palette's
- * question is about the layer it would otherwise be placing into, so it is the
- * active layer that is asked.
- */
-function activeArray() {
-  // Reading the layer list subscribes a caller that renders: a detach drops a
-  // generator, which is a mutation nothing else here would hear about.
-  state.layers.value;
-  const layer = state.activeLayer.value;
-  const array = state.hideoutDocument.value?.findGenerator(layer);
-  return array ? layer : null;
-}
-
-/**
- * A doodad chosen: placed in the view, or made the active array's, which are the
- * same answer to the same question put by two different layers.
- */
-function chose(entry, adding) {
-  if (refusal() !== null) return;
-
-  const array = activeArray();
-  if (array === null) {
-    state.requestPlacement(entry.hash, entry.name);
-    return;
-  }
-  sourceDoodad(array, entry, adding);
 }

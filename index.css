@@ -653,7 +653,7 @@ details[open] > summary::before {
   margin: 0;
 }
 .palette-row {
-  cursor: pointer;
+  cursor: grab;
   display: flex;
   align-items: center;
   gap: 0.5rem;
