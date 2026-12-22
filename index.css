@@ -83,6 +83,7 @@ details[open] > summary::before {
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
   margin: var(--sidebar-gap) var(--sidebar-gap) var(--sidebar-gap) 0;
+  border: 1px solid var(--bs-border-color);
   /* Twice the corner of the buttons. */
   border-radius: var(--bs-border-radius-lg);
   background-color: var(--bs-secondary-bg-subtle);
