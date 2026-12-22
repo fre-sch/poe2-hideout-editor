@@ -21,6 +21,13 @@ const CHROMA = 0.15;
 const FIRST_HUE = 200;
 const GOLDEN_ANGLE = 137.508;
 
+/**
+ * Hues left out of the sequence: a layer near `COLOR_SELECTED` in
+ * `viewport/doodads.js` reads as selected doodads. see t104.
+ */
+const SELECTION_HUE = 110;
+const SELECTION_HUE_MARGIN = 35;
+
 /** How far a colour is mixed toward white to become an outline. */
 const OUTLINE_MIX = 0.45;
 
@@ -40,11 +47,26 @@ const CHROMA_STEP = 0.005;
 export function generate(taken = []) {
   const used = new Set(taken);
   let color = null;
-  for (let step = 0; step <= used.size; step++) {
-    color = atHue(FIRST_HUE + step * GOLDEN_ANGLE);
+  for (const hue of layerHues(used.size + 1)) {
+    color = atHue(hue);
     if (!used.has(color)) return color;
   }
   return color;
+}
+
+/** The first `count` hues of the sequence that stay clear of the selection. */
+function* layerHues(count) {
+  let hue = FIRST_HUE;
+  for (let found = 0; found < count; hue += GOLDEN_ANGLE) {
+    if (isNearSelection(hue)) continue;
+    found++;
+    yield hue;
+  }
+}
+
+function isNearSelection(hue) {
+  const apart = Math.abs((hue % 360) - SELECTION_HUE);
+  return Math.min(apart, 360 - apart) < SELECTION_HUE_MARGIN;
 }
 
 /**
