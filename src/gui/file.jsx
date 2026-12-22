@@ -1,11 +1,10 @@
 /**
- * Loading a file, and the two ways of saving one.
+ * Loading a file and writing the game's.
  *
- * The two are the cost of a format of the editor's own: a project keeps layers
- * and generators, and a `.hideout` can carry neither. see
- * discussions/project-format-and-user-layers. Which file to hand the game is
- * the one thing a player must not get wrong, so the buttons differ in label and
- * colour and each says what it writes.
+ * The editor's own file is written from the list of projects, see
+ * `projects.jsx`: a project keeps layers and generators, and a `.hideout` can
+ * carry neither. Which file to hand the game is the one thing a player must not
+ * get wrong, so the one written here is it.
  *
  * Loading takes both, told apart by content rather than name -- a player who
  * picked the file has already said which it is.
@@ -22,10 +21,13 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import * as outlines from "../outlines.js";
 import * as project from "../hideout/project.js";
+import * as projects from "../projects.js";
 import * as scratch from "../hideout/scratch.js";
 import * as state from "../state.js";
 import * as table from "../table.js";
-import { HideoutDocument } from "../hideout/model.js";
+import { Message } from "./message.jsx";
+import { ProjectsButton } from "./projects.jsx";
+import { download } from "./download.js";
 
 export default function File() {
   const loaded = state.hideoutDocument.value !== null;
@@ -35,7 +37,7 @@ export default function File() {
         File
         <span class="details-summary-extra">
           &nbsp;
-          <span class="text-body">{state.fileName.value}</span>
+          <span class="text-body">{state.projectName.value}</span>
         </span>
       </summary>
       <div class="file-buttons">
@@ -53,35 +55,33 @@ export default function File() {
         >
           <i class="bi bi-box-arrow-down"></i> Export .hideout
         </button>
-        <button
-          type="button"
-          class="btn btn-secondary btn-sm"
-          disabled={!loaded}
-          onClick={saveProject}
-          title="Your work, layers and all. The game cannot read it."
-        >
-          <i class="bi bi-hdd"></i> Save project
-        </button>
+        <ProjectsButton />
       </div>
       <p class="usage-text">
         New starts a hideout of the type chosen, its essentials laid out around
-        the map device. Load takes a `.hideout` or a saved project. Export
-        writes the game's file, from the visible layers. Save project writes the
-        editor's, from all of them.
+        the map device. Load takes a `.hideout` or a project file. Export writes
+        the game's file, from the visible layers. What you work on is kept in
+        this browser, under Projects.
       </p>
-      <LoadError />
     </details>
   );
 }
 
 /**
  * A file the parser rejects says so, and says where -- a tab that no longer
- * hangs still tells the player nothing. see t2.
+ * hangs still tells the player nothing. see t2. Drawn outside of the section,
+ * which is folded shut while a project is open.
  */
-function LoadError() {
+export function LoadError() {
   if (state.loadError.value === null) return null;
   return (
-    <p class="text-danger mt-2 mb-0">{`${state.loadError.value.message}`}</p>
+    <Message
+      error
+      text={state.loadError.value.message}
+      onDismiss={() => {
+        state.loadError.value = null;
+      }}
+    />
   );
 }
 
@@ -158,7 +158,7 @@ const MENU_GAP = 2;
 async function startNew(type) {
   try {
     const hideout = scratch.hideout(type, await outlines.ringsOf(type.hash));
-    open(hideout, `${type.name}.hideout`);
+    projects.startNew(hideout, type.name);
   } catch (error) {
     state.loadError.value = error;
   }
@@ -172,61 +172,10 @@ async function load(event) {
   if (!file) return;
 
   try {
-    const text = await file.text();
-    const hideout = project.looksLikeProject(text)
-      ? project.parse(text)
-      : HideoutDocument.fromText(text);
-
-    open(hideout, file.name);
+    projects.load(await file.text(), file.name);
   } catch (error) {
     state.loadError.value = error;
   }
-}
-
-/** Makes `hideout` the document being edited, as if read from `fileName`. */
-function open(hideout, fileName) {
-  state.hideoutDocument.value = hideout;
-  state.layers.value = [...hideout.layers];
-  state.workOnLayer(firstOrdinaryLayer(hideout).id);
-  state.fileName.value = fileName;
-  state.hideoutType.value = hideout.header.hideout_hash;
-  state.fileType.value = {
-    hash: hideout.header.hideout_hash,
-    name: hideout.header.hideout_name,
-  };
-  state.language.value = hideout.header.language;
-  state.doodadCount.value = hideout.doodads.length;
-  state.loadError.value = null;
-  // A loaded file resets the GUI. The palette in particular describes one
-  // document -- its table is the document's language, and its names have been
-  // checked against the document's own -- so a palette that survived a load
-  // would be describing the previous file.
-  state.showPalette.value = false;
-  // And an array's handles and settings with it, for the same reason: they
-  // describe one array of one document.
-  state.editArray(null);
-  // Folded groups are the previous document's groups.
-  state.collapsedGroups.value = [];
-}
-
-/**
- * Where new doodads land after a load: the first layer that is not an array.
- *
- * An array writes its own doodads and writes over anything else in its layer,
- * so making one the active layer is a way of losing a doodad the moment a
- * parameter changes. A project whose every layer is an array falls back to the
- * first of them, and the palette refuses to place there.
- */
-function firstOrdinaryLayer(hideout) {
-  const ordinary = hideout.layers.find(
-    (layer) => !hideout.findGenerator(layer.id),
-  );
-  return ordinary ?? hideout.layers[0];
-}
-
-function saveProject() {
-  const document_ = state.hideoutDocument.value;
-  download(project.serialize(document_), `${baseName()}.project.json`);
 }
 
 /**
@@ -253,7 +202,7 @@ function exportHideout() {
   if (hidesEverything(document_, counted) && !confirm(EMPTY_WARNING)) return;
   if (counted.exceeded && !confirm(limitWarning(counted))) return;
 
-  download(project.bake(document_), `${baseName()}.hideout`);
+  download(project.bake(document_), `${state.projectName.value}.hideout`);
 }
 
 function hidesEverything(document_, counted) {
@@ -268,21 +217,4 @@ function limitWarning(counted) {
     `The game will import the first ${counted.limit} in file order and ` +
     `discard the rest without saying so.\n\nExport anyway?`
   );
-}
-
-/** The loaded file's name, with whichever extension it arrived under taken off. */
-function baseName() {
-  const name = state.fileName.value || "hideout";
-  return name.replace(/(\.project)?\.(hideout|json)$/i, "");
-}
-
-function download(text, name) {
-  const blob = new Blob([text], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }

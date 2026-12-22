@@ -78,9 +78,7 @@ export function AddDoodadButton() {
       class="btn btn-secondary btn-sm text-nowrap"
       title="The doodad palette"
       disabled={state.hideoutDocument.value === null}
-      onClick={() => {
-        state.showPalette.value = !state.showPalette.value;
-      }}
+      onClick={state.togglePalette}
     >
       <i class={`bi ${icon}`}></i> {title}
     </button>

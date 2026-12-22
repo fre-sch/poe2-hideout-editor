@@ -93,6 +93,19 @@ export function withSource(parameters, { hash, name }, adding) {
 const FIRST_VARIATION = 0;
 
 /**
+ * The variations of a source doodad with one more, or one fewer. The last one
+ * stays, the doodad being drawn as something.
+ */
+export function variationsToggled(source, index) {
+  const drawn = generator.variationsOf(source);
+  if (!drawn.includes(index)) {
+    return [...drawn, index].sort((first, second) => first - second);
+  }
+  if (drawn.length === 1) return drawn;
+  return drawn.filter((other) => other !== index);
+}
+
+/**
  * An unturned box holding the given doodads.
  *
  * The axes cross over: a box's own x runs across its width and reaches the

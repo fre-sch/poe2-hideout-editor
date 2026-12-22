@@ -68,6 +68,8 @@ export function HelpModal() {
       <Shortcuts />
       <h3>Layers</h3>
       <Layers />
+      <h3>Projects</h3>
+      <Projects />
       <form
         method="dialog"
         class="d-flex justify-content-between align-items-center"
@@ -115,6 +117,17 @@ function Layers() {
   );
 }
 
+function Projects() {
+  return (
+    <p>
+      What you work on is a project, and every change to it is kept in this
+      browser. <span class="shortcut">Projects</span> lists them. There is no
+      undo: duplicate a project before trying something. Clearing the browser's
+      site data deletes them, so save those worth keeping as files.
+    </p>
+  );
+}
+
 function Shortcuts() {
   return (
     <ul class="ms-0 ps-3">
@@ -133,7 +146,9 @@ function Shortcuts() {
       <li>
         Drag <span class="shortcut">an array's outline</span> to move it, and
         its handles to resize, turn or bend it. They are up while the array is
-        the layer being worked on.
+        the layer being worked on. The{" "}
+        <i class="bi bi-grid-3x3" aria-label="grid"></i> button in its row of
+        the layer list opens and closes its settings.
       </li>
       <li>
         <span class="shortcut">Click a row</span> in the layer list to work on

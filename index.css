@@ -94,6 +94,10 @@ details[open] > summary::before {
 #array-sidebar {
   --sidebar-width: 300px;
 }
+/* Its four buttons stay on one row. */
+#projects-sidebar {
+  --sidebar-width: 330px;
+}
 /* The editor's title is the page's h1, a panel's title is an h2. A panel title
    sits in a row with the button that closes the panel, so these are descendants
    and not children. */
@@ -169,12 +173,20 @@ details[open] > summary::before {
 .unknown-hash,
 .no-outline,
 .layer-count,
+.project-details,
 .group-row > .bi,
 .sidebar-item > summary,
 .palette-heading,
 .palette-mark,
 .palette-hideout {
   color: var(--bs-secondary);
+}
+
+/* As high as the title's line, which keeps the sidebar below it in place. */
+.brand-icon {
+  height: 1.2em;
+  margin-right: 0.35em;
+  vertical-align: -0.25em;
 }
 
 /* How a section is worked, under the controls that work it. Written seven times
@@ -227,9 +239,29 @@ details[open] > summary::before {
   pointer-events: auto;
 }
 
-/* Both lists take what their panel leaves them, and scroll. */
+/* What went wrong or was decided about loading and storing, between the sections
+   it could belong to. */
+.message-error,
+.storage-error {
+  color: var(--bs-danger);
+}
+.storage-error p {
+  margin-bottom: 0.25rem;
+}
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.message p {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* The lists take what their panel leaves them, and scroll. */
 .layer-list,
-.selection-list {
+.selection-list,
+.project-list {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -360,7 +392,8 @@ details[open] > summary::before {
   min-width: 3rem;
 }
 /* The whole row is the control, so the whole row answers the pointer. */
-.layer-row:hover {
+.layer-row:hover,
+.project-row:hover {
   background-color: var(--bs-secondary-bg);
 }
 /* What is being worked on, read off the list itself. Picking a row picks a
@@ -370,7 +403,8 @@ details[open] > summary::before {
    on the canvas.
 
    Two classes deep, so that a mark outweighs the hover above it. */
-.layer-row.layer-row-active {
+.layer-row.layer-row-active,
+.project-row.project-row-picked {
   background-color: rgba(85, 170, 255, 0.22);
 }
 .layer-row.layer-row-related {
@@ -396,6 +430,34 @@ details[open] > summary::before {
   /* No text cursor: a single click here picks the row like any other part of
      it, and the double click that opens the editor is in the title. */
 }
+/* A project's row is picked like a layer's, and says more: what it is of, and
+   when it was last worked on. */
+.project-row {
+  margin-bottom: 0.15rem;
+  padding: 0.1rem 0.2rem 0.3rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.project-title {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.project-details {
+  padding-left: 1px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--bs-dark-border-subtle);
+}
+.project-actions .btn {
+  --bs-btn-padding-x: 0.35rem;
+}
 /* The colour swatch: a square the size of the row's other controls, which
    Bootstrap's own colour input is not -- it is form-control sized, and a row of
    those is twice the height of the layer list. The padding goes with it, or the
@@ -405,6 +467,15 @@ details[open] > summary::before {
   width: 1.4rem;
   height: 1.4rem;
   padding: 2px;
+}
+/* The size of the swatch, so an array's row is no taller than the others. */
+.array-settings-toggle {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-line-height: 1;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 .layer-count {
   min-width: 2.2rem;
@@ -499,6 +570,21 @@ details[open] > summary::before {
 }
 .help-modal::backdrop {
   background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* A file and the project it shares its name with, side by side. */
+.clash-sides {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 0.2rem 0.75rem;
+}
+.clash-sides dd {
+  margin: 0;
+}
+.clash-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 /* The doodad palette: the sidebar on the other side. A column beside the

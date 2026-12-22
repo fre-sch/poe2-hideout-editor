@@ -9,10 +9,14 @@
 // exports, so the bundle carries the string and not the manifest.
 import { version } from "../../package.json";
 
-import File from "./file.jsx";
+// The bolder drawing: the title is a line of text high. see icons/.
+import icon from "../../icons/icon-32.svg";
+
+import File, { LoadError } from "./file.jsx";
 import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
 import { HelpButton } from "./help.jsx";
+import { ProjectNotices } from "./projects.jsx";
 
 export default function Sidebar() {
   return (
@@ -20,10 +24,13 @@ export default function Sidebar() {
       {/* A player reports a problem about a build, and a page they have had
           open for a week is a build neither of us can name otherwise. */}
       <h1>
+        <img class="brand-icon" src={icon} alt="" />
         PoE2 Hideout Editor <small class="version-stamp">v{version}</small>
       </h1>
       <hr />
       <File />
+      <LoadError />
+      <ProjectNotices />
       <Hideout />
       {/* The layers and the selection, tabbed: see `tabs.jsx`. One section, and
           the section that takes whatever height the fixed ones leave. */}

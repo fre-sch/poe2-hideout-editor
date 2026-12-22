@@ -1,6 +1,7 @@
 /**
- * Arrays, as the sidebar sees them: the button that makes one, the two slots
- * they add to the layer actions bar, and the column that configures it.
+ * Arrays, as the sidebar sees them: the button that makes one, the one in
+ * its layer row that opens its settings, the two slots they add to the layer
+ * actions bar, and the column that configures it.
  *
  * A second sidebar on the right rather than a floating panel, the palette's
  * reasoning: a generator has a dozen parameters and wants the room. see
@@ -21,7 +22,13 @@ import * as state from "../state.js";
 import * as arrays from "../hideout/arrays.js";
 import * as generator from "../hideout/generator.js";
 import * as model from "../hideout/model.js";
-import { ActionButton, SelectionBadge, UnknownHashMark } from "./buttons.jsx";
+import * as variation from "../hideout/variation.js";
+import {
+  ActionButton,
+  MirrorButton,
+  SelectionBadge,
+  UnknownHashMark,
+} from "./buttons.jsx";
 import { loadTable, nameOf, variationsOf } from "../table.js";
 
 const SHAPES = [
@@ -58,13 +65,23 @@ export function AddArrayButton() {
   );
 }
 
-/** What a layer row says instead of "this many doodads I am holding". */
-export function ArrayBadge() {
+/**
+ * Marks a layer row as an array's, and toggles the settings of that array.
+ * see t105.
+ */
+export function ArraySettingsToggle({ layer }) {
+  const open =
+    state.showArraySettings.value && state.editedArray.value === layer.id;
   return (
-    <i
-      class="bi bi-grid-3x3 text-info"
-      title="This layer's doodads are generated"
-    ></i>
+    <button
+      type="button"
+      class={`btn btn-sm array-settings-toggle ${open ? "btn-info" : "btn-outline-info"}`}
+      aria-pressed={open}
+      title={open ? "Close the array settings" : "Array settings"}
+      onClick={() => (open ? closeSettings() : openSettings(layer.id))}
+    >
+      <i class="bi bi-grid-3x3"></i>
+    </button>
   );
 }
 
@@ -76,28 +93,13 @@ export function ArrayBadge() {
  * `layer` is null when the layer being worked on is not an array, and both
  * slots are then disabled rather than dropped, holding their places. see
  * `LayerActions` in `layers.jsx`.
- *
- * The settings are the granular half of working on an array; the other half is
- * picking the layer's row, which raises the box and its handles.
  */
 export function ArrayButtons({ layer = null }) {
-  const open =
-    layer !== null &&
-    state.showArraySettings.value &&
-    state.editedArray.value === layer.id;
   // Read so that the slot answers a group that has just been joined or left.
   state.layers.value;
   const others = groupArraysOf(layer);
   return (
     <div class="btn-group" role="group" aria-label="This array">
-      <ActionButton
-        icon="bi-sliders"
-        extra={open ? "" : "text-secondary"}
-        title={layer === null ? NOT_AN_ARRAY : "Array settings"}
-        pressed={open}
-        disabled={layer === null}
-        onClick={() => (open ? closeSettings() : openSettings(layer.id))}
-      />
       <ActionButton
         icon="bi-bullseye"
         title={alignTitle(layer, others)}
@@ -474,9 +476,9 @@ function Randomness({ parameters }) {
 /**
  * Which variations this doodad may be drawn as, chosen from the ones it has.
  *
- * An empty set is not "none": it is "leave this doodad alone", and it is drawn
- * as the variation it was added with. The generator is handed the indices and
- * never the table -- it is framework-free, and the table is fetched.
+ * One is always chosen, to begin with the one the doodad was added with. The
+ * generator is handed the indices and never the table -- it is framework-free,
+ * and the table is fetched. see t106.
  */
 function Variations({ index, chosen, count }) {
   if (count < 2) return <p class="list-empty">{noVariations(count)}</p>;
@@ -487,7 +489,7 @@ function Variations({ index, chosen, count }) {
           index={index}
           at={at}
           on={chosen.includes(at)}
-          chosen={chosen}
+          only={chosen.length === 1}
         />
       ))}
     </div>
@@ -499,18 +501,23 @@ function noVariations(count) {
   return "The doodad table does not know this one, so its variations are unknown.";
 }
 
-function VariationButton({ index, at, on, chosen }) {
+function VariationButton({ index, at, on, only }) {
   return (
     <button
       type="button"
       class={`btn btn-sm ${on ? "btn-primary" : "btn-outline-secondary"}`}
       aria-pressed={on}
-      title={`Variation ${at + 1}`}
-      onClick={() => toggleVariation(index, chosen, at)}
+      title={variationTitle(at, on && only)}
+      onClick={() => toggleVariation(index, at)}
     >
       {at + 1}
     </button>
   );
+}
+
+function variationTitle(at, last) {
+  if (last) return `Variation ${at + 1}. The only one chosen, so it stays`;
+  return `Variation ${at + 1}`;
 }
 
 /**
@@ -539,7 +546,7 @@ function Source({ source, pick }) {
             entry={entry}
             index={index}
             only={source.length === 1}
-            chosen={entry.variation ?? []}
+            chosen={generator.variationsOf(entry)}
           />
         ))}
       </ul>
@@ -610,8 +617,8 @@ function PickButton({ label, mode, value, onChange }) {
 }
 
 /**
- * One doodad of the source: what it is, the variations it may be drawn as, and
- * the button that takes it out.
+ * One doodad of the source: what it is, whether it is mirrored, the variations
+ * it may be drawn as, and the button that takes it out.
  *
  * The variations are the row's because they are the doodad's -- a torch and a
  * brazier have their own art and their own count of it, and one list for the
@@ -629,6 +636,7 @@ function SourceRow({ entry, index, only, chosen }) {
           {name}
         </span>
         <UnknownHashMark doodad={entry} />
+        <MirrorButton fv={entry.fv} onClick={() => toggleMirror(index)} />
         <button
           type="button"
           class="btn btn-sm btn-link p-0 text-danger"
@@ -828,11 +836,15 @@ function updatePick(changes) {
 }
 
 /** One variation on or off, for one doodad of the source. */
-function toggleVariation(index, chosen, at) {
-  const next = chosen.includes(at)
-    ? chosen.filter((other) => other !== at)
-    : [...chosen, at].sort((first, second) => first - second);
-  updateSource(index, { variation: next });
+function toggleVariation(index, at) {
+  const entry = edited().source[index];
+  updateSource(index, { variation: arrays.variationsToggled(entry, at) });
+}
+
+/** Every doodad made from this one of the source, mirrored or not. see t107. */
+function toggleMirror(index) {
+  const { fv } = edited().source[index];
+  updateSource(index, { fv: variation.mirrorToggled(fv) });
 }
 
 function updateSource(index, changes) {
@@ -872,8 +884,7 @@ export function sourceDoodad(layer, entry, adding) {
  * leave every one of them under a doodad the array had just made, and a player
  * who wanted them kept can say so with one more array or one fewer delete.
  *
- * The selection goes with them, because a selection box around doodads that are
- * no longer there is a claim about nothing.
+ * The selection goes with them, see `openSettings`.
  */
 function addArray() {
   const hideout = document_();
@@ -887,7 +898,6 @@ function addArray() {
     parameters,
   );
 
-  state.requestSelection([]);
   state.doodadCount.value = hideout.doodads.length;
   // The nodes of the doodads it took go here, and the group of the new layer is
   // made; the edit below is what draws the doodads it made.
@@ -903,10 +913,14 @@ function addArray() {
  * It becomes the active layer as well, because that is what "being worked on"
  * means everywhere else -- and it is what the palette reads to know that a
  * double-click sets this array's doodad rather than placing one.
+ *
+ * What was selected belongs to the layer worked on before, and is dismissed.
  */
 export function openSettings(layer) {
+  state.requestSelection([]);
   state.workOnLayer(layer);
   state.editArray(layer);
+  state.showProjects.value = false;
   state.showArraySettings.value = true;
 }
 
