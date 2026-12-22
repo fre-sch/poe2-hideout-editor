@@ -12,6 +12,13 @@ export default defineConfig({
     jsx: "automatic",
     jsxImportSource: "preact",
   },
+  server: {
+    // A second change within 50 ms is dropped by the watcher, and a finished
+    // branch writes a file twice. Without this the first one stays served.
+    watch: {
+      awaitWriteFinish: { stabilityThreshold: 100, pollInterval: 20 },
+    },
+  },
   build: {
     // The deployed application is not the source, see
     // wiki/decisions/build-step-and-preact-app.md
