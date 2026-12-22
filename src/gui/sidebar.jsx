@@ -12,7 +12,6 @@ import { version } from "../../package.json";
 import File from "./file.jsx";
 import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
-import View from "./view.jsx";
 import { HelpButton } from "./help.jsx";
 
 export default function Sidebar() {
@@ -29,7 +28,6 @@ export default function Sidebar() {
       {/* The layers and the selection, tabbed: see `tabs.jsx`. One section, and
           the section that takes whatever height the fixed ones leave. */}
       <Tabs />
-      <View />
       <div class="text-center">
         <HelpButton />
         <br />
