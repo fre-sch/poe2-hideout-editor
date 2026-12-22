@@ -1,9 +1,12 @@
+import * as fs from "node:fs"
 import { defineConfig } from "vite"
 
 export default defineConfig({
   // GitHub Pages serves the project from a subdirectory, not the domain root.
   base: "/poe2-hideout-editor/",
-  plugins: [google_site_verification()],
+  // One page and no routes, so an unknown path is a 404 and not the editor.
+  appType: "mpa",
+  plugins: [google_site_verification(), public_files_stay_served()],
   // Preact components are JSX; the automatic runtime needs no plugin.
   esbuild: {
     jsx: "automatic",
@@ -42,6 +45,51 @@ function google_site_verification() {
           injectTo: "head",
         },
       ]
+    },
+  }
+}
+
+/** How long a deleted file may take to come back, in milliseconds. */
+const RECREATED_WITHIN = 300
+
+/** How long `public/` has to be quiet before the page reloads. */
+const SETTLED_AFTER = 500
+
+/**
+ * Keeps the dev server in step with `public/`.
+ *
+ * Vite lists the files there once and follows the watcher from then on. A quick
+ * branch switch deletes and recreates them, the watcher can miss that one came
+ * back, and the file is a 404 until the server restarts. So a deleted file is
+ * looked for again.
+ *
+ * Vite reloads the page for changed code only. The editor holds on to the data
+ * it has fetched, so a change to that reloads the page too, once for all files.
+ */
+function public_files_stay_served() {
+  return {
+    name: "public-files-stay-served",
+    configureServer({ config, watcher, ws }) {
+      const is_public = (file) => file.startsWith(`${config.publicDir}/`)
+
+      let reload = null
+      const reload_when_settled = (file) => {
+        if (!is_public(file)) return
+        clearTimeout(reload)
+        reload = setTimeout(
+          () => ws.send({ type: "full-reload" }),
+          SETTLED_AFTER,
+        )
+      }
+
+      watcher.on("unlink", (file) => {
+        if (!is_public(file)) return
+        setTimeout(() => {
+          if (fs.existsSync(file)) watcher.emit("add", file)
+        }, RECREATED_WITHIN)
+      })
+      watcher.on("add", reload_when_settled)
+      watcher.on("change", reload_when_settled)
     },
   }
 }
