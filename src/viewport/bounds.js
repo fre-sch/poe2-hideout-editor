@@ -4,11 +4,6 @@
  * The outlines are SVG in doodad coordinates, which is what `units.toStage`
  * does, so the path data goes onto the stage unscaled and untranslated. A
  * hideout landing on its own outline is the proof the mapping is right.
- *
- * The ones in `public/bounds/` were traced by hand in game.
- * `poe2-hideout-editor-tools/probe_grid.py` derives them instead and writes the same convention;
- * it agrees to within a few units and has not replaced them. see
- * discussions/bounds-by-probe-grid.
  */
 
 import Konva from "konva";
@@ -20,7 +15,7 @@ const COLOR = "#FF8888";
 
 /**
  * The outline for a `hideout_hash` as a `Konva.Group`, or `null` for a hideout
- * type nobody has traced. see t21.
+ * type without one. see t21.
  *
  * Asynchronous because the outlines are static assets rather than source.
  */
