@@ -1,6 +1,7 @@
 /**
- * Arrays, as the sidebar sees them: the button that makes one, the two slots
- * they add to the layer actions bar, and the column that configures it.
+ * Arrays, as the sidebar sees them: the button that makes one, the one in
+ * its layer row that opens its settings, the two slots they add to the layer
+ * actions bar, and the column that configures it.
  *
  * A second sidebar on the right rather than a floating panel, the palette's
  * reasoning: a generator has a dozen parameters and wants the room. see
@@ -58,13 +59,23 @@ export function AddArrayButton() {
   );
 }
 
-/** What a layer row says instead of "this many doodads I am holding". */
-export function ArrayBadge() {
+/**
+ * Marks a layer row as an array's, and toggles the settings of that array.
+ * see t105.
+ */
+export function ArraySettingsToggle({ layer }) {
+  const open =
+    state.showArraySettings.value && state.editedArray.value === layer.id;
   return (
-    <i
-      class="bi bi-grid-3x3 text-info"
-      title="This layer's doodads are generated"
-    ></i>
+    <button
+      type="button"
+      class={`btn btn-sm array-settings-toggle ${open ? "btn-info" : "btn-outline-info"}`}
+      aria-pressed={open}
+      title={open ? "Close the array settings" : "Array settings"}
+      onClick={() => (open ? closeSettings() : openSettings(layer.id))}
+    >
+      <i class="bi bi-grid-3x3"></i>
+    </button>
   );
 }
 
@@ -76,28 +87,13 @@ export function ArrayBadge() {
  * `layer` is null when the layer being worked on is not an array, and both
  * slots are then disabled rather than dropped, holding their places. see
  * `LayerActions` in `layers.jsx`.
- *
- * The settings are the granular half of working on an array; the other half is
- * picking the layer's row, which raises the box and its handles.
  */
 export function ArrayButtons({ layer = null }) {
-  const open =
-    layer !== null &&
-    state.showArraySettings.value &&
-    state.editedArray.value === layer.id;
   // Read so that the slot answers a group that has just been joined or left.
   state.layers.value;
   const others = groupArraysOf(layer);
   return (
     <div class="btn-group" role="group" aria-label="This array">
-      <ActionButton
-        icon="bi-sliders"
-        extra={open ? "" : "text-secondary"}
-        title={layer === null ? NOT_AN_ARRAY : "Array settings"}
-        pressed={open}
-        disabled={layer === null}
-        onClick={() => (open ? closeSettings() : openSettings(layer.id))}
-      />
       <ActionButton
         icon="bi-bullseye"
         title={alignTitle(layer, others)}
@@ -872,8 +868,7 @@ export function sourceDoodad(layer, entry, adding) {
  * leave every one of them under a doodad the array had just made, and a player
  * who wanted them kept can say so with one more array or one fewer delete.
  *
- * The selection goes with them, because a selection box around doodads that are
- * no longer there is a claim about nothing.
+ * The selection goes with them, see `openSettings`.
  */
 function addArray() {
   const hideout = document_();
@@ -887,7 +882,6 @@ function addArray() {
     parameters,
   );
 
-  state.requestSelection([]);
   state.doodadCount.value = hideout.doodads.length;
   // The nodes of the doodads it took go here, and the group of the new layer is
   // made; the edit below is what draws the doodads it made.
@@ -903,8 +897,11 @@ function addArray() {
  * It becomes the active layer as well, because that is what "being worked on"
  * means everywhere else -- and it is what the palette reads to know that a
  * double-click sets this array's doodad rather than placing one.
+ *
+ * What was selected belongs to the layer worked on before, and is dismissed.
  */
 export function openSettings(layer) {
+  state.requestSelection([]);
   state.workOnLayer(layer);
   state.editArray(layer);
   state.showArraySettings.value = true;
