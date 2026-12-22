@@ -11,20 +11,12 @@
 import { unknownHash } from "../table.js";
 
 /** An icon button: one slot of a bar of actions. */
-export function ActionButton({
-  icon,
-  extra = "",
-  title,
-  pressed,
-  disabled,
-  onClick,
-}) {
+export function ActionButton({ icon, extra = "", title, disabled, onClick }) {
   return (
     <button
       type="button"
       class={`btn btn-sm btn-link ${extra}`}
       title={title}
-      aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
     >

@@ -406,6 +406,15 @@ details[open] > summary::before {
   height: 1.4rem;
   padding: 2px;
 }
+/* The size of the swatch, so an array's row is no taller than the others. */
+.array-settings-toggle {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-line-height: 1;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+}
 .layer-count {
   min-width: 2.2rem;
   text-align: right;

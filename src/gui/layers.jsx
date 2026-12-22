@@ -43,7 +43,11 @@
  */
 
 import * as state from "../state.js";
-import { AddArrayButton, ArrayBadge, ArrayButtons } from "./arrays.jsx";
+import {
+  AddArrayButton,
+  ArrayButtons,
+  ArraySettingsToggle,
+} from "./arrays.jsx";
 import { ActionButton, SelectionBadge } from "./buttons.jsx";
 import { AddDoodadButton } from "./palette.jsx";
 
@@ -143,8 +147,8 @@ function groupMark(group, layers) {
  * A click anywhere on the row works on it -- unless it landed on a control the
  * row carries, which means what it means.
  *
- * The swatch, the two flag toggles, the fold caret and the name editor are all
- * such controls, and one test finds them: they are the form elements in a row
+ * The swatch, the array settings, the two flag toggles, the fold caret and the
+ * name editor are all such controls, and one test finds them: they are the form elements in a row
  * that is otherwise text. The name while it is being read is not among them. It
  * is part of the row and picks it, and the double click that opens the editor
  * costs only the selection the pick asked for.
@@ -409,7 +413,7 @@ function GroupRow({
  * member into a group of its own, deleting takes them all after saying so.
  *
  * The array half stays a layer's: an array is one member of a group, and the
- * settings and the detach are about that one array.
+ * align and the detach are about that one array.
  *
  * A slot that does not apply is disabled and not hidden -- a hidden slot takes
  * its width with it and the rest slide over, and a delete button that moves is
@@ -580,8 +584,8 @@ function arrayOf(layer) {
  * the canvas, and a column of swatches down the left is the same list the
  * doodads make out there.
  *
- * An array's row carries the badge and no lock, its doodads being unselectable
- * already. It can still be the active layer, and the palette refuses to place
+ * An array's row carries the button for its settings and no lock, its doodads
+ * being unselectable already. It can still be the active layer, and the palette refuses to place
  * there and says why.
  *
  * Everything the row draws is passed as well as the layer it came off, and has
@@ -632,7 +636,7 @@ function LayerRow({
         edit={() => state.editName("layer", layer.id)}
         commit={(typed) => rename(layer, typed)}
       />
-      {array && <ArrayBadge />}
+      {array && <ArraySettingsToggle layer={layer} />}
       <span class="layer-count">{doodadsIn(layer).length}</span>
       <Toggle
         layers={[layer]}

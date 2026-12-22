@@ -133,7 +133,9 @@ function Shortcuts() {
       <li>
         Drag <span class="shortcut">an array's outline</span> to move it, and
         its handles to resize, turn or bend it. They are up while the array is
-        the layer being worked on.
+        the layer being worked on. The{" "}
+        <i class="bi bi-grid-3x3" aria-label="grid"></i> button in its row of
+        the layer list opens and closes its settings.
       </li>
       <li>
         <span class="shortcut">Click a row</span> in the layer list to work on
