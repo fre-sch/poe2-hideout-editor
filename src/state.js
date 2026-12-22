@@ -209,8 +209,8 @@ export const doodadEdited = signal(0);
 /**
  * The one `Doodad` the sidebar is pointing at, or `null`.
  *
- * Every doodad draws as the same gizmo, so a row of the selection list is a name
- * with nothing on the canvas to tie it to -- and the variation and mirror
+ * Many doodads look alike on the canvas, so a row of the selection list is a name
+ * with little there to tie it to -- and the variation and mirror
  * buttons on that row are aimed at a doodad. The viewport colours whichever
  * doodad this names, which is the tie.
  *
@@ -382,9 +382,12 @@ function storedFlag(key, fallback) {
   return flag;
 }
 
-/** What the viewport draws besides the doodads. Both are remembered. */
+/** What the viewport draws besides the doodads. All are remembered. */
 export const showLabels = storedFlag("show-labels", true);
 export const showGrid = storedFlag("show-grid", true);
+export const showOutlines = storedFlag("show-outlines", true);
+/** The parts of trees the game hides when they block the camera. */
+export const showRoofFades = storedFlag("show-roof-fades", true);
 
 /**
  * Whether the help modal is up, and whether it comes up by itself.

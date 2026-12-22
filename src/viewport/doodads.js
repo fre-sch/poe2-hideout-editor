@@ -7,8 +7,8 @@
  * decisions/transform-control-reparenting.
  *
  * Every doodad draws as the same gizmo, `src/gizmos/doodad.svg`, turned to face
- * the way the doodad does -- no doodad geometry is reachable. see
- * decisions/2d-rendering-with-konva.
+ * the way the doodad does. How much room it takes is drawn under it, see
+ * `outlines.js`.
  *
  * The gizmo is drawn art rather than code, so how a doodad looks is an SVG
  * edit. Imported rather than fetched because it is source under `src/`.
@@ -142,7 +142,7 @@ export function apply(node) {
   const position = units.fromStage(node.position());
   node.doodad.x = position.x;
   node.doodad.y = position.y;
-  node.doodad.r = units.fromDegrees(node.rotation() - GIZMO_ROTATION);
+  node.doodad.r = units.fromDegrees(turnOf(node));
   place(node);
 }
 
@@ -171,6 +171,11 @@ export function place(node) {
 export function undistort(node) {
   node.scale({ x: GIZMO.scale, y: GIZMO.scale });
   node.skew({ x: 0, y: 0 });
+}
+
+/** How far a node's doodad is turned as the node stands, in stage degrees. */
+export function turnOf(node) {
+  return node.rotation() - GIZMO_ROTATION;
 }
 
 /** The way the gizmo has to be turned to face the way the doodad faces. */

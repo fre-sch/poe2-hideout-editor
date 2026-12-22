@@ -18,6 +18,7 @@ import * as select from "./select.js";
 import * as transform from "./transform.js";
 import { Doodad } from "../hideout/model.js";
 import { Labels } from "./labels.js";
+import { Outlines } from "./outlines.js";
 import { Stage } from "./stage.js";
 
 const SELECT_BUTTON = 0;
@@ -63,6 +64,10 @@ export class Scene {
     this.transform.addEventListener("begin", this.onMoveBegun);
     this.transform.addEventListener("moving", this.onMoving);
     this.transform.addEventListener("changed", this.onMoved);
+
+    // First in the layer, `groups.sync` raising every group over it.
+    this.outlines = new Outlines(this.stage.doodads);
+    this.stage.doodads.add(this.outlines);
 
     this.arrays = new arrays.Gizmo(this.stage.overlay);
     this.arrays.addEventListener("changed", this.onArrayChanged);
@@ -463,6 +468,11 @@ export class Scene {
 
   showGrid(enabled) {
     this.stage.showGrid(enabled);
+  }
+
+  /** `{ footprints, enabled, roofFades }`, see `Outlines.show`. */
+  showOutlines(shown) {
+    this.outlines.show(shown);
   }
 
   // -- rubber band ----------------------------------------------------------

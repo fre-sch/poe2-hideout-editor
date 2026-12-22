@@ -14,6 +14,7 @@
 import { useEffect, useRef } from "preact/hooks";
 
 import ViewToggles from "../gui/view.jsx";
+import { footprints, loadFootprints } from "../footprints.js";
 import * as state from "../state.js";
 import { loadTable, nameOf, unknownHash } from "../table.js";
 import { Scene } from "./scene.js";
@@ -27,6 +28,9 @@ export default function Viewport() {
   const hideoutType = state.hideoutType.value;
   const showLabels = state.showLabels.value;
   const showGrid = state.showGrid.value;
+  const showOutlines = state.showOutlines.value;
+  const showRoofFades = state.showRoofFades.value;
+  const loadedFootprints = footprints.value;
   const editedArray = state.editedArray.value;
   const movingArrays = state.movingArrays.value;
   const arrayEdit = state.arrayEdit.value;
@@ -83,6 +87,17 @@ export default function Viewport() {
   useEffect(() => {
     scene.current.showGrid(showGrid);
   }, [showGrid]);
+  // Turned off, or with nothing to draw, nobody pays for the download.
+  useEffect(() => {
+    if (hideout && showOutlines) loadFootprints();
+  }, [hideout, showOutlines]);
+  useEffect(() => {
+    scene.current.showOutlines({
+      footprints: loadedFootprints,
+      enabled: showOutlines,
+      roofFades: showRoofFades,
+    });
+  }, [loadedFootprints, showOutlines, showRoofFades]);
   // Each request is a fresh array, so asking twice for the same doodads runs
   // twice -- which is what a player pressing the button twice means.
   useEffect(() => {
