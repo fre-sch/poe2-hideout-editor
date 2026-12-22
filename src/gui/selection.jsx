@@ -2,9 +2,9 @@
  * What is selected, and the two things about it that only the sidebar can show.
  *
  * Not a list of names, which the viewport already shows where the player is
- * looking (see t23): a variation and a mirror are invisible out there,
- * every doodad drawing as the same gizmo, so a row here is the only place
- * either can be read or changed. see t42.
+ * looking (see t23): an outline hints at a variation and a mirror but names
+ * neither, so a row here is the only place either can be read or changed. see
+ * t42.
  *
  * Twenty rows at most -- a band across a hideout selects hundreds, and the
  * count on the tab says how many there really are.

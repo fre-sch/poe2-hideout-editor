@@ -64,6 +64,11 @@ function mixToWhite(channel) {
   return channel + (1 - channel) * OUTLINE_MIX;
 }
 
+/** A colour mixed toward black, `mix` being how far. */
+export function shade(color, mix) {
+  return toHex(readHex(color).map((channel) => channel * (1 - mix)));
+}
+
 /**
  * The colour of a hue at the shared lightness, at as much chroma as sRGB can
  * show it at.
