@@ -149,40 +149,41 @@ export function editingName(kind, key) {
 }
 
 /**
- * The layer being dragged in the layer list, as `{ id, group }` -- the group it
- * is leaving, or `null` for a layer in none -- and `null` while nothing is being
- * dragged.
- *
- * The list draws itself differently while a drag is on: a member offers a strip
- * at the end of the list to leave its group by. So the drag is a signal and not
- * a property of the row it started on -- the strip is elsewhere. Not stored and
- * not saved, the way `editedName` is not: it is a gesture in progress. See wiki
- * t70.
+ * The row being dragged in the layer list, as `{ layer: id }` or
+ * `{ group: name }`, and `null` while none is. A signal, the strip that leaves a
+ * group being drawn for the drag. see t70, t78.
  */
-export const draggedLayer = signal(null);
+export const draggedRow = signal(null);
 
 /**
- * Where the drag is hovering, as `{ group }` -- a group's name, or `null` for
- * the strip that leaves a group -- and `null` where it is over neither.
+ * Where the dragged row would land, as `hideout/layer-drop.js` answers it, and
+ * `null` where a drop does nothing.
  *
- * A signal because the drag has no hover: `:hover` is not maintained while the
- * pointer is dragging something, so the row that would take the drop has to say
- * so itself.
+ * A signal because `:hover` is not maintained during a drag, so the row showing
+ * the place has to be told.
  */
-export const dropTarget = signal(null);
+export const rowPlace = signal(null);
 
-export function startLayerDrag(id, group) {
-  draggedLayer.value = { id, group };
+export function startRowDrag(row) {
+  draggedRow.value = row;
 }
 
-export function endLayerDrag() {
-  draggedLayer.value = null;
-  dropTarget.value = null;
+export function endRowDrag() {
+  draggedRow.value = null;
+  rowPlace.value = null;
 }
 
-/** Whether the drag is over this drop target, `group` being a name or `null`. */
-export function overDropTarget(group) {
-  return dropTarget.value !== null && dropTarget.value.group === group;
+/** Asked many times a second during a drag, so the same place is not news. */
+export function offerPlace(place) {
+  const mark = rowPlace.value?.mark;
+  if (mark?.row === place?.mark.row && mark?.edge === place?.mark.edge) return;
+  rowPlace.value = place;
+}
+
+/** The edge of this row the dragged one would land on, `null` for none. */
+export function dropEdge(key) {
+  const mark = rowPlace.value?.mark;
+  return mark?.row === key ? mark.edge : null;
 }
 
 export function layersChanged() {
@@ -334,22 +335,6 @@ export function arraysEdited(layers) {
 export const arrayMoved = signal(0);
 
 /**
- * A doodad the palette asks for, as `{ hash, name }`, or `null`.
- *
- * `selectionRequest`'s reasoning, applied to placing: where the middle of the
- * view is, and what a Konva node for a new doodad looks like, are the
- * viewport's to know. The palette knows what to place and asks for it.
- *
- * Every request is a fresh object, so asking twice for the same doodad places
- * twice -- which is what double-clicking the same row twice means.
- */
-export const placementRequest = signal(null);
-
-export function requestPlacement(hash, name) {
-  placementRequest.value = { hash, name };
-}
-
-/**
  * The doodad being dragged out of the palette, as `{ hash, name }`, or `null`.
  * What the drop does is the viewport's, see `Scene.dropDoodad`.
  */
@@ -416,7 +401,7 @@ function resetGui() {
  * An array writes its own doodads and writes over anything else in its layer,
  * so making one the active layer is a way of losing a doodad the moment a
  * parameter changes. A project whose every layer is an array falls back to the
- * first of them, and the palette refuses to place there.
+ * first of them, and a doodad dropped there joins its source.
  */
 function firstOrdinaryLayer(hideout) {
   const ordinary = hideout.layers.find(
@@ -472,21 +457,21 @@ export const showOutlines = storedFlag("show-outlines", true);
 export const showRoofFades = storedFlag("show-roof-fades", true);
 
 /**
- * Whether the help modal is up, and whether it comes up by itself.
- *
- * They live here rather than in `gui/help.jsx` so that the viewport can raise
- * the modal from the `H` shortcut without importing the sidebar.
- *
- * Not a `storedFlag`: the stored value has three states where a flag has two,
- * absent being a first visit, which is greeted. A flag that wrote itself back
- * on load would spend that third state before the player had answered.
+ * Whether the welcome is up, which is on a first visit only. The key is that of
+ * the help dialog it came from, so whoever closed that is not greeted again.
  */
-const HELP_KEY = "show-help-on-load";
-const storedHelp = readStored(HELP_KEY);
+const WELCOME_KEY = "show-help-on-load";
 
-export const showHelp = signal(storedHelp !== "false");
-export const showHelpOnLoad = signal(storedHelp === "true");
+export const showWelcome = signal(readStored(WELCOME_KEY) === null);
 
-export function rememberHelpPreference() {
-  writeStored(HELP_KEY, String(showHelpOnLoad.value));
+export function dismissWelcome() {
+  showWelcome.value = false;
+  writeStored(WELCOME_KEY, "false");
+}
+
+/** Whether the manual is up. Here for the viewport, which has the `H` key. */
+export const showManual = signal(false);
+
+export function toggleManual() {
+  showManual.value = !showManual.value;
 }

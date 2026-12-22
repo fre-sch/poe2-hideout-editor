@@ -73,11 +73,10 @@ function sourceOf(doodad) {
 }
 
 /**
- * The same array with a doodad the palette names as its whole source, or added
- * to it. It arrives as the first variation and chooses none, as a placed doodad
+ * The same array with a doodad the palette names added to its source. It arrives as the first variation and chooses none, as a placed doodad
  * does.
  */
-export function withSource(parameters, { hash, name }, adding) {
+export function withSource(parameters, { hash, name }) {
   const entry = {
     hash: Number(hash),
     name,
@@ -86,7 +85,7 @@ export function withSource(parameters, { hash, name }, adding) {
   };
   return {
     ...parameters,
-    source: adding ? [...parameters.source, entry] : [entry],
+    source: [...parameters.source, entry],
   };
 }
 

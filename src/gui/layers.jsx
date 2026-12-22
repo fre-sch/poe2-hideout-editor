@@ -19,12 +19,12 @@
  * because the document tidies its layers, so the list still reads top to bottom
  * as export order.
  *
- * Membership is written where it is read: a layer row is dragged onto a group
- * row to join, and onto the strip in the actions bar to leave. see `dropOn`,
- * t70. Dragging never reorders; the bar's arrows do.
+ * Order and membership are written where they are read: a row is dragged to its
+ * place, and a layer's place says its group. see `hideout/layer-drop.js`, t70,
+ * t111.
  *
  * A row carries what a layer is and how it stands -- name, colour, tally, two
- * flags. Moving, deleting and filling it are the bar's, drawn once and acting
+ * flags. Copying, deleting and filling it are the bar's, drawn once and acting
  * on the layer the pick names. see `LayerActions`, t45.
  *
  * The layers are the document's and this is the only place they are edited: it
@@ -36,12 +36,13 @@
  *
  * The panel shows before a file is loaded, holding an empty list. It takes the
  * sidebar's leftover height, and carries no prose above the list: what the list
- * means is in the help modal. see t79.
+ * means is in the manual. see t79.
  *
  * A tab rather than a section of its own, sharing the place with the selection.
  * see `tabs.jsx`, t48.
  */
 
+import * as layerDrop from "../hideout/layer-drop.js";
 import * as state from "../state.js";
 import {
   AddArrayButton,
@@ -49,6 +50,7 @@ import {
   ArraySettingsToggle,
 } from "./arrays.jsx";
 import { ActionButton, SelectionBadge } from "./buttons.jsx";
+import * as dragScroll from "./drag-scroll.js";
 import { Name } from "./name.jsx";
 import { AddDoodadButton } from "./palette.jsx";
 
@@ -57,7 +59,15 @@ export default function Layers() {
   const selected = state.selection.value.length;
   return (
     <>
-      <ul class="list-unstyled mb-2 layer-list">
+      <ul
+        class={rowClass(
+          "list-unstyled mb-2 layer-list",
+          state.dropEdge(layerDrop.END) && "layer-drop-end",
+        )}
+        onDragOver={dragOverList}
+        onDragLeave={leaveList}
+        onDrop={dropRow}
+      >
         {outline().map((entry) =>
           entry.group === null ? (
             <LayerRows layers={entry.layers} />
@@ -163,69 +173,94 @@ function pickRow(event, pick) {
 }
 
 /**
- * A row picked up, to be dropped on a group row or on the strip in the actions
- * bar that leaves one.
- *
- * The drag carries the layer's name as text although nothing reads it: a drag
- * with no data on it is a drag Firefox refuses to start, and a name is the
- * honest thing to hand to whatever the row is dropped on outside the editor.
- * What the list itself acts on is `state.draggedLayer`, the drop being answered
- * in a row the drag did not start in.
+ * A row picked up. The name goes along as text because Firefox refuses to start
+ * a drag with no data on it; the list itself acts on `state.draggedRow`.
  */
-function startDrag(event, layer) {
+function startDrag(event, row, name) {
   event.dataTransfer.effectAllowed = "move";
-  event.dataTransfer.setData("text/plain", layer.name);
-  state.startLayerDrag(layer.id, layer.group ?? null);
+  event.dataTransfer.setData("text/plain", name);
+  state.startRowDrag(row);
 }
 
-/**
- * A drop is offered here, or it is not: a target that does not call
- * `preventDefault` is one the browser refuses to drop on, cursor and all. So
- * this is where "you cannot drop a layer in the group it is already in" is said,
- * and it is said by the pointer before the player lets go.
- */
-function allowDrop(event, group) {
-  const dragged = state.draggedLayer.value;
-  if (dragged === null || dragged.group === group) return;
+function endDrag() {
+  dragScroll.stop();
+  state.endRowDrag();
+}
+
+/** Answered by the list and not by its rows, there being gaps between them. */
+function dragOverList(event) {
+  const dragged = state.draggedRow.value;
+  if (dragged === null) return;
+
+  const list = event.currentTarget;
+  dragScroll.follow(list, event.clientY);
+  const { row, fraction } = rowAt(list, event.clientY);
+  offer(
+    event,
+    layerDrop.placeFor(
+      document_(),
+      dragged,
+      row,
+      fraction,
+      state.collapsedGroups.value,
+    ),
+  );
+}
+
+/** The row at a height, and how far down it that is. */
+function rowAt(list, y) {
+  for (const element of list.children) {
+    const { top, bottom, height } = element.getBoundingClientRect();
+    if (y >= bottom) continue;
+
+    const { layer, group } = element.dataset;
+    return {
+      row: layer === undefined ? { group } : { layer },
+      fraction: Math.max(0, (y - top) / height),
+    };
+  }
+  return { row: layerDrop.END, fraction: 0 };
+}
+
+/** The browser refuses a drop, cursor and all, unless `preventDefault` is called. */
+function offer(event, place) {
+  state.offerPlace(place);
+  if (place === null) return;
 
   event.preventDefault();
   event.dataTransfer.dropEffect = "move";
-  state.dropTarget.value = { group };
 }
 
-/**
- * The drag has moved off this target, so it stops saying it would take it --
- * unless it has only moved onto something inside it. A row is a name and a few
- * controls, and each of them is a `dragleave` on the row that the drop is still
- * going to land on.
- */
-function leaveDrop(event, group) {
+/** Moving onto something inside the target is a `dragleave` too. */
+function leaveList(event) {
   if (event.currentTarget.contains(event.relatedTarget)) return;
-  if (state.overDropTarget(group)) state.dropTarget.value = null;
+  dragScroll.stop();
+  state.offerPlace(null);
 }
 
 /**
- * The drop, which is the write: the layer's group becomes this row's -- a name,
- * or `null` for the strip that leaves a group.
- *
- * The document tidies the group into a run, so the layer moves in the list. What
- * is being worked on is taken up again afterwards, and it is not necessarily
- * this layer: what moves together has just changed, and the box on the canvas is
- * showing the set as it was. A drop does not pick the row it landed on -- one
- * gesture says one thing, and picking is the click's.
+ * What is being worked on is taken up again when a layer changed its group:
+ * what moves together has changed, and the box on the canvas shows the set as it
+ * was. A drop does not pick the row, picking is the click's.
  */
-function dropOn(event, group) {
+function dropRow(event) {
+  const dragged = state.draggedRow.value;
+  const place = state.rowPlace.value;
+  endDrag();
+  if (dragged === null || place === null) return;
+
   event.preventDefault();
-  const dragged = state.draggedLayer.value;
-  state.endLayerDrag();
-  if (dragged === null) return;
+  if (dragged.layer === undefined) {
+    document_().placeGroup(dragged.group, place.before);
+    state.layersChanged();
+    return;
+  }
 
-  const layer = document_().findLayer(dragged.id);
-  if (layer === null) return;
-
-  document_().groupLayer(layer.id, group);
+  const layer = document_().findLayer(dragged.layer);
+  const regrouped = (layer.group ?? null) !== place.group;
+  document_().placeLayer(layer.id, place);
   state.layersChanged();
-  reactivate(layer);
+  if (regrouped) reactivate(layer);
 }
 
 /**
@@ -240,18 +275,20 @@ function dropOn(event, group) {
  * group to leave.
  */
 function LeaveGroup() {
-  const dragged = state.draggedLayer.value;
-  if (dragged === null || dragged.group === null) return null;
+  const dragged = state.draggedRow.value;
+  if (dragged === null || dragged.layer === undefined) return null;
+  const place = layerDrop.placeOutside(document_(), dragged.layer);
+  if (place === null) return null;
 
   return (
     <div
       class={rowClass(
         "layer-drop-out",
-        state.overDropTarget(null) && "layer-drop-over",
+        state.dropEdge(layerDrop.OUTSIDE) && "layer-drop-into",
       )}
-      onDragOver={(event) => allowDrop(event, null)}
-      onDragLeave={(event) => leaveDrop(event, null)}
-      onDrop={(event) => dropOn(event, null)}
+      onDragOver={(event) => offer(event, place)}
+      onDragLeave={leaveList}
+      onDrop={dropRow}
     >
       <i class="bi bi-box-arrow-left"></i> Drop here to leave the group
     </div>
@@ -351,19 +388,21 @@ function GroupRow({
   mark,
   editing,
 }) {
+  const edge = state.dropEdge(layerDrop.rowKey({ group }));
   return (
     <li
       class={rowClass(
         "layer-row",
         "group-row",
         mark && `layer-row-${mark}`,
-        state.overDropTarget(group) && "layer-drop-over",
+        edge && `layer-drop-${edge}`,
       )}
+      data-group={group}
       title={`Work on the group '${group}': its ${layers.length} layers move together. Drop a layer here to put it in the group`}
       onClick={(event) => pickRow(event, () => activateGroup(group, layers))}
-      onDragOver={(event) => allowDrop(event, group)}
-      onDragLeave={(event) => leaveDrop(event, group)}
-      onDrop={(event) => dropOn(event, group)}
+      draggable={!editing}
+      onDragStart={(event) => startDrag(event, { group }, group)}
+      onDragEnd={endDrag}
     >
       <button
         type="button"
@@ -409,9 +448,9 @@ function GroupRow({
 /**
  * The actions, once, acting on whatever row is picked -- a layer, or a group.
  *
- * A group answers the same four slots as a layer, meaning them of the whole
- * group: moving steps the run over its neighbour, duplicating copies every
- * member into a group of its own, deleting takes them all after saying so.
+ * A group answers the same two slots as a layer, meaning them of the whole
+ * group: duplicating copies every member into a group of its own, deleting takes
+ * them all after saying so.
  *
  * The array half stays a layer's: an array is one member of a group, and the
  * align and the detach are about that one array.
@@ -420,7 +459,7 @@ function GroupRow({
  * its width with it and the rest slide over, and a delete button that moves is
  * a delete button pressed by accident. The `title` says why a slot is off.
  *
- * The slots are grouped by what they act on, in two `btn-group`s: the four any
+ * The slots are grouped by what they act on, in two `btn-group`s: the two any
  * layer answers, and the two only an array answers. see t47.
  *
  * Add doodad stays outside both, placing a doodad in the layer rather than
@@ -438,18 +477,6 @@ function LayerActions() {
       <div class="d-flex gap-1 flex-nowrap align-items-center">
         <AddDoodadButton />
         <div class="btn-group" role="group" aria-label="This layer">
-          <ActionButton
-            icon="bi-arrow-up-square-fill"
-            title={`Move this ${target.what} up`}
-            disabled={!target.canMove(-1)}
-            onClick={() => target.move(-1)}
-          />
-          <ActionButton
-            icon="bi-arrow-down-square-fill"
-            title={`Move this ${target.what} down`}
-            disabled={!target.canMove(1)}
-            onClick={() => target.move(1)}
-          />
           <ActionButton
             icon="bi-copy"
             title={`Duplicate this ${target.what}`}
@@ -479,16 +506,15 @@ function LayerActions() {
  * differently for a group.
  */
 function activeTarget() {
-  const entries = outline();
+  state.layers.value;
   const group = state.activeGroup.value;
-  if (group !== null) {
-    const index = entries.findIndex((entry) => entry.group === group);
-    if (index !== -1) return groupTarget(group, entries, index);
+  if (group !== null && document_()?.layersInGroup(group).length > 0) {
+    return groupTarget(group);
   }
 
   const layer = activeLayer();
   if (layer === null) return NO_TARGET;
-  return layerTarget(layer, entries);
+  return layerTarget(layer);
 }
 
 /** The layer being worked on, and `null` while a group or nothing is. */
@@ -499,8 +525,6 @@ function activeLayer() {
 const NO_TARGET = {
   what: "layer",
   layer: null,
-  canMove: () => false,
-  move: () => {},
   canDuplicate: false,
   duplicate: () => {},
   canDelete: false,
@@ -508,13 +532,11 @@ const NO_TARGET = {
   remove: () => {},
 };
 
-function groupTarget(group, entries, index) {
+function groupTarget(group) {
   const target = neighbourOfGroup(group);
   return {
     what: "group",
     layer: null,
-    canMove: (offset) => at(index + offset, entries) !== null,
-    move: (offset) => moveEntry(index, offset),
     canDuplicate: true,
     duplicate: () => duplicateGroup(group),
     canDelete: target !== null,
@@ -526,38 +548,16 @@ function groupTarget(group, entries, index) {
   };
 }
 
-/**
- * A layer moves inside its group, or over its neighbours when it has none.
- *
- * A step that landed between two members would be joining their group, and
- * joining is what a drop on the group's row says -- one gesture, one meaning.
- */
-function layerTarget(layer, entries) {
-  const members = document_().groupOf(layer.id);
-  const index = entries.findIndex((entry) => entry.layers.includes(layer));
-  const place = members.indexOf(layer);
-  const grouped = inGroup(layer);
+function layerTarget(layer) {
   return {
     what: "layer",
     layer,
-    canMove: (offset) =>
-      grouped
-        ? at(place + offset, members) !== null
-        : at(index + offset, entries) !== null,
-    move: (offset) =>
-      grouped ? moveInGroup(layer, offset) : moveEntry(index, offset),
     canDuplicate: true,
     duplicate: () => duplicate(layer),
     canDelete: state.layers.value.length > 1,
     deleteTitle: "Delete this layer",
     remove: () => remove(layer),
   };
-}
-
-/** The item at an index, or `null` where the index is off either end. */
-function at(index, items) {
-  if (index < 0 || index >= items.length) return null;
-  return items[index];
 }
 
 /** A layer outside a group, to hand its doodads to when the group goes. */
@@ -586,8 +586,8 @@ function arrayOf(layer) {
  * doodads make out there.
  *
  * An array's row carries the button for its settings and no lock, its doodads
- * being unselectable already. It can still be the active layer, and the palette refuses to place
- * there and says why.
+ * being unselectable already. It can still be the active layer, and a doodad
+ * dropped in the view then joins its source.
  *
  * Everything the row draws is passed as well as the layer it came off, and has
  * to be: `@preact/signals` skips a render when no prop changed by reference and
@@ -610,18 +610,21 @@ function LayerRow({
   mark,
   editing,
 }) {
+  const edge = state.dropEdge(layerDrop.rowKey({ layer: layer.id }));
   return (
     <li
       class={rowClass(
         "layer-row",
         indented && "layer-row-grouped",
         mark && `layer-row-${mark}`,
+        edge && `layer-drop-${edge}`,
       )}
+      data-layer={layer.id}
       title={activateTitle(array, group)}
       onClick={(event) => pickRow(event, () => activate(layer))}
       draggable={!editing}
-      onDragStart={(event) => startDrag(event, layer)}
-      onDragEnd={state.endLayerDrag}
+      onDragStart={(event) => startDrag(event, { layer: layer.id }, layer.name)}
+      onDragEnd={endDrag}
     >
       <input
         type="color"
@@ -839,18 +842,6 @@ function recolor(layer, color) {
   state.layersChanged();
 }
 
-/** A group, or an ungrouped layer, over its neighbour in the list. */
-function moveEntry(index, offset) {
-  document_().moveEntry(index, offset);
-  state.layersChanged();
-}
-
-/** A layer over its neighbour inside its own group. */
-function moveInGroup(layer, offset) {
-  document_().moveInGroup(layer.id, offset);
-  state.layersChanged();
-}
-
 /**
  * A new layer, holding whatever is selected. A layer is made to hold something,
  * and an empty selection still gives the empty layer -- so the one button
@@ -930,8 +921,8 @@ function activate(layer) {
  * has moved without the player watching.
  *
  * No layer is active while a group is. A group is not a place a doodad lands, so
- * the palette refuses and names the layer to pick instead -- falling through to
- * some member would be the editor answering the question the pick asks.
+ * one dropped in the view gets a new layer -- falling through to some member would
+ * be the editor answering the question the pick asks.
  */
 function activateGroup(group, layers) {
   state.workOnGroup(group);

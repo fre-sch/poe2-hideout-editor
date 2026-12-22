@@ -15,7 +15,7 @@ import icon from "../../icons/icon-32.svg";
 import File, { LoadError } from "./file.jsx";
 import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
-import { HelpButton } from "./help.jsx";
+import { ManualButton } from "./manual.jsx";
 import { ProjectNotices } from "./projects.jsx";
 
 export default function Sidebar() {
@@ -36,7 +36,7 @@ export default function Sidebar() {
           the section that takes whatever height the fixed ones leave. */}
       <Tabs />
       <div class="text-center">
-        <HelpButton />
+        <ManualButton />
         <br />
         <a href="https://github.com/fre-sch/poe2-hideout-editor/issues">
           Report problem or add suggestion

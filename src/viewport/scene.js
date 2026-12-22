@@ -30,13 +30,6 @@ const SELECT_BUTTON = 0;
  */
 const CLICK_SLOP = 3;
 
-/**
- * How far each placement of a run lands from the one before, in doodad units.
- * The gizmo is 6 across, so a step of 4 overlaps and still leaves every doodad
- * of a run its own edge to be grabbed by.
- */
-const CASCADE_STEP = 4;
-
 /** A doodad the editor places, before the player has said anything else about it. */
 const PLACED_ROTATION = 0;
 const PLACED_VARIATION = 0;
@@ -51,7 +44,6 @@ export class Scene {
     this.generated = new Set();
     this.outline = null;
     this.outlineRequest = 0;
-    this.placement = null;
     this.highlighted = null;
 
     // Selecting happens in screen pixels: the band is a screen gesture, and
@@ -108,7 +100,6 @@ export class Scene {
     this.movers.destroy();
     this.transform.setNodes([]);
     this.arrays.show(null);
-    this.placement = null;
     this.highlighted = null;
     for (const node of this.nodes) {
       node.destroy();
@@ -281,21 +272,6 @@ export class Scene {
   }
 
   /**
-   * Places a doodad the palette named, and selects it.
-   *
-   * The document's array gets the doodad and the scene gets a node for it: a
-   * new doodad is one object in one array, the same as a loaded one.
-   * `showLayers` puts the node in the group of the layer it names.
-   *
-   * It becomes the selection because placing and then moving is one gesture; a
-   * doodad that has to be found again is a doodad placed twice.
-   */
-  placeDoodad(entry) {
-    if (!state.hideoutDocument.value) return;
-    this.addDoodad(entry, this.nextPlacement(), state.activeLayer.value);
-  }
-
-  /**
    * A doodad dragged out of the palette: added to the source of the array being
    * worked on, or placed where it was dropped, in `landingLayer`.
    */
@@ -310,7 +286,7 @@ export class Scene {
     const active = hideout.findLayer(state.activeLayer.value);
     const array = active && hideout.findGenerator(active.id);
     if (array && groups.selectable(active)) {
-      hideout.replaceGenerator(arrayParameters.withSource(array, entry, true));
+      hideout.replaceGenerator(arrayParameters.withSource(array, entry));
       state.arrayEdited(active.id);
       return;
     }
@@ -321,6 +297,10 @@ export class Scene {
     this.addDoodad(entry, at, this.landingLayer(hideout).id);
   }
 
+  /**
+   * One object in the document's array, the same as a loaded one, and selected,
+   * so that it can be moved at once.
+   */
   addDoodad({ hash, name }, at, layer) {
     const hideout = state.hideoutDocument.value;
     const doodad = new Doodad(
@@ -333,38 +313,6 @@ export class Scene {
 
     this.showLayers(hideout.layers);
     this.selectDoodads([doodad]);
-  }
-
-  /**
-   * Where the next placement goes: the middle of the view, or a step on from
-   * the last one when the view has not moved since.
-   *
-   * Eight double-clicks at one coordinate is a stack nobody can pull apart, and
-   * the middle of the view is the only place the first can go -- the palette
-   * says nothing about where. Moving the view is how a player says the run is
-   * over, which is the gesture they would make anyway.
-   */
-  nextPlacement() {
-    const centre = units.fromStage(
-      this.stage.contentAt(this.stage.middleOfView()),
-    );
-    const at = this.cascadesFrom(centre)
-      ? {
-          x: this.placement.at.x + CASCADE_STEP,
-          y: this.placement.at.y + CASCADE_STEP,
-        }
-      : centre;
-
-    this.placement = { centre, at };
-    return at;
-  }
-
-  cascadesFrom(centre) {
-    return (
-      this.placement !== null &&
-      this.placement.centre.x === centre.x &&
-      this.placement.centre.y === centre.y
-    );
   }
 
   // -- arrays ---------------------------------------------------------------
@@ -693,7 +641,9 @@ export class Scene {
         this.stage.alignToGame();
         break;
       case "h":
-        state.showHelp.value = true;
+        // Ctrl+H is the browser's.
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event.repeat) state.toggleManual();
         break;
       default:
         return;

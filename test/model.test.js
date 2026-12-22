@@ -433,41 +433,32 @@ describe("layer groups as a tree", () => {
     ]);
   });
 
-  it("steps a group over a whole neighbouring entry", () => {
+  it("places a group with its layers, before a layer or last", () => {
     const { document_, garden, wall, fence } = scattered();
     document_.tidyGroups();
-    document_.moveEntry(1, 1);
-
+    document_.placeGroup("Yard", null);
     expect(ids(document_)).toEqual(["default", wall.id, garden.id, fence.id]);
+
+    document_.placeGroup("Yard", "default");
+    expect(ids(document_)).toEqual([garden.id, fence.id, "default", wall.id]);
   });
 
-  it("steps an ungrouped layer over a whole group, never into one", () => {
+  it("places a layer inside a group, which joins it", () => {
     const { document_, garden, wall, fence } = scattered();
     document_.tidyGroups();
-    document_.moveEntry(2, -1);
+    document_.placeLayer(wall.id, { group: "Yard", before: fence.id });
 
-    expect(ids(document_)).toEqual(["default", wall.id, garden.id, fence.id]);
+    expect(ids(document_)).toEqual(["default", garden.id, wall.id, fence.id]);
+    expect(wall.group).toBe("Yard");
   });
 
-  it("does not move an entry off either end", () => {
-    const { document_ } = scattered();
-    document_.tidyGroups();
-    const before = ids(document_);
-    document_.moveEntry(0, -1);
-    document_.moveEntry(2, 1);
-
-    expect(ids(document_)).toEqual(before);
-  });
-
-  it("moves a layer inside its own group, and no further", () => {
+  it("takes a layer out where it stands when placed before itself", () => {
     const { document_, garden, wall, fence } = scattered();
     document_.tidyGroups();
-    document_.moveInGroup(fence.id, -1);
+    document_.placeLayer(garden.id, { group: null, before: garden.id });
 
-    expect(ids(document_)).toEqual(["default", fence.id, garden.id, wall.id]);
-
-    document_.moveInGroup(fence.id, -1);
-    expect(ids(document_)).toEqual(["default", fence.id, garden.id, wall.id]);
+    expect(ids(document_)).toEqual(["default", garden.id, fence.id, wall.id]);
+    expect(garden.group).toBe(null);
   });
 
   it("renames a group by writing the name on every member", () => {
