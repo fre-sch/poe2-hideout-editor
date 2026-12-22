@@ -22,7 +22,13 @@ import * as state from "../state.js";
 import * as arrays from "../hideout/arrays.js";
 import * as generator from "../hideout/generator.js";
 import * as model from "../hideout/model.js";
-import { ActionButton, SelectionBadge, UnknownHashMark } from "./buttons.jsx";
+import * as variation from "../hideout/variation.js";
+import {
+  ActionButton,
+  MirrorButton,
+  SelectionBadge,
+  UnknownHashMark,
+} from "./buttons.jsx";
 import { loadTable, nameOf, variationsOf } from "../table.js";
 
 const SHAPES = [
@@ -611,8 +617,8 @@ function PickButton({ label, mode, value, onChange }) {
 }
 
 /**
- * One doodad of the source: what it is, the variations it may be drawn as, and
- * the button that takes it out.
+ * One doodad of the source: what it is, whether it is mirrored, the variations
+ * it may be drawn as, and the button that takes it out.
  *
  * The variations are the row's because they are the doodad's -- a torch and a
  * brazier have their own art and their own count of it, and one list for the
@@ -630,6 +636,7 @@ function SourceRow({ entry, index, only, chosen }) {
           {name}
         </span>
         <UnknownHashMark doodad={entry} />
+        <MirrorButton fv={entry.fv} onClick={() => toggleMirror(index)} />
         <button
           type="button"
           class="btn btn-sm btn-link p-0 text-danger"
@@ -832,6 +839,12 @@ function updatePick(changes) {
 function toggleVariation(index, at) {
   const entry = edited().source[index];
   updateSource(index, { variation: arrays.variationsToggled(entry, at) });
+}
+
+/** Every doodad made from this one of the source, mirrored or not. see t107. */
+function toggleMirror(index) {
+  const { fv } = edited().source[index];
+  updateSource(index, { fv: variation.mirrorToggled(fv) });
 }
 
 function updateSource(index, changes) {

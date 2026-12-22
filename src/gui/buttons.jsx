@@ -8,6 +8,7 @@
  * read the same in both.
  */
 
+import * as variation from "../hideout/variation.js";
 import { unknownHash } from "../table.js";
 
 /** An icon button: one slot of a bar of actions. */
@@ -21,6 +22,28 @@ export function ActionButton({ icon, extra = "", title, disabled, onClick }) {
       onClick={onClick}
     >
       <i class={`bi ${icon}`}></i>
+    </button>
+  );
+}
+
+/**
+ * Mirrored or not, and a click to change it.
+ *
+ * Offered whatever the table knows, being a bit rather than an index into
+ * anything. The button reads as pressed when it is on, so the state is the
+ * button's own look and not a second thing to read.
+ */
+export function MirrorButton({ fv, onClick }) {
+  const mirrored = variation.mirrored(fv);
+  return (
+    <button
+      type="button"
+      class={`btn btn-sm ${mirrored ? "btn-primary" : "btn-outline-secondary"}`}
+      aria-pressed={mirrored}
+      title={mirrored ? "Mirrored. Click to unmirror." : "Click to mirror."}
+      onClick={onClick}
+    >
+      <i class="bi bi-symmetry-vertical"></i>
     </button>
   );
 }
