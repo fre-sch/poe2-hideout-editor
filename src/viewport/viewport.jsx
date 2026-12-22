@@ -37,7 +37,6 @@ export default function Viewport() {
   const selectionRequest = state.selectionRequest.value;
   const doodadEdited = state.doodadEdited.value;
   const hoveredDoodad = state.hoveredDoodad.value;
-  const placementRequest = state.placementRequest.value;
 
   useEffect(() => {
     scene.current = new Scene(container.current);
@@ -112,13 +111,6 @@ export default function Viewport() {
   useEffect(() => {
     scene.current.highlightDoodad(hoveredDoodad);
   }, [hoveredDoodad]);
-  // A fresh object per request, for the same reason: the palette placing the
-  // same doodad twice is two placements.
-  useEffect(() => {
-    if (placementRequest === null) return;
-    scene.current.placeDoodad(placementRequest);
-  }, [placementRequest]);
-
   function dropDoodad(event) {
     const dragged = state.draggedDoodad.value;
     if (dragged === null) return;

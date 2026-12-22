@@ -52,17 +52,11 @@ describe("withSource", () => {
 
   it("adds a doodad after the ones the array has", () => {
     const array = arrays.fromSelection([doodad(0, 0, 3)]);
-    const added = arrays.withSource(array, chair, true);
+    const added = arrays.withSource(array, chair);
 
     expect(added.source).toEqual([...array.source, entry]);
     expect(added.box).toEqual(array.box);
     expect(array.source).toHaveLength(1);
-  });
-
-  it("makes a doodad the whole source", () => {
-    const array = arrays.fromSelection([doodad(0, 0), doodad(10, 10)]);
-
-    expect(arrays.withSource(array, chair, false).source).toEqual([entry]);
   });
 });
 
