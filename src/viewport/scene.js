@@ -693,7 +693,9 @@ export class Scene {
         this.stage.alignToGame();
         break;
       case "h":
-        state.showHelp.value = true;
+        // Ctrl+H is the browser's.
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (!event.repeat) state.toggleManual();
         break;
       default:
         return;

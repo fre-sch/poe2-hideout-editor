@@ -255,7 +255,7 @@ export function NameClashDialog() {
 
   return (
     <dialog
-      class="help-modal"
+      class="modal-box"
       ref={dialog}
       onCancel={(event) => {
         // The signal closes it, or the two would disagree for a moment.

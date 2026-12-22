@@ -95,6 +95,9 @@ details[open] > summary::before {
 #array-sidebar {
   --sidebar-width: 300px;
 }
+#manual-sidebar {
+  --sidebar-width: 320px;
+}
 /* Its four buttons stay on one row. */
 #projects-sidebar {
   --sidebar-width: 330px;
@@ -556,7 +559,7 @@ details[open] > summary::before {
 
 /* Bootstrap styles its own modal, which needs its JavaScript; this is a native
    <dialog>, so its box is drawn here. */
-.help-modal {
+.modal-box {
   max-width: 32rem;
   border: 1px solid var(--bs-border-color);
   border-radius: 0.5rem;
@@ -564,23 +567,28 @@ details[open] > summary::before {
   color: var(--bs-body-color);
   padding: 1rem;
 }
-.help-modal h2 {
+.modal-box h2 {
   font-size: 1.1rem;
 }
-/* The modal holds two kinds of thing -- the gestures, and what the layer list
-   means -- so each is named. The first heading follows "Help" directly and does
-   not need the gap that separates the sections from one another. */
-.help-modal h3 {
-  font-weight: bold;
-  font-size: 1rem;
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
-}
-.help-modal h2 + h3 {
-  margin-top: 0;
-}
-.help-modal::backdrop {
+.modal-box::backdrop {
   background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Text to read, so it has the room between its parts that the other sidebars
+   spend on controls. */
+.manual-chapter > :not(summary) {
+  margin: 0 0 0.6rem;
+}
+.manual-chapter ul {
+  padding-left: 1.1rem;
+}
+.manual-actions th,
+.manual-actions td {
+  padding: 0.1rem 0.75rem 0.1rem 0;
+  vertical-align: top;
+}
+.manual-actions th {
+  white-space: nowrap;
 }
 
 /* A file and the project it shares its name with, side by side. */

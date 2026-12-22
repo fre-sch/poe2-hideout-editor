@@ -11,7 +11,7 @@ import * as state from "../state.js";
  *
  * Enter commits and closes, Escape closes and keeps the old name, clicking away
  * commits -- losing a typed name to a stray click is the worse mistake. The
- * keys are stopped here: Escape also clears the selection and closes the help.
+ * keys are stopped here: Escape also clears the selection and closes a dialog.
  *
  * `editing` arrives as a prop for the reason every other value does, see
  * `LayerRow`.

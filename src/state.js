@@ -473,21 +473,21 @@ export const showOutlines = storedFlag("show-outlines", true);
 export const showRoofFades = storedFlag("show-roof-fades", true);
 
 /**
- * Whether the help modal is up, and whether it comes up by itself.
- *
- * They live here rather than in `gui/help.jsx` so that the viewport can raise
- * the modal from the `H` shortcut without importing the sidebar.
- *
- * Not a `storedFlag`: the stored value has three states where a flag has two,
- * absent being a first visit, which is greeted. A flag that wrote itself back
- * on load would spend that third state before the player had answered.
+ * Whether the welcome is up, which is on a first visit only. The key is that of
+ * the help dialog it came from, so whoever closed that is not greeted again.
  */
-const HELP_KEY = "show-help-on-load";
-const storedHelp = readStored(HELP_KEY);
+const WELCOME_KEY = "show-help-on-load";
 
-export const showHelp = signal(storedHelp !== "false");
-export const showHelpOnLoad = signal(storedHelp === "true");
+export const showWelcome = signal(readStored(WELCOME_KEY) === null);
 
-export function rememberHelpPreference() {
-  writeStored(HELP_KEY, String(showHelpOnLoad.value));
+export function dismissWelcome() {
+  showWelcome.value = false;
+  writeStored(WELCOME_KEY, "false");
+}
+
+/** Whether the manual is up. Here for the viewport, which has the `H` key. */
+export const showManual = signal(false);
+
+export function toggleManual() {
+  showManual.value = !showManual.value;
 }
