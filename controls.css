@@ -160,12 +160,9 @@ button:not(:disabled) {
   --button-color: var(--danger);
 }
 
-/* A toggle: filled when it is on, an outline when it is off, which fills as the
-   pointer gets to it. */
-.button-on {
-  --button-color: var(--primary-bright);
-  --button-border: var(--button-color);
-}
+/* A toggle, in one colour: filled when it is on, an outline when it is off. Only
+   tinted under the pointer, or one just switched off would still look on. */
+.button-on,
 .button-off {
   --button-color: var(--secondary-bright);
   --button-border: var(--button-color);
@@ -176,10 +173,12 @@ button:not(:disabled) {
   background-color: transparent;
   color: var(--button-color);
 }
-.button-off:not(:disabled):is(:hover, :focus-visible, :active) {
+.button-off:not(:disabled):is(:hover, :focus-visible) {
   border-color: var(--button-color);
-  background-color: var(--button-color);
-  color: var(--button-text);
+  background-color: rgb(from var(--button-color) r g b / 20%);
+}
+.button-off:not(:disabled):active {
+  background-color: rgb(from var(--button-color) r g b / 35%);
 }
 
 /* No box, for icons and for links that do something in the page. */
