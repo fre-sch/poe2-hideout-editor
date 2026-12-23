@@ -63,9 +63,10 @@ change a number, and the doodads follow.
 
 - **Mix doodads** in one array, in turn or at random. The same goes for their
   variations.
-- **Turn them** to follow the shape, or a step further from one to the next.
-- **Add randomness** to position and angle, so a forest does not look planted.
-  Regenerate the seed until you like it.
+- **Rotate the doodads** to follow the shape, or by a fixed step from one to the
+  next.
+- **Add randomness** to position and rotation, so a forest does not look
+  planted. Regenerate the seed until you like it.
 - **Align** the arrays of a group on one centre, for rings within rings.
 - **Detach** an array to turn it into ordinary doodads, and edit each by hand.
 
