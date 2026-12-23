@@ -417,13 +417,8 @@ function FirefoxColourPicker() {
   return (
     <>
       <p>
-        A coloured square opens the colour picker of the browser. Firefox shows
-        the one of your system, which on Linux is a grid of colours. The{" "}
-        <b>+</b> under the grid lets you pick any other.
-      </p>
-      <p>
-        Firefox also has a picker of its own, with a field and a slider. The
-        view follows while you drag in it. To switch it on:
+        On Linux, Firefox defaults to an awful GTK colour picker. You can get a
+        better one by switching to its own:
       </p>
       <ol>
         <li>
