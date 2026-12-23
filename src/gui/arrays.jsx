@@ -75,7 +75,7 @@ export function ArraySettingsToggle({ layer }) {
   return (
     <button
       type="button"
-      class={`button array-settings-toggle ${open ? "" : "button-off"}`}
+      class={`button array-settings-toggle ${open ? "button-on" : "button-off"}`}
       aria-pressed={open}
       title={open ? "Close the array settings" : "Array settings"}
       onClick={() => (open ? closeSettings() : openSettings(layer.id))}
@@ -460,7 +460,7 @@ function Randomness({ parameters }) {
         onChange={(rotation) => updateJitter({ rotation })}
       />
       <div class="seed-row">
-        <span class="field-label">Seed {random.seed}</span>
+        <span class="array-seed">Seed {random.seed}</span>
         <button
           type="button"
           class="button button-secondary"
@@ -505,7 +505,7 @@ function VariationButton({ index, at, on, only }) {
   return (
     <button
       type="button"
-      class={`button ${on ? "button-primary" : "button-off"}`}
+      class={`button ${on ? "button-on" : "button-off"}`}
       aria-pressed={on}
       title={variationTitle(at, on && only)}
       onClick={() => toggleVariation(index, at)}
@@ -580,9 +580,7 @@ function Source({ source, pick }) {
 function PickSwitch({ label, value, title, onChange }) {
   return (
     <div class="pick-row">
-      <span class="field-label" title={title}>
-        {label}
-      </span>
+      <span title={title}>{label}</span>
       <div class="button-group" role="group" aria-label={title}>
         <PickButton
           label="In turn"
@@ -606,7 +604,7 @@ function PickButton({ label, mode, value, onChange }) {
   return (
     <button
       type="button"
-      class={`button ${on ? "button-primary" : "button-off"}`}
+      class={`button ${on ? "button-on" : "button-off"}`}
       aria-pressed={on}
       onClick={() => onChange(mode)}
     >

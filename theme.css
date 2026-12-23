@@ -1,0 +1,107 @@
+/* Every colour of the editor. see wiki/decisions/theming.md */
+
+/* The theme: what is chosen. Read by theme.js, for the canvas. An intensity goes
+   from 0 to 1. */
+:root {
+  --panel-background: #161719;
+  --panel-border-intensity: 0.32;
+
+  --text: #ddddcc;
+  --text-muted: #6c757d;
+  --text-highlight: #6c757d;
+
+  --primary: #0d6efd;
+  --success: #198754;
+  --secondary: #6c757d;
+  --danger: #dc3545;
+  --button-border-intensity: 0;
+  --button-disabled-intensity: 0.65;
+
+  --input-background: #212529;
+  --input-active: #86b7fe;
+  --input-border-intensity: 0.26;
+  --input-disabled-intensity: 0.13;
+
+  --canvas-background: #000000;
+  --grid-major: #2b4b60;
+  --grid-minor: #0b2040;
+  --bounds: #ff8888;
+
+  --preview-background: #000000;
+  --preview-outline: #103060;
+
+  /* Of scrollbars and the lists of selects. theme.js keeps it in step with the
+     panel's background. */
+  color-scheme: dark;
+}
+
+/* What follows from a colour, as the channels of `oklab(from <colour> ...)`.
+   Not oklch: a browser may drop the hue of a colour close to grey. */
+:root {
+  /* Lighter by the border intensity, and as much more saturated. */
+  --brightened: calc(l + max(0, 0.8 - l) * var(--button-border-intensity))
+    calc(
+      a * (l + max(0, 0.8 - l) * var(--button-border-intensity)) / max(l, 0.01)
+    )
+    calc(
+      b * (l + max(0, 0.8 - l) * var(--button-border-intensity)) / max(l, 0.01)
+    );
+  /* Black or white, whichever reads on the colour. */
+  --readable: clamp(0, (0.68 - l) * 1000, 1) 0 0;
+  /* The same, in a light or a dark tone of the colour. */
+  --readable-tone: clamp(0.25, (0.6 - l) * 1000, 0.91) calc(a * 0.7)
+    calc(b * 0.7);
+  /* What a button is mixed with as it is used: black, or white if it is dark. */
+  --shade: clamp(0, (0.4 - l) * 1000, 1) 0 0;
+}
+
+/* The derived colours. */
+:root {
+  --panel-border: color-mix(
+    in oklab,
+    var(--text) calc(var(--panel-border-intensity) * 100%),
+    var(--panel-background)
+  );
+  /* Also what a row under the pointer is marked with. */
+  --separator: color-mix(
+    in oklab,
+    var(--text) calc(var(--panel-border-intensity) * 62%),
+    var(--panel-background)
+  );
+  /* Menus, dialogs and the open tab. */
+  --raised-background: color-mix(
+    in oklab,
+    var(--text) calc(var(--panel-border-intensity) * 25%),
+    var(--panel-background)
+  );
+  --text-disabled: rgb(from var(--text) r g b / 75%);
+
+  /* The buttons' borders, and what else takes a button's colour. The fill can be
+     too dark to read or to stand out. */
+  --primary-bright: oklab(from var(--primary) var(--brightened));
+  --success-bright: oklab(from var(--success) var(--brightened));
+  --secondary-bright: oklab(from var(--secondary) var(--brightened));
+  --danger-bright: oklab(from var(--danger) var(--brightened));
+
+  --link: color-mix(in srgb, var(--text) 40%, var(--primary-bright));
+  --link-hover: color-mix(in srgb, var(--text) 20%, var(--link));
+  --row-picked: rgb(from var(--link) r g b / 22%);
+  --row-related: rgb(from var(--link) r g b / 9%);
+  /* A warning reads as one in any theme. */
+  --warning: #ffc107;
+
+  --input-text: oklab(from var(--input-background) var(--readable-tone));
+  --input-border: color-mix(
+    in oklab,
+    var(--input-text) calc(var(--input-border-intensity) * 100%),
+    var(--input-background)
+  );
+  --input-disabled: color-mix(
+    in oklab,
+    var(--input-text) calc(var(--input-disabled-intensity) * 100%),
+    var(--input-background)
+  );
+  --focus-ring: 0 0 0 0.25rem rgb(from var(--input-active) r g b / 25%);
+
+  --canvas-text: oklab(from var(--canvas-background) var(--readable));
+}

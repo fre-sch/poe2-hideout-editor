@@ -1,38 +1,8 @@
-/* Colours, the defaults of plain elements, and the controls every part of the
-   editor is built from. How those parts are laid out is in index.css. */
+/* The defaults of plain elements, and the controls every part of the editor is
+   built from. Colours are in theme.css, how the parts are laid out in
+   index.css. */
 
 :root {
-  --canvas-background: #000;
-
-  --panel-background: #161719;
-  --panel-border: #495057;
-  /* Also what a row under the pointer is marked with. */
-  --separator: #343a40;
-  /* Menus, dialogs and the open tab. */
-  --raised-background: #212529;
-  --menu-border: rgb(255 255 255 / 15%);
-  --menu-item-hover: #2b3035;
-
-  --text: #ddc;
-  --text-bright: #dee2e6;
-  --text-placeholder: rgb(222 226 230 / 75%);
-  --text-muted: #6c757d;
-  --link: #6ea8fe;
-  --link-hover: #8bb9fe;
-
-  --primary: #0d6efd;
-  --secondary: #6c757d;
-  --success: #198754;
-  --danger: #dc3545;
-  --info: #0dcaf0;
-  --warning: #ffc107;
-
-  --input-background: #212529;
-  --input-border: #495057;
-  --input-disabled: #343a40;
-  --input-active: #86b7fe;
-  --focus-ring: 0 0 0 0.25rem rgb(13 110 253 / 25%);
-
   --corner-small: 0.25rem;
   --corner: 0.375rem;
   --corner-large: 0.5rem;
@@ -51,7 +21,6 @@ body {
   font-family: sans-serif;
   font-size: 0.9rem;
   line-height: 1.5;
-  color-scheme: dark;
   /* A phone turned sideways enlarges the text otherwise. */
   -webkit-text-size-adjust: 100%;
 }
@@ -121,11 +90,12 @@ button:not(:disabled) {
 
 /* A variant sets `--button-color`, and every state follows from it. */
 .button {
-  --button-text: #fff;
-  --button-ring: color-mix(in srgb, white 15%, var(--button-color));
+  --button-text: oklab(from var(--button-color) var(--readable));
+  --button-border: oklab(from var(--button-color) var(--brightened));
+  --button-shade: oklab(from var(--button-color) var(--shade));
   display: inline-block;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--button-color);
+  border: 1px solid var(--button-border);
   border-radius: var(--corner-small);
   background-color: var(--button-color);
   color: var(--button-text);
@@ -144,21 +114,37 @@ button:not(:disabled) {
 }
 .button:hover,
 .button:focus-visible {
-  border-color: color-mix(in srgb, black 20%, var(--button-color));
-  background-color: color-mix(in srgb, black 15%, var(--button-color));
+  border-color: color-mix(
+    in srgb,
+    var(--button-shade) 20%,
+    var(--button-border)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--button-shade) 15%,
+    var(--button-color)
+  );
 }
 .button:focus-visible {
   outline: 0;
-  box-shadow: 0 0 0 0.25rem rgb(from var(--button-ring) r g b / 50%);
+  box-shadow: 0 0 0 0.25rem rgb(from var(--button-border) r g b / 50%);
 }
 .button:active {
-  border-color: color-mix(in srgb, black 25%, var(--button-color));
-  background-color: color-mix(in srgb, black 20%, var(--button-color));
+  border-color: color-mix(
+    in srgb,
+    var(--button-shade) 25%,
+    var(--button-border)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--button-shade) 20%,
+    var(--button-color)
+  );
 }
 .button:disabled {
-  border-color: var(--button-color);
+  border-color: var(--button-border);
   background-color: var(--button-color);
-  opacity: 0.65;
+  opacity: var(--button-disabled-intensity);
   cursor: default;
 }
 .button-primary {
@@ -174,10 +160,15 @@ button:not(:disabled) {
   --button-color: var(--danger);
 }
 
-/* A toggle that is off: an outline, filled as the pointer gets to it. */
+/* A toggle: filled when it is on, an outline when it is off, which fills as the
+   pointer gets to it. */
+.button-on {
+  --button-color: var(--primary-bright);
+  --button-border: var(--button-color);
+}
 .button-off {
-  --button-color: var(--secondary);
-  --button-ring: var(--button-color);
+  --button-color: var(--secondary-bright);
+  --button-border: var(--button-color);
 }
 .button-off,
 .button-off:disabled {
@@ -194,7 +185,7 @@ button:not(:disabled) {
 /* No box, for icons and for links that do something in the page. */
 .button-link {
   --button-color: var(--primary);
-  --button-text: var(--link);
+  color: var(--link);
   text-decoration: underline;
 }
 .button-link,
@@ -210,7 +201,7 @@ button:not(:disabled) {
 }
 .button-link.button-delete,
 .button-link.button-delete:is(:hover, :active, :disabled) {
-  color: var(--danger);
+  color: var(--danger-bright);
 }
 /* As wide as its icon, for the end of a row. */
 .button-bare {
@@ -249,7 +240,7 @@ button:not(:disabled) {
   border: 0;
   border-radius: var(--corner);
   background-color: transparent;
-  color: #fff;
+  color: var(--text);
   opacity: 0.5;
 }
 /* `bi-x-lg`, by its codepoint as the caret of a section. see index.css. */
@@ -291,7 +282,7 @@ button:not(:disabled) {
   border-radius: var(--corner-small);
   background-color: var(--input-background);
   background-clip: padding-box;
-  color: var(--text-bright);
+  color: var(--input-text);
   font-size: 0.875rem;
   line-height: 1.5;
   appearance: none;
@@ -300,7 +291,7 @@ button:not(:disabled) {
     box-shadow 0.15s ease-in-out;
 }
 .field::placeholder {
-  color: var(--text-placeholder);
+  color: rgb(from var(--input-text) r g b / 75%);
   opacity: 1;
 }
 .field:disabled {
@@ -319,13 +310,28 @@ button:not(:disabled) {
   filter: grayscale(1);
 }
 
-/* The arrow is part of the background, a select having no pseudo-elements. */
+/* The arrow is part of the background, a select having no pseudo-elements: two
+   strokes, each in a square of its own. */
 select.field {
   min-height: 0;
   padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-  background-position: right 0.75rem center;
-  background-size: 16px 12px;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 37%,
+      var(--input-text) 43% 57%,
+      transparent 63%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 37%,
+      var(--input-text) 43% 57%,
+      transparent 63%
+    );
+  background-position:
+    right 1.125rem center,
+    right 0.8125rem center;
+  background-size: 0.3125rem 0.3125rem;
   background-repeat: no-repeat;
   background-clip: border-box;
 }
@@ -336,16 +342,24 @@ select.field {
   height: 1em;
   border: 1px solid var(--input-border);
   border-radius: 0.25em;
-  background: var(--input-background) center / contain no-repeat;
+  background-color: var(--input-background);
   appearance: none;
 }
 .checkbox:active {
   filter: brightness(90%);
 }
 .checkbox:checked {
-  border-color: var(--primary);
-  background-color: var(--primary);
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  border-color: var(--primary-bright);
+  background-color: var(--primary-bright);
+}
+/* The tick, cut out of a square to take the colour that reads. */
+.checkbox:checked::before {
+  display: block;
+  height: 100%;
+  background-color: oklab(from var(--primary-bright) var(--readable));
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e")
+    center / contain no-repeat;
+  content: "";
 }
 
 /* -- tabs ------------------------------------------------------------------ */
@@ -383,12 +397,12 @@ select.field {
   box-shadow: var(--focus-ring);
 }
 .tab:disabled {
-  color: var(--text-placeholder);
+  color: var(--text-disabled);
 }
 .tab[aria-selected="true"] {
   border-color: var(--panel-border) var(--panel-border) var(--raised-background);
   background-color: var(--raised-background);
-  color: #fff;
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {

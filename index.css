@@ -1,5 +1,5 @@
 /* How the editor is laid out. Colours, plain elements and controls are in
-   controls.css, loaded before this. */
+   theme.css and controls.css, loaded before this. */
 
 :root {
   --sidebar-gap: 0.5rem;
@@ -127,6 +127,7 @@ details[open] > summary::before {
   border-bottom: 1px solid var(--separator);
 }
 .sidebar-item > summary {
+  color: var(--text-highlight);
   font-weight: bold;
   font-size: 0.9rem;
   margin-bottom: 0.2rem;
@@ -162,11 +163,11 @@ details[open] > summary::before {
   min-width: 10rem;
   margin: 0;
   padding: 0.5rem 0;
-  border: 1px solid var(--menu-border);
+  border: 1px solid var(--panel-border);
   border-radius: var(--corner);
   background-color: var(--raised-background);
   background-clip: padding-box;
-  color: var(--text-bright);
+  color: var(--text);
   font-size: 1rem;
   list-style: none;
   overflow-y: auto;
@@ -184,11 +185,11 @@ details[open] > summary::before {
   white-space: nowrap;
 }
 .new-hideout-type:is(:hover, :focus) {
-  background-color: var(--menu-item-hover);
+  background-color: var(--separator);
 }
 .new-hideout-type:active {
   background-color: var(--primary);
-  color: #fff;
+  color: oklab(from var(--primary) var(--readable));
 }
 .no-outline {
   margin-left: auto;
@@ -201,7 +202,7 @@ details[open] > summary::before {
 /* Quiet text: what a thing is called, what a section is for, and what is not
    there. Six concepts that are one colour, so the colour is said once. */
 .usage-text,
-.field-label,
+.array-seed,
 .filter-unset,
 .list-empty,
 .selection-more,
@@ -211,7 +212,6 @@ details[open] > summary::before {
 .layer-count,
 .project-details,
 .group-row > .bi,
-.sidebar-item > summary,
 .palette-heading,
 .palette-mark,
 .palette-hideout {
@@ -220,18 +220,18 @@ details[open] > summary::before {
 
 /* What a folded section holds. */
 .summary-value {
-  color: var(--text-bright);
+  color: var(--text);
 }
 /* The doodad count, by how much room the game's limit leaves. */
 .count-fine {
-  color: var(--success);
+  color: var(--success-bright);
 }
 .count-near {
   color: var(--warning);
 }
 .count-over,
 .complaint {
-  color: var(--danger);
+  color: var(--danger-bright);
 }
 .complaint {
   margin: 0.5rem 0 0;
@@ -259,7 +259,7 @@ details[open] > summary::before {
   margin-bottom: 0;
 }
 .list-error {
-  color: var(--danger);
+  color: var(--danger-bright);
 }
 /* The doodads the list stopped short of naming. */
 .selection-more {
@@ -286,7 +286,7 @@ details[open] > summary::before {
    it could belong to. */
 .message-error,
 .storage-error {
-  color: var(--danger);
+  color: var(--danger-bright);
 }
 .storage-error p {
   margin-bottom: 0.25rem;
@@ -378,8 +378,8 @@ details[open] > summary::before {
 /* Positioned inside #viewport-container, which the stage fills exactly, so the
    band's pixels are the stage's pixels. */
 .select-band {
-  border: 1px solid #55aaff;
-  background-color: rgba(75, 160, 255, 0.3);
+  border: 1px solid var(--link);
+  background-color: rgb(from var(--link) r g b / 30%);
   position: absolute;
   pointer-events: none;
 }
@@ -404,7 +404,10 @@ details[open] > summary::before {
   border: 1px solid transparent;
   border-radius: var(--corner-small);
   background-color: rgb(from var(--secondary) r g b / 50%);
-  color: #fff;
+  color: oklab(
+    from color-mix(in oklab, var(--secondary), var(--canvas-background))
+      var(--readable)
+  );
   font-size: 0.875rem;
   line-height: 1.5;
   cursor: pointer;
@@ -419,7 +422,7 @@ details[open] > summary::before {
 .shortcut {
   display: inline-block;
   font-weight: bold;
-  color: var(--info);
+  color: var(--link);
   border-radius: 3px;
   text-transform: uppercase;
 }
@@ -454,10 +457,10 @@ details[open] > summary::before {
    Two classes deep, so that a mark outweighs the hover above it. */
 .layer-row.layer-row-active,
 .project-row.project-row-picked {
-  background-color: rgba(85, 170, 255, 0.22);
+  background-color: var(--row-picked);
 }
 .layer-row.layer-row-related {
-  background-color: rgba(85, 170, 255, 0.09);
+  background-color: var(--row-related);
 }
 /* The name while it is being read rather than typed. It stands where the field
    will stand -- same flex basis, same height -- or the row shifts under the
@@ -469,7 +472,7 @@ details[open] > summary::before {
   min-width: 3rem;
   padding: 0.25rem 0;
   border: 1px solid transparent;
-  color: var(--text-bright);
+  color: var(--text);
   font-size: 0.875rem;
   overflow: hidden;
   white-space: nowrap;
@@ -535,8 +538,7 @@ details[open] > summary::before {
 }
 /* The size of the swatch, so an array's row is no taller than the others. */
 .array-settings-toggle {
-  --button-color: var(--info);
-  --button-text: #000;
+  --button-color: var(--primary-bright);
   padding: 0;
   line-height: 1;
   flex: 0 0 auto;
@@ -551,20 +553,20 @@ details[open] > summary::before {
    group it would join. Drawn inside the row, so nothing shifts under the
    pointer. see t70, t111. */
 .layer-drop-before {
-  box-shadow: inset 0 2px 0 var(--info);
+  box-shadow: inset 0 2px 0 var(--link);
 }
 .layer-drop-after {
-  box-shadow: inset 0 -2px 0 var(--info);
+  box-shadow: inset 0 -2px 0 var(--link);
 }
 .layer-drop-into {
-  outline: 1px dashed var(--info);
+  outline: 1px dashed var(--link);
   outline-offset: -1px;
 }
 .layer-drop-end::after {
   content: "";
   display: block;
   height: 2px;
-  background-color: var(--info);
+  background-color: var(--link);
 }
 /* The way out of a group: a strip at the top of the actions bar, drawn only
    while a layer that is in one is being dragged. It stands under the list
@@ -578,7 +580,7 @@ details[open] > summary::before {
   padding: 0.1rem 0.4rem;
   border: 1px dashed var(--panel-border);
   border-radius: 3px;
-  color: var(--text-placeholder);
+  color: var(--text-disabled);
 }
 
 /* A group's row, and its layers under it. The indent is what says the rows
@@ -621,12 +623,12 @@ details[open] > summary::before {
   position: relative;
   top: -1px;
   margin-left: 0.25rem;
-  background-color: #f8f9fa;
-  color: #000;
+  background-color: var(--text);
+  color: var(--panel-background);
 }
 .open-badge {
-  background-color: var(--primary);
-  color: #fff;
+  background-color: var(--primary-bright);
+  color: oklab(from var(--primary-bright) var(--readable));
 }
 
 .grid-2 {
@@ -641,7 +643,7 @@ details[open] > summary::before {
   border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
   background-color: var(--raised-background);
-  color: var(--text-bright);
+  color: var(--text);
   padding: 1rem;
 }
 .modal-box h2 {
@@ -652,7 +654,7 @@ details[open] > summary::before {
   padding-left: 1rem;
 }
 .modal-box::backdrop {
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgb(0 0 0 / 60%);
 }
 
 /* Text to read, so it has the room between its parts that the other sidebars
@@ -696,7 +698,7 @@ details[open] > summary::before {
   gap: 0.25rem;
 }
 .filter-count {
-  color: var(--info);
+  color: var(--link);
 }
 
 /* Both filter lists are longer than the room for them -- 98 categories, 38
@@ -720,10 +722,10 @@ details[open] > summary::before {
 /* The three states a filter row cycles through. `.filter-unset` takes the quiet
    colour above; these two are what the row was asked to do. */
 .filter-include {
-  color: var(--info);
+  color: var(--link);
 }
 .filter-exclude {
-  color: var(--danger);
+  color: var(--danger-bright);
 }
 
 /* Takes the height the sections above it leave, and scrolls. `min-height: 0`
@@ -765,7 +767,8 @@ details[open] > summary::before {
   height: 48px;
   /* As the buttons. */
   border-radius: var(--corner-small);
-  background-color: var(--canvas-background);
+  background-color: var(--preview-background);
+  stroke: var(--preview-outline);
   fill: none;
 }
 .palette-outline path {
@@ -873,8 +876,8 @@ details[open] > summary::before {
 
 #label-overlay .label {
   position: absolute;
-  background: rgb(0, 0, 0);
-  color: white;
+  background: var(--canvas-background);
+  color: var(--canvas-text);
   font-size: 10px;
   padding: 0 0.2rem;
   opacity: 0.5;

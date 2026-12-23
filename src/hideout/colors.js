@@ -92,6 +92,25 @@ export function shade(color, mix) {
 }
 
 /**
+ * A colour `times` as far from another as it is. Brighter over a dark
+ * background, and darker over a light one.
+ */
+export function apart(color, background, times) {
+  const from = readHex(background);
+  return toHex(
+    readHex(color).map(
+      (channel, at) => from[at] + (channel - from[at]) * times,
+    ),
+  );
+}
+
+/** Whether dark text reads better on a colour than light text. */
+export function isBright(color) {
+  const [red, green, blue] = readHex(color);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.5;
+}
+
+/**
  * The colour of a hue at the shared lightness, at as much chroma as sRGB can
  * show it at.
  *
