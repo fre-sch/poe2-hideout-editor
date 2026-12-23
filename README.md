@@ -1,6 +1,11 @@
 # poe2-hideout-editor
 
-Edit PoE2 `.hideout` files visually in your browser.
+A free Path of Exile 2 hideout editor, that requires no login, does not spy on
+you, shows you no ads, keeps all your data your own.
+
+Edit `.hideout` files in your browser: move and rotate many doodads at once,
+place them along lines, curves, ellipses and grids, organise them in layers and
+groups.
 
 https://fre-sch.github.io/poe2-hideout-editor/
 

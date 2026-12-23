@@ -624,6 +624,10 @@ details[open] > summary::before {
 .modal-box h2 {
   font-size: 1.1rem;
 }
+.welcome h2,
+.welcome-lead {
+  font-weight: bold;
+}
 .welcome-points {
   margin-bottom: 1rem;
   padding-left: 1rem;
