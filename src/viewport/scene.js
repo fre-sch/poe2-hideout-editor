@@ -44,6 +44,7 @@ export class Scene {
     this.generated = new Set();
     this.outline = null;
     this.outlineRequest = 0;
+    this.outlineColor = null;
     this.highlighted = null;
 
     // Selecting happens in screen pixels: the band is a screen gesture, and
@@ -218,6 +219,19 @@ export class Scene {
     return this.nodes.filter((node) => this.layerOf(node)?.visible);
   }
 
+  /** What of the canvas the theme colours. */
+  showTheme(theme) {
+    this.stage.recolor({
+      background: theme["canvas-background"],
+      major: theme["grid-major"],
+      minor: theme["grid-minor"],
+    });
+    this.outlineColor = theme.bounds;
+    for (const path of this.outline?.getChildren() ?? []) {
+      path.stroke(theme.bounds);
+    }
+  }
+
   /**
    * Draws the outline for a hideout type. Asynchronous, so a fast run through
    * the dropdown could land an earlier outline after a later one; the request
@@ -225,7 +239,7 @@ export class Scene {
    */
   async showBounds(hash) {
     const request = ++this.outlineRequest;
-    const outline = await bounds.load(hash);
+    const outline = await bounds.load(hash, this.outlineColor);
     if (request !== this.outlineRequest) return;
 
     this.outline?.destroy();

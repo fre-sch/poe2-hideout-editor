@@ -38,7 +38,7 @@ export function MirrorButton({ fv, onClick }) {
   return (
     <button
       type="button"
-      class={`button ${mirrored ? "button-primary" : "button-off"}`}
+      class={`button ${mirrored ? "button-on" : "button-off"}`}
       aria-pressed={mirrored}
       title={mirrored ? "Mirrored. Click to unmirror." : "Click to mirror."}
       onClick={onClick}

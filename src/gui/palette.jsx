@@ -32,8 +32,6 @@ import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
 import { GIZMO_ART, GIZMO_ROTATION, VIEW_ROTATION } from "../viewport/look.js";
 
-const PREVIEW_COLOR = "#103060";
-
 /**
  * What the player is looking for. Kept across openings, because closing the
  * palette to look at the viewport is not the same as giving up on a search.
@@ -358,12 +356,7 @@ function endDrag() {
 function OutlinePreview({ hash }) {
   const { paths, viewBox, transform } = previewOf(hash);
   return (
-    <svg
-      class="palette-outline"
-      viewBox={viewBox}
-      stroke={PREVIEW_COLOR}
-      aria-hidden="true"
-    >
+    <svg class="palette-outline" viewBox={viewBox} aria-hidden="true">
       <g transform={transform}>
         {paths.map((path) => (
           <path d={path} />
