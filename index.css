@@ -641,7 +641,8 @@ details[open] > summary::before {
 .manual-chapter > :not(summary) {
   margin: 0 0 0.6rem;
 }
-.manual-chapter ul {
+.manual-chapter ul,
+.manual-chapter ol {
   padding-left: 1.1rem;
 }
 .manual-actions th,
