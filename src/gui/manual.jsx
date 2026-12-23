@@ -21,6 +21,7 @@ const CHAPTERS = [
   ["Layers", Layers],
   ["Groups", Groups],
   ["Exporting", Exporting],
+  ["Theme", Theme],
   ["Keys and mouse", KeysAndMouse],
 ];
 
@@ -370,6 +371,42 @@ function Exporting() {
         editor warns you before that happens. Layers are exported from the top
         of the list to the bottom, so what matters most belongs at the top.
         Waypoint, stash and the like do not count.
+      </p>
+    </>
+  );
+}
+
+function Theme() {
+  return (
+    <>
+      <p>
+        <b>Theme</b>, beside the link to this manual, opens the colours of the
+        editor. A change shows at once and is kept in this browser, for all of
+        your projects.
+      </p>
+      <ul>
+        <li>Click a coloured square to pick a colour.</li>
+        <li>
+          <b>Border</b> and <b>Disabled</b> set how much borders and disabled
+          controls stand out. They have no colour of their own, it follows from
+          the others.
+        </li>
+        <li>
+          <b>Highlight</b> is for titles that fold a section, like the ones
+          here.
+        </li>
+        <li>
+          <b>Doodad preview</b> is the square before a doodad in the palette.
+          Open the palette to see it change.
+        </li>
+      </ul>
+      <p>
+        <Icon name="bi-arrow-counterclockwise" label="Reset" /> resets one
+        group, <b>Reset everything</b> the whole theme.
+      </p>
+      <p>
+        The colours of layers are set in the layer list, and are part of the
+        project. They are made for a dark canvas.
       </p>
     </>
   );
