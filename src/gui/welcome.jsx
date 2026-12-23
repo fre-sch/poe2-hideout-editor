@@ -22,8 +22,17 @@ export function WelcomeDialog() {
   if (!shown) return null;
   return (
     // `onClose` because Escape closes the element without asking.
-    <dialog class="modal-box" ref={dialog} onClose={state.dismissWelcome}>
+    <dialog
+      class="modal-box welcome"
+      ref={dialog}
+      onClose={state.dismissWelcome}
+    >
       <h2>Welcome to the PoE2 Hideout Editor</h2>
+      {/* Also what search engines are given, in index.html. */}
+      <p class="welcome-lead">
+        A free Path of Exile 2 hideout editor, that requires no login, does not
+        spy on you, shows you no ads, keeps all your data your own.
+      </p>
       <p>
         Load a .hideout file exported from the game, or start a new one. Export
         it when you are done, and import it in the game.
