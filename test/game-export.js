@@ -11,6 +11,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as url from "node:url";
 
+import { describe, it } from "vitest";
+
 const DIRECTORY = path.resolve(
   path.dirname(url.fileURLToPath(import.meta.url)),
   "../../../hideouts/game-export",
@@ -48,3 +50,13 @@ export function find(namePrefix) {
 }
 
 export const skipReason = `no game exports in ${DIRECTORY}`;
+
+/**
+ * A suite that reads these exports while it is collected. `describe.skipIf` is
+ * no guard for that, it runs the body to collect the skipped tests.
+ */
+export function describeWith(namePrefixes, title, suite) {
+  const files = namePrefixes.map(find);
+  if (files.every(Boolean)) describe(title, () => suite(files.map(readText)));
+  else describe.skip(title, () => it(skipReason, () => {}));
+}

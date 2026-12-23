@@ -152,3 +152,20 @@ function distance(one, other) {
   const [red, green, blue] = zip(one, other).map(([a, b]) => a - b);
   return Math.sqrt(red ** 2 + green ** 2 + blue ** 2);
 }
+
+describe("a colour set apart from its background", () => {
+  it("gets brighter over black", () => {
+    expect(colors.apart("#204060", "#000000", 1.5)).toBe("#306090");
+  });
+
+  it("gets darker over white", () => {
+    expect(colors.apart("#cccccc", "#ffffff", 2)).toBe("#999999");
+  });
+});
+
+describe("a bright colour", () => {
+  it("is one that dark text reads on", () => {
+    expect(colors.isBright("#f4f0e4")).toBe(true);
+    expect(colors.isBright("#161719")).toBe(false);
+  });
+});

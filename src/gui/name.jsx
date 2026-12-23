@@ -20,7 +20,7 @@ export function Name({ name, editing, title, edit, commit }) {
   if (!editing) {
     return (
       <span
-        class="form-control-plaintext form-control-sm layer-name"
+        class="layer-name"
         title={`${title}. Double-click to rename it`}
         onDblClick={edit}
       >
@@ -32,7 +32,7 @@ export function Name({ name, editing, title, edit, commit }) {
   return (
     <input
       type="text"
-      class="form-control form-control-sm"
+      class="field"
       value={name}
       title={title}
       ref={focusName}

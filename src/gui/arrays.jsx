@@ -54,7 +54,7 @@ export function AddArrayButton() {
   return (
     <button
       type="button"
-      class="btn btn-secondary btn-sm"
+      class="button button-secondary"
       disabled={selected.length === 0}
       title={`A new layer whose doodads are generated from the ${selected.length} selected ones, which it takes.`}
       onClick={addArray}
@@ -75,7 +75,7 @@ export function ArraySettingsToggle({ layer }) {
   return (
     <button
       type="button"
-      class={`btn btn-sm array-settings-toggle ${open ? "btn-info" : "btn-outline-info"}`}
+      class={`button array-settings-toggle ${open ? "button-on" : "button-off"}`}
       aria-pressed={open}
       title={open ? "Close the array settings" : "Array settings"}
       onClick={() => (open ? closeSettings() : openSettings(layer.id))}
@@ -99,7 +99,7 @@ export function ArrayButtons({ layer = null }) {
   state.layers.value;
   const others = groupArraysOf(layer);
   return (
-    <div class="btn-group" role="group" aria-label="This array">
+    <div class="button-group" role="group" aria-label="This array">
       <ActionButton
         icon="bi-bullseye"
         title={alignTitle(layer, others)}
@@ -152,11 +152,11 @@ export function ArraySidebar() {
   if (!parameters) return null;
   return (
     <div class="sidebar" id="array-sidebar">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="sidebar-heading">
         <h2>Array settings</h2>
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="button-close"
           aria-label="Close the array settings"
           onClick={closeSettings}
         ></button>
@@ -380,7 +380,7 @@ function PolygonHint({ parameters }) {
   const corners = parameters.corners;
   if (count % corners === 0) return null;
   return (
-    <p class="text-warning mb-0">
+    <p class="array-warning">
       {hintFor(parameters.distribution, count, corners)} A multiple of {corners}{" "}
       gives every{" "}
       {parameters.distribution === generator.ON_EDGES ? "edge" : "corner"} the
@@ -459,11 +459,11 @@ function Randomness({ parameters }) {
         min={0}
         onChange={(rotation) => updateJitter({ rotation })}
       />
-      <div class="d-flex justify-content-between align-items-center gap-1">
-        <span class="field-label">Seed {random.seed}</span>
+      <div class="seed-row">
+        <span class="array-seed">Seed {random.seed}</span>
         <button
           type="button"
-          class="btn btn-secondary btn-sm text-nowrap"
+          class="button button-secondary"
           onClick={rollSeed}
         >
           <i class="bi bi-dice-5"></i> Regenerate seed
@@ -483,7 +483,7 @@ function Randomness({ parameters }) {
 function Variations({ index, chosen, count }) {
   if (count < 2) return <p class="list-empty">{noVariations(count)}</p>;
   return (
-    <div class="d-flex flex-wrap gap-1">
+    <div class="variation-buttons">
       {range(count).map((at) => (
         <VariationButton
           index={index}
@@ -505,7 +505,7 @@ function VariationButton({ index, at, on, only }) {
   return (
     <button
       type="button"
-      class={`btn btn-sm ${on ? "btn-primary" : "btn-outline-secondary"}`}
+      class={`button ${on ? "button-on" : "button-off"}`}
       aria-pressed={on}
       title={variationTitle(at, on && only)}
       onClick={() => toggleVariation(index, at)}
@@ -540,7 +540,7 @@ function Source({ source, pick }) {
   return (
     <details class="sidebar-item" open>
       <summary>Source ({source.length})</summary>
-      <ul class="list-unstyled mb-1 array-source">
+      <ul class="array-source">
         {source.map((entry, index) => (
           <SourceRow
             entry={entry}
@@ -579,11 +579,9 @@ function Source({ source, pick }) {
  */
 function PickSwitch({ label, value, title, onChange }) {
   return (
-    <div class="d-flex justify-content-between align-items-center mb-1">
-      <span class="field-label" title={title}>
-        {label}
-      </span>
-      <div class="btn-group" role="group" aria-label={title}>
+    <div class="pick-row">
+      <span title={title}>{label}</span>
+      <div class="button-group" role="group" aria-label={title}>
         <PickButton
           label="In turn"
           mode={generator.CYCLE}
@@ -606,7 +604,7 @@ function PickButton({ label, mode, value, onChange }) {
   return (
     <button
       type="button"
-      class={`btn btn-sm ${on ? "btn-primary" : "btn-outline-secondary"}`}
+      class={`button ${on ? "button-on" : "button-off"}`}
       aria-pressed={on}
       onClick={() => onChange(mode)}
     >
@@ -629,7 +627,7 @@ function SourceRow({ entry, index, only, chosen }) {
   // is what the doodads are written with. see t59, t60.
   const name = nameOf(entry);
   return (
-    <li class="mb-1">
+    <li>
       <div class="array-source-row">
         <span class="array-source-name" title={name}>
           {name}
@@ -638,7 +636,7 @@ function SourceRow({ entry, index, only, chosen }) {
         <MirrorButton fv={entry.fv} onClick={() => toggleMirror(index)} />
         <button
           type="button"
-          class="btn btn-sm btn-link p-0 text-danger"
+          class="button button-link button-delete button-bare"
           title={
             only
               ? "An array needs something to place, so the last one stays"
@@ -665,7 +663,7 @@ function Footer() {
     <div class="array-footer">
       <button
         type="button"
-        class="btn btn-secondary btn-sm"
+        class="button button-secondary"
         onClick={closeSettings}
       >
         Close
@@ -700,7 +698,7 @@ function NumberField({ label, title, value, min, step = 1, onChange }) {
       <span>{label}</span>
       <input
         type="number"
-        class="form-control form-control-sm"
+        class="field"
         value={text}
         min={min}
         step={step}
@@ -737,7 +735,7 @@ function Choice({ label, value, options, onChange }) {
     <label class="array-field">
       <span>{label}</span>
       <select
-        class="form-select form-select-sm"
+        class="field"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
       >
@@ -751,18 +749,16 @@ function Choice({ label, value, options, onChange }) {
 
 function Flag({ id, label, checked, disabled, title, onChange }) {
   return (
-    <div class="form-check" title={title}>
+    <div class="checkbox-row" title={title}>
       <input
         id={id}
-        class="form-check-input"
+        class="checkbox"
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
-      <label class="form-check-label" for={id}>
-        {label}
-      </label>
+      <label for={id}>{label}</label>
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function ActionButton({ icon, extra = "", title, disabled, onClick }) {
   return (
     <button
       type="button"
-      class={`btn btn-sm btn-link ${extra}`}
+      class={`button button-link ${extra}`}
       title={title}
       disabled={disabled}
       onClick={onClick}
@@ -38,7 +38,7 @@ export function MirrorButton({ fv, onClick }) {
   return (
     <button
       type="button"
-      class={`btn btn-sm ${mirrored ? "btn-primary" : "btn-outline-secondary"}`}
+      class={`button ${mirrored ? "button-on" : "button-off"}`}
       aria-pressed={mirrored}
       title={mirrored ? "Mirrored. Click to unmirror." : "Click to mirror."}
       onClick={onClick}
@@ -56,7 +56,7 @@ export function MirrorButton({ fv, onClick }) {
  */
 export function SelectionBadge({ count }) {
   if (count === 0) return null;
-  return <span class="badge text-bg-light ms-1">{count}</span>;
+  return <span class="badge selection-badge">{count}</span>;
 }
 
 export const UNKNOWN_HASH_TITLE =

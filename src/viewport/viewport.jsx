@@ -17,6 +17,7 @@ import ViewToggles from "../gui/view.jsx";
 import { footprints, loadFootprints } from "../footprints.js";
 import * as state from "../state.js";
 import { loadTable, nameOf, unknownHash } from "../table.js";
+import * as theme from "../theme.js";
 import { Scene } from "./scene.js";
 
 export default function Viewport() {
@@ -37,6 +38,7 @@ export default function Viewport() {
   const selectionRequest = state.selectionRequest.value;
   const doodadEdited = state.doodadEdited.value;
   const hoveredDoodad = state.hoveredDoodad.value;
+  const themeValues = theme.values.value;
 
   useEffect(() => {
     scene.current = new Scene(container.current);
@@ -77,6 +79,10 @@ export default function Viewport() {
     if (arrayEdit === null) return;
     scene.current.refreshArrays(arrayEdit.layers);
   }, [arrayEdit]);
+  // Before the bounds, which are drawn in a colour of it.
+  useEffect(() => {
+    scene.current.showTheme(themeValues);
+  }, [themeValues]);
   useEffect(() => {
     scene.current.showBounds(hideoutType);
   }, [hideoutType]);
@@ -209,5 +215,5 @@ function Overlay() {
  */
 function UnknownMark({ doodad }) {
   if (!unknownHash(doodad)) return null;
-  return <i class="bi bi-question-circle me-1"></i>;
+  return <i class="bi bi-question-circle unknown-mark"></i>;
 }

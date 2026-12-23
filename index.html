@@ -6,10 +6,11 @@
     <title>PoE2 Hideout Editor</title>
     <!-- What the page is, for a reader who has not opened it: a search result,
          a link unfurled in a chat. Without it an engine quotes whatever prose
-         it finds first, which is the help text under the file section. -->
+         it finds first. An engine cuts this after 130 characters or so, so it
+         begins with the first paragraph of the welcome. see welcome.jsx. -->
     <meta
       name="description"
-      content="Edit Path of Exile 2 .hideout files in your browser. Arrange decorations on layers, generate arrays along grids, circles and paths, and export the file back to the game."
+      content="A free Path of Exile 2 hideout editor, that requires no login, does not spy on you, shows you no ads, keeps all your data your own. Edit .hideout files in your browser: move and rotate many doodads at once, place them along lines, curves, ellipses and grids, organise them in layers and groups."
     />
     <link
       rel="canonical"
@@ -19,22 +20,16 @@
     <meta property="og:title" content="PoE2 Hideout Editor" />
     <meta
       property="og:description"
-      content="Edit Path of Exile 2 .hideout files in your browser. Arrange decorations on layers, generate arrays along grids, circles and paths, and export the file back to the game."
+      content="A free Path of Exile 2 hideout editor, that requires no login, does not spy on you, shows you no ads, keeps all your data your own. Edit .hideout files in your browser: move and rotate many doodads at once, place them along lines, curves, ellipses and grids, organise them in layers and groups."
     />
     <meta
       property="og:url"
       content="https://fre-sch.github.io/poe2-hideout-editor/"
     />
-    <!-- CSS only, no Bootstrap JavaScript. Pinned by version and by hash: the
-         browser discards a stylesheet the CDN serves altered. Linked here
-         rather than @imported from index.css because integrity is an attribute
-         of <link>, and CSS @import cannot carry one. -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
-    />
+    <!-- Pinned by version and by hash: the browser discards a stylesheet the
+         CDN serves altered. Linked here rather than @imported from index.css
+         because integrity is an attribute of <link>, and CSS @import cannot
+         carry one. -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
@@ -48,19 +43,25 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png" />
     <!-- What makes a browser offer to install the editor. -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/controls.css" />
     <link rel="stylesheet" href="/index.css" />
   </head>
-  <body data-bs-theme="dark">
+  <body>
     <!-- The editor is the page, and the page is script. A visitor without it
          gets a blank body otherwise; a crawler that does not run scripts reads
          this and nothing else. -->
     <noscript>
-      <div class="container py-4">
+      <div class="no-script">
         <h1>PoE2 Hideout Editor</h1>
         <p>
-          Edit Path of Exile 2 <code>.hideout</code> files in your browser.
-          Arrange decorations on layers, generate arrays along grids, circles
-          and paths, and export the file back to the game.
+          A free Path of Exile 2 hideout editor, that requires no login, does
+          not spy on you, shows you no ads, keeps all your data your own.
+        </p>
+        <p>
+          Edit .hideout files in your browser: move and rotate many doodads at
+          once, place them along lines, curves, ellipses and grids, organise
+          them in layers and groups.
         </p>
         <p>The editor runs in the browser and needs JavaScript enabled.</p>
       </div>

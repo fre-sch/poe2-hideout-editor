@@ -1,16 +1,8 @@
-/* Bootstrap and its icons are linked from index.html, where they can carry
-   integrity hashes. This file is the project's own CSS, loaded after them. */
+/* How the editor is laid out. Colours, plain elements and controls are in
+   theme.css and controls.css, loaded before this. */
 
 :root {
-  --bs-body-font-size: 0.9rem;
-  --bs-body-font-family: sans-serif;
-  --canvas-background: #000;
-}
-p {
-  margin-bottom: 0.5rem;
-}
-ul {
-  margin-bottom: 0;
+  --sidebar-gap: 0.5rem;
 }
 html,
 body {
@@ -21,8 +13,6 @@ body {
 }
 body {
   background-color: var(--canvas-background);
-  color: #ddc;
-  font-family: sans-serif;
   overscroll-behavior: none;
   overflow: hidden;
 }
@@ -69,10 +59,10 @@ details > summary::before {
 details[open] > summary::before {
   content: "\f229";
 }
-/* A full-height column beside the viewport. Its sections give up their height
-   from the inside -- the lists carry `min-height: 0` and shrink first -- so the
-   panel itself only scrolls when they have nothing left to give, in a window
-   too short to hold even that.
+/* A column beside the viewport, off the edges of the window. Its sections give
+   up their height from the inside -- the lists carry `min-height: 0` and shrink
+   first -- so the panel itself only scrolls when they have nothing left to give,
+   in a window too short to hold even that.
 
    The width is written twice, as the width and as the floor that stops the flex
    row from squeezing the panel, so it is one number named once. */
@@ -81,18 +71,23 @@ details[open] > summary::before {
   flex-direction: column;
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
-  height: 100vh;
-  background-color: var(--bs-secondary-bg-subtle);
+  margin: var(--sidebar-gap) var(--sidebar-gap) var(--sidebar-gap) 0;
+  border: 1px solid var(--panel-border);
+  /* Twice the corner of the buttons. */
+  border-radius: var(--corner-large);
+  background-color: var(--panel-background);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0.5rem;
 }
 #sidebar {
   --sidebar-width: 400px;
+  margin: var(--sidebar-gap) 0 var(--sidebar-gap) var(--sidebar-gap);
 }
 /* The palette holds one list of short names, the array one column of fields. */
 #doodad-sidebar,
-#array-sidebar {
+#array-sidebar,
+#theme-sidebar {
   --sidebar-width: 300px;
 }
 #manual-sidebar {
@@ -118,18 +113,28 @@ details[open] > summary::before {
 .sidebar hr {
   margin: 0.5rem 0;
 }
+/* A panel's title and the button that closes the panel. */
+.sidebar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sidebar-links {
+  text-align: center;
+}
 .sidebar-item {
   padding-bottom: 0.4rem;
   margin-bottom: 0.4rem;
-  border-bottom: 1px solid var(--bs-dark-border-subtle);
+  border-bottom: 1px solid var(--separator);
 }
 .sidebar-item > summary {
+  color: var(--text-highlight);
   font-weight: bold;
   font-size: 0.9rem;
   margin-bottom: 0.2rem;
 }
 
-/* Four buttons on one row of the sidebar: Bootstrap's 0.5rem padding is 15px
+/* Four buttons on one row of the sidebar: the padding of other buttons is 15px
    too wide. Wrapping is the fallback for a wider font. see t89. */
 .file-buttons {
   display: flex;
@@ -137,39 +142,68 @@ details[open] > summary::before {
   gap: 0.25rem;
   margin-bottom: 0.25rem;
 }
-.file-buttons .btn {
-  --bs-btn-padding-x: 0.35rem;
+.file-buttons .button {
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
 }
 
-/* A popover, not a Bootstrap dropdown: shown by `:popover-open` rather than
-   `.show`, and placed by `placeUnder` in `gui/file.jsx` rather than by
-   Popper. see t88. */
+/* The arrow saying that the button opens a menu. */
+.new-hideout-button::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.255em;
+  vertical-align: 0.255em;
+  border: 0.3em solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+/* A popover, placed by `placeUnder` in `gui/file.jsx`. see t88. */
 .new-hideout-menu {
   position: fixed;
   inset: auto;
+  min-width: 10rem;
   margin: 0;
+  padding: 0.5rem 0;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--corner);
+  background-color: var(--raised-background);
+  background-clip: padding-box;
+  color: var(--text);
+  font-size: 1rem;
+  list-style: none;
   overflow-y: auto;
-}
-.new-hideout-menu:popover-open {
-  display: block;
 }
 .new-hideout-type {
   display: flex;
+  text-align: left;
   align-items: baseline;
   gap: 1rem;
+  width: 100%;
+  padding: 0.25rem 1rem;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  white-space: nowrap;
+}
+.new-hideout-type:is(:hover, :focus) {
+  background-color: var(--separator);
+}
+.new-hideout-type:active {
+  background-color: var(--primary);
+  color: oklab(from var(--primary) var(--readable));
 }
 .no-outline {
   margin-left: auto;
   padding: 0 0.3rem;
   font-size: 0.75rem;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius-sm);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--corner-small);
 }
 
 /* Quiet text: what a thing is called, what a section is for, and what is not
    there. Six concepts that are one colour, so the colour is said once. */
 .usage-text,
-.field-label,
+.array-seed,
 .filter-unset,
 .list-empty,
 .selection-more,
@@ -179,11 +213,29 @@ details[open] > summary::before {
 .layer-count,
 .project-details,
 .group-row > .bi,
-.sidebar-item > summary,
 .palette-heading,
 .palette-mark,
 .palette-hideout {
-  color: var(--bs-secondary);
+  color: var(--text-muted);
+}
+
+/* What a folded section holds. */
+.summary-value {
+  color: var(--text);
+}
+/* The doodad count, by how much room the game's limit leaves. */
+.count-fine {
+  color: var(--success-bright);
+}
+.count-near {
+  color: var(--warning);
+}
+.count-over,
+.complaint {
+  color: var(--danger-bright);
+}
+.complaint {
+  margin: 0.5rem 0 0;
 }
 
 /* As high as the title's line, which keeps the sidebar below it in place. */
@@ -208,7 +260,7 @@ details[open] > summary::before {
   margin-bottom: 0;
 }
 .list-error {
-  color: var(--bs-danger);
+  color: var(--danger-bright);
 }
 /* The doodads the list stopped short of naming. */
 .selection-more {
@@ -230,24 +282,12 @@ details[open] > summary::before {
   flex: 1 1 auto;
   min-height: 0;
 }
-/* The sidebar's type is small, and a tab bar at Bootstrap's default size would
-   be the loudest thing on it. */
-.sidebar-tabs .nav-link {
-  --bs-nav-link-padding-y: 0.1rem;
-  --bs-nav-link-padding-x: 0.7rem;
-}
-/* Bootstrap takes the pointer events off a disabled button, and the tooltip
-   with them -- and the tooltip is where the disabled tab says why it is off.
-   Same as the layer actions bar, below. */
-.sidebar-tabs .nav-link:disabled {
-  pointer-events: auto;
-}
 
 /* What went wrong or was decided about loading and storing, between the sections
    it could belong to. */
 .message-error,
 .storage-error {
-  color: var(--bs-danger);
+  color: var(--danger-bright);
 }
 .storage-error p {
   margin-bottom: 0.25rem;
@@ -268,7 +308,14 @@ details[open] > summary::before {
 .project-list {
   flex: 1 1 auto;
   min-height: 0;
+  margin-bottom: 0.5rem;
+  padding-left: 0;
+  list-style: none;
   overflow-y: auto;
+}
+
+.selection-list {
+  margin-bottom: 0;
 }
 
 /* The selection rows: a name that takes what is left, and two buttons that keep
@@ -283,7 +330,7 @@ details[open] > summary::before {
    here, so the row marks itself too: both ends of the highlight are visible, and
    which row the canvas is answering is never in doubt. */
 .selection-row:hover {
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--separator);
 }
 /* The buttons are the point of the row, so the name is what gives way: it
    truncates instead of wrapping the buttons onto a second line. */
@@ -305,9 +352,8 @@ details[open] > summary::before {
 }
 /* Numbers of one and two digits on the same button must not change its width, or
    a column of them jitters as variations are cycled. */
-.selection-row .btn {
-  --bs-btn-padding-x: 0.4rem;
-  --bs-btn-padding-y: 0;
+.selection-row .button {
+  padding: 0 0.4rem;
   min-width: 2.2rem;
 }
 /* `min-width: 0` because Konva fills this with canvases of a fixed pixel width,
@@ -333,8 +379,8 @@ details[open] > summary::before {
 /* Positioned inside #viewport-container, which the stage fills exactly, so the
    band's pixels are the stage's pixels. */
 .select-band {
-  border: 1px solid #55aaff;
-  background-color: rgba(75, 160, 255, 0.3);
+  border: 1px solid var(--link);
+  background-color: rgb(from var(--link) r g b / 30%);
   position: absolute;
   pointer-events: none;
 }
@@ -357,16 +403,19 @@ details[open] > summary::before {
   gap: 0.35rem;
   padding: 0.25rem 0.5rem;
   border: 1px solid transparent;
-  border-radius: var(--bs-border-radius-sm);
-  background-color: rgba(var(--bs-secondary-rgb), 0.5);
-  color: var(--bs-white);
+  border-radius: var(--corner-small);
+  background-color: rgb(from var(--secondary) r g b / 50%);
+  color: oklab(
+    from color-mix(in oklab, var(--secondary), var(--canvas-background))
+      var(--readable)
+  );
   font-size: 0.875rem;
   line-height: 1.5;
   cursor: pointer;
   user-select: none;
   pointer-events: auto;
 }
-.view-toggle .form-check-input {
+.view-toggle .checkbox {
   margin: 0;
   cursor: inherit;
 }
@@ -374,7 +423,7 @@ details[open] > summary::before {
 .shortcut {
   display: inline-block;
   font-weight: bold;
-  color: var(--bs-info);
+  color: var(--link);
   border-radius: 3px;
   text-transform: uppercase;
 }
@@ -398,7 +447,7 @@ details[open] > summary::before {
 /* The whole row is the control, so the whole row answers the pointer. */
 .layer-row:hover,
 .project-row:hover {
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--separator);
 }
 /* What is being worked on, read off the list itself. Picking a row picks a
    layer or a group and the other kind of row comes with it, so both are marked:
@@ -409,24 +458,23 @@ details[open] > summary::before {
    Two classes deep, so that a mark outweighs the hover above it. */
 .layer-row.layer-row-active,
 .project-row.project-row-picked {
-  background-color: rgba(85, 170, 255, 0.22);
+  background-color: var(--row-picked);
 }
 .layer-row.layer-row-related {
-  background-color: rgba(85, 170, 255, 0.09);
+  background-color: var(--row-related);
 }
 /* The name while it is being read rather than typed. It stands where the field
-   will stand -- same flex basis, same height, Bootstrap's plaintext padding --
-   or the row shifts under the pointer as the double click opens it. One line
-   with an ellipsis, the full name being in the title; and no text selection,
-   since here a double click means "rename" and not "pick a word". */
+   will stand -- same flex basis, same height -- or the row shifts under the
+   pointer as the double click opens it. One line with an ellipsis, the full name
+   being in the title; and no text selection, since here a double click means
+   "rename" and not "pick a word". */
 .layer-name {
   flex: 1 1 100%;
   min-width: 3rem;
-  /* Bootstrap's plaintext drops the side padding and the side borders; the
-     field keeps both, and the text has to start in the same place. */
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-  border-width: 1px;
+  padding: 0.25rem 0;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 0.875rem;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -457,26 +505,17 @@ details[open] > summary::before {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--bs-dark-border-subtle);
+  border-top: 1px solid var(--separator);
 }
-.project-actions .btn {
-  --bs-btn-padding-x: 0.35rem;
-}
-/* The colour swatch: a square the size of the row's other controls, which
-   Bootstrap's own colour input is not -- it is form-control sized, and a row of
-   those is twice the height of the layer list. The padding goes with it, or the
-   colour shows as a dot in a frame instead of as the colour of the row. */
-.layer-color {
-  flex: 0 0 auto;
-  width: 1.4rem;
-  height: 1.4rem;
-  padding: 2px;
+.project-actions .button {
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
 }
 /* The size of the swatch, so an array's row is no taller than the others. */
 .array-settings-toggle {
-  --bs-btn-padding-x: 0;
-  --bs-btn-padding-y: 0;
-  --bs-btn-line-height: 1;
+  --button-color: var(--primary-bright);
+  padding: 0;
+  line-height: 1;
   flex: 0 0 auto;
   width: 1.4rem;
   height: 1.4rem;
@@ -489,20 +528,20 @@ details[open] > summary::before {
    group it would join. Drawn inside the row, so nothing shifts under the
    pointer. see t70, t111. */
 .layer-drop-before {
-  box-shadow: inset 0 2px 0 var(--bs-info);
+  box-shadow: inset 0 2px 0 var(--link);
 }
 .layer-drop-after {
-  box-shadow: inset 0 -2px 0 var(--bs-info);
+  box-shadow: inset 0 -2px 0 var(--link);
 }
 .layer-drop-into {
-  outline: 1px dashed var(--bs-info);
+  outline: 1px dashed var(--link);
   outline-offset: -1px;
 }
 .layer-drop-end::after {
   content: "";
   display: block;
   height: 2px;
-  background-color: var(--bs-info);
+  background-color: var(--link);
 }
 /* The way out of a group: a strip at the top of the actions bar, drawn only
    while a layer that is in one is being dragged. It stands under the list
@@ -514,9 +553,9 @@ details[open] > summary::before {
   text-align: center;
   margin-bottom: 0.5rem;
   padding: 0.1rem 0.4rem;
-  border: 1px dashed var(--bs-border-color);
+  border: 1px dashed var(--panel-border);
   border-radius: 3px;
-  color: var(--bs-secondary-color);
+  color: var(--text-disabled);
 }
 
 /* A group's row, and its layers under it. The indent is what says the rows
@@ -529,7 +568,7 @@ details[open] > summary::before {
 .layer-row-grouped {
   padding-left: 0.6rem;
   margin-left: 0.35rem;
-  border-left: 1px solid var(--bs-border-color);
+  border-left: 1px solid var(--panel-border);
 }
 /* The caret keeps its width open or shut, or every row under it shifts by the
    difference between two glyphs when a group is folded. */
@@ -542,13 +581,29 @@ details[open] > summary::before {
    it acts on. A column: the leave-group strip, when there is a drag to answer,
    and the row of buttons. */
 .layer-actions {
-  border-top: 1px solid var(--bs-dark-border-subtle);
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--separator);
   padding-top: 0.3rem;
 }
-/* Bootstrap takes the pointer events off a disabled button, and the tooltip
-   with them -- and the tooltip is where a disabled slot says why it is off. */
-.layer-actions .btn:disabled {
-  pointer-events: auto;
+
+.layer-tools,
+.add-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+.layer-tools {
+  align-items: center;
+}
+.selection-badge {
+  position: relative;
+  top: -1px;
+  margin-left: 0.25rem;
+  background-color: var(--text);
+  color: var(--panel-background);
+}
+.open-badge {
+  background-color: var(--primary-bright);
+  color: oklab(from var(--primary-bright) var(--readable));
 }
 
 .grid-2 {
@@ -557,21 +612,28 @@ details[open] > summary::before {
   gap: 0.2rem;
 }
 
-/* Bootstrap styles its own modal, which needs its JavaScript; this is a native
-   <dialog>, so its box is drawn here. */
+/* A native `<dialog>`. */
 .modal-box {
   max-width: 32rem;
-  border: 1px solid var(--bs-border-color);
+  border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
-  background-color: var(--bs-body-bg);
-  color: var(--bs-body-color);
+  background-color: var(--raised-background);
+  color: var(--text);
   padding: 1rem;
 }
 .modal-box h2 {
   font-size: 1.1rem;
 }
+.welcome h2,
+.welcome-lead {
+  font-weight: bold;
+}
+.welcome-points {
+  margin-bottom: 1rem;
+  padding-left: 1rem;
+}
 .modal-box::backdrop {
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgb(0 0 0 / 60%);
 }
 
 /* Text to read, so it has the room between its parts that the other sidebars
@@ -600,7 +662,7 @@ details[open] > summary::before {
 .clash-sides dd {
   margin: 0;
 }
-.clash-actions {
+.dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -609,6 +671,14 @@ details[open] > summary::before {
 /* The doodad palette: the sidebar on the other side. A column beside the
    viewport rather than a panel over it, so that it is never in the way and
    never has to be moved out of it. */
+
+.search-row {
+  display: flex;
+  gap: 0.25rem;
+}
+.filter-count {
+  color: var(--link);
+}
 
 /* Both filter lists are longer than the room for them -- 98 categories, 38
    tags -- so each scrolls within a share of the sidebar rather than pushing
@@ -626,15 +696,15 @@ details[open] > summary::before {
   background: transparent;
 }
 .filter-row:hover {
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--separator);
 }
 /* The three states a filter row cycles through. `.filter-unset` takes the quiet
    colour above; these two are what the row was asked to do. */
 .filter-include {
-  color: var(--bs-info);
+  color: var(--link);
 }
 .filter-exclude {
-  color: var(--bs-danger);
+  color: var(--danger-bright);
 }
 
 /* Takes the height the sections above it leave, and scrolls. `min-height: 0`
@@ -645,7 +715,9 @@ details[open] > summary::before {
   overflow-y: auto;
 }
 .palette-category > ul {
-  margin-left: 0.5rem;
+  margin: 0 0 0.5rem 0.5rem;
+  padding-left: 0;
+  list-style: none;
 }
 .palette-heading {
   font-size: 0.85rem;
@@ -672,16 +744,17 @@ details[open] > summary::before {
   flex: none;
   width: 48px;
   height: 48px;
-  /* As the buttons, which are Bootstrap's small ones. */
-  border-radius: var(--bs-border-radius-sm);
-  background-color: var(--canvas-background);
+  /* As the buttons. */
+  border-radius: var(--corner-small);
+  background-color: var(--preview-background);
+  stroke: var(--preview-outline);
   fill: none;
 }
 .palette-outline path {
   vector-effect: non-scaling-stroke;
 }
 .palette-row:hover {
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--separator);
 }
 
 /* The hideout that grants the doodad, under its name. Smaller and quieter: it
@@ -701,7 +774,7 @@ details[open] > summary::before {
 }
 .array-footer {
   padding-top: 0.5rem;
-  border-top: 1px solid var(--bs-dark-border-subtle);
+  border-top: 1px solid var(--separator);
 }
 
 /* Label and input on one line, every input starting in the same column: the
@@ -712,6 +785,81 @@ details[open] > summary::before {
   align-items: center;
   gap: 0.25rem;
   margin-bottom: 0.15rem;
+}
+
+/* The button that resets a group, on the line of the group's title. */
+.theme-group {
+  position: relative;
+}
+.theme-group > .button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.theme-field {
+  --swatch-column: 1.4rem;
+  display: grid;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.6rem;
+}
+.theme-color {
+  grid-template-columns: var(--swatch-column) 1fr;
+}
+/* Its label in line with those of the colours. */
+.theme-intensity {
+  grid-template-columns: 5rem 1fr 2.75rem;
+  padding-left: calc(var(--swatch-column) + 0.35rem);
+}
+.theme-field output {
+  text-align: right;
+}
+/* No colour of the theme's, being the way back from a theme nobody can read. */
+.theme-reset {
+  --button-color: #495057;
+  --button-border: #ffffff;
+  --button-text: #ffffff;
+  --button-disabled-intensity: 0.65;
+}
+
+.checkbox-row {
+  min-height: 1.5rem;
+  margin-bottom: 0.125rem;
+  padding-left: 1.5em;
+}
+.checkbox-row .checkbox {
+  float: left;
+  margin: 0.25em 0 0 -1.5em;
+}
+.array-warning {
+  margin-bottom: 0;
+  color: var(--warning);
+}
+/* A label at one end, its buttons at the other. */
+.seed-row,
+.pick-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.seed-row {
+  gap: 0.25rem;
+}
+.pick-row {
+  margin-bottom: 0.25rem;
+}
+.variation-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.array-source {
+  margin-bottom: 0.25rem;
+  padding-left: 0;
+  list-style: none;
+}
+.array-source > li {
+  margin-bottom: 0.25rem;
 }
 
 /* One source doodad per line, with the button that takes it back out. The name
@@ -742,11 +890,24 @@ details[open] > summary::before {
 
 #label-overlay .label {
   position: absolute;
-  background: rgb(0, 0, 0);
-  color: white;
+  background: var(--canvas-background);
+  color: var(--canvas-text);
   font-size: 10px;
   padding: 0 0.2rem;
   opacity: 0.5;
   white-space: nowrap;
   transform: translate(-50%, 40%);
+}
+.unknown-mark {
+  margin-right: 0.25rem;
+}
+
+/* The page of a visitor without JavaScript. */
+.no-script {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.no-script h1 {
+  font-size: 2.5rem;
 }

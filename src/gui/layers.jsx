@@ -61,7 +61,7 @@ export default function Layers() {
     <>
       <ul
         class={rowClass(
-          "list-unstyled mb-2 layer-list",
+          "layer-list",
           state.dropEdge(layerDrop.END) && "layer-drop-end",
         )}
         onDragOver={dragOverList}
@@ -77,10 +77,10 @@ export default function Layers() {
         )}
       </ul>
       <LayerActions />
-      <div class="d-flex gap-1 flex-nowrap">
+      <div class="add-buttons">
         <button
           type="button"
-          class="btn btn-secondary btn-sm text-nowrap"
+          class="button button-secondary"
           disabled={!loaded}
           title={addLayerTitle(selected)}
           onClick={addLayer}
@@ -308,7 +308,7 @@ function AddGroupButton() {
   return (
     <button
       type="button"
-      class="btn btn-secondary btn-sm text-nowrap"
+      class="button button-secondary"
       disabled={layer === null}
       title={
         layer === null
@@ -406,7 +406,7 @@ function GroupRow({
     >
       <button
         type="button"
-        class="btn btn-sm btn-link p-0 group-caret"
+        class="button button-link button-bare group-caret"
         title={collapsed ? "Show these layers" : "Fold this group"}
         onClick={() => state.toggleCollapsed(group)}
       >
@@ -459,7 +459,7 @@ function GroupRow({
  * its width with it and the rest slide over, and a delete button that moves is
  * a delete button pressed by accident. The `title` says why a slot is off.
  *
- * The slots are grouped by what they act on, in two `btn-group`s: the two any
+ * The slots are grouped by what they act on, in two groups: the two any
  * layer answers, and the two only an array answers. see t47.
  *
  * Add doodad stays outside both, placing a doodad in the layer rather than
@@ -472,11 +472,11 @@ function GroupRow({
 function LayerActions() {
   const target = activeTarget();
   return (
-    <div class="mb-2 layer-actions">
+    <div class="layer-actions">
       <LeaveGroup />
-      <div class="d-flex gap-1 flex-nowrap align-items-center">
+      <div class="layer-tools">
         <AddDoodadButton />
-        <div class="btn-group" role="group" aria-label="This layer">
+        <div class="button-group" role="group" aria-label="This layer">
           <ActionButton
             icon="bi-copy"
             title={`Duplicate this ${target.what}`}
@@ -485,7 +485,7 @@ function LayerActions() {
           />
           <ActionButton
             icon="bi-trash"
-            extra="text-danger"
+            extra="button-delete"
             title={target.deleteTitle}
             disabled={!target.canDelete}
             onClick={target.remove}
@@ -628,7 +628,7 @@ function LayerRow({
     >
       <input
         type="color"
-        class="form-control form-control-color layer-color"
+        class="swatch"
         title="The colour this layer's doodads are drawn in"
         value={color}
         onInput={(event) => recolor(layer, event.currentTarget.value)}
@@ -690,7 +690,7 @@ function Toggle({ layers, flag, enabled, on, off, title }) {
   return (
     <button
       type="button"
-      class="btn btn-sm btn-link p-0"
+      class="button button-link button-bare"
       title={title}
       onClick={() => toggle(layers, flag, enabled)}
     >

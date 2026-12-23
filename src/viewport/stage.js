@@ -10,6 +10,7 @@
 
 import Konva from "konva";
 
+import * as colors from "../hideout/colors.js";
 import { VIEW_ROTATION } from "./look.js";
 
 // Doodad units. The observed coordinate range is 116..867 across every sample,
@@ -17,19 +18,17 @@ import { VIEW_ROTATION } from "./look.js";
 const GRID_EXTENT = 2000;
 const GRID_MINOR = 10;
 const GRID_MAJOR = 50;
-const GRID_MINOR_COLOR = "#0B2040";
-const GRID_MAJOR_COLOR = "#2B4B60";
 
 /**
  * The coordinate labels on the major lines. Monospace because they are read as
- * numbers rather than as words, and brighter than the major line, whose hue they
- * have, because text that thin has to be.
+ * numbers rather than as words, and further from the background than the major
+ * line, whose hue they have, because text that thin has to be.
  *
  * The gap and size are screen pixels, a label being counter-turned and
  * counter-scaled. see `alignGridLabels`. Below `GRID_LABEL_SPACING` between
  * major lines there is no room to read one.
  */
-const GRID_LABEL_COLOR = "#407090";
+const GRID_LABEL_CONTRAST = 1.5;
 const GRID_LABEL_FONT = "monospace";
 const GRID_LABEL_SIZE = 11;
 const GRID_LABEL_GAP = 3;
@@ -101,6 +100,14 @@ export class Stage extends EventTarget {
 
   showGrid(enabled) {
     this.grid.visible(enabled);
+  }
+
+  /** The theme's colours, before which the grid has none. */
+  recolor({ background, major, minor }) {
+    for (const line of this.grid.find(".major")) line.stroke(major);
+    for (const line of this.grid.find(".minor")) line.stroke(minor);
+    const text = colors.apart(major, background, GRID_LABEL_CONTRAST);
+    for (const label of this.gridLabels.getChildren()) label.fill(text);
   }
 
   viewChanged() {
@@ -323,9 +330,8 @@ export class Stage extends EventTarget {
 function grid() {
   const group = new Konva.Group({ listening: false });
   for (let offset = 0; offset <= GRID_EXTENT; offset += GRID_MINOR) {
-    const major = offset % GRID_MAJOR === 0;
     const line = {
-      stroke: major ? GRID_MAJOR_COLOR : GRID_MINOR_COLOR,
+      name: offset % GRID_MAJOR === 0 ? "major" : "minor",
       strokeWidth: 1,
       strokeScaleEnabled: false,
       listening: false,
@@ -384,7 +390,6 @@ function gridLabel(text, at, corner) {
     y: at.y,
     fontFamily: GRID_LABEL_FONT,
     fontSize: GRID_LABEL_SIZE,
-    fill: GRID_LABEL_COLOR,
     listening: false,
     perfectDrawEnabled: false,
   });

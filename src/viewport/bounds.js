@@ -11,15 +11,13 @@ import Konva from "konva";
 import * as bounds from "../hideout/bounds.js";
 import * as outlines from "../outlines.js";
 
-const COLOR = "#FF8888";
-
 /**
  * The outline for a `hideout_hash` as a `Konva.Group`, or `null` for a hideout
  * type without one. see t21.
  *
  * Asynchronous because the outlines are static assets rather than source.
  */
-export async function load(hash) {
+export async function load(hash, color) {
   if (!bounds.outlineFor(hash)) return null;
 
   const group = new Konva.Group({ listening: false });
@@ -27,7 +25,7 @@ export async function load(hash) {
     group.add(
       new Konva.Path({
         data,
-        stroke: COLOR,
+        stroke: color,
         strokeWidth: 1,
         strokeScaleEnabled: false,
         listening: false,

@@ -37,18 +37,18 @@ export default function File() {
         File
         <span class="details-summary-extra">
           &nbsp;
-          <span class="text-body">{state.projectName.value}</span>
+          <span class="summary-value">{state.projectName.value}</span>
         </span>
       </summary>
       <div class="file-buttons">
         <NewHideout />
-        <label class="btn btn-primary btn-sm" role="button">
+        <label class="button button-primary" role="button">
           <i class="bi bi-folder2-open"></i> Load
           <input type="file" accept=".hideout,.json" hidden onChange={load} />
         </label>
         <button
           type="button"
-          class="btn btn-success btn-sm"
+          class="button button-success"
           disabled={!loaded}
           onClick={exportHideout}
           title="The file for the game. Visible layers only, baked into one."
@@ -89,9 +89,8 @@ export function LoadError() {
  * A button opening a menu of the hideout types. The types are named in English,
  * the language a new hideout is written in, whatever the loaded document's.
  *
- * The menu is a native popover: Bootstrap's dropdown needs Bootstrap's
- * JavaScript, which is not loaded, and a popover closes on a click outside and
- * on Escape by itself.
+ * The menu is a native popover, which closes on a click outside and on Escape by
+ * itself.
  */
 function NewHideout() {
   const [types, setTypes] = useState(null);
@@ -111,7 +110,7 @@ function NewHideout() {
     <>
       <button
         type="button"
-        class="btn btn-primary btn-sm dropdown-toggle"
+        class="button button-primary new-hideout-button"
         popovertarget="new-hideout-menu"
         disabled={!types}
         onClick={(event) => placeUnder(menu.current, event.currentTarget)}
@@ -121,7 +120,7 @@ function NewHideout() {
       </button>
       <ul
         id="new-hideout-menu"
-        class="dropdown-menu new-hideout-menu"
+        class="new-hideout-menu"
         popover="auto"
         ref={menu}
       >
@@ -129,7 +128,7 @@ function NewHideout() {
           <li>
             <button
               type="button"
-              class="dropdown-item new-hideout-type"
+              class="new-hideout-type"
               onClick={() => choose(type)}
             >
               {type.name}

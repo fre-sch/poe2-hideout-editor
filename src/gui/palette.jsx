@@ -32,8 +32,6 @@ import { footprints, footprintsError, loadFootprints } from "../footprints.js";
 import { table, tableError, loadTable } from "../table.js";
 import { GIZMO_ART, GIZMO_ROTATION, VIEW_ROTATION } from "../viewport/look.js";
 
-const PREVIEW_COLOR = "#103060";
-
 /**
  * What the player is looking for. Kept across openings, because closing the
  * palette to look at the viewport is not the same as giving up on a search.
@@ -54,7 +52,7 @@ export function AddDoodadButton() {
   return (
     <button
       type="button"
-      class="btn btn-secondary btn-sm text-nowrap"
+      class="button button-secondary"
       title="The doodad palette"
       disabled={state.hideoutDocument.value === null}
       onClick={state.togglePalette}
@@ -81,11 +79,11 @@ export function DoodadPalette() {
   if (!shown) return null;
   return (
     <div class="sidebar" id="doodad-sidebar">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="sidebar-heading">
         <h2>Add doodad</h2>
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="button-close"
           aria-label="Close the doodad palette"
           onClick={() => {
             state.showPalette.value = false;
@@ -136,10 +134,10 @@ function activeLayer() {
 
 function Search() {
   return (
-    <div class="sidebar-item d-flex gap-1">
+    <div class="sidebar-item search-row">
       <input
         type="search"
-        class="form-control form-control-sm"
+        class="field"
         placeholder="Search names"
         value={search.value}
         onInput={(event) => {
@@ -148,7 +146,7 @@ function Search() {
       />
       <button
         type="button"
-        class="btn btn-secondary btn-sm text-nowrap"
+        class="button button-secondary"
         disabled={!narrowed()}
         onClick={clearSearch}
         title="Clear the search and every category and tag filter."
@@ -207,7 +205,7 @@ function FilterCount({ filter }) {
     (state_) => state_ === EXCLUDE,
   ).length;
   return (
-    <span class="text-info">
+    <span class="filter-count">
       {filter.value.size - excluded} in, {excluded} out
     </span>
   );
@@ -280,7 +278,7 @@ function Category({ group }) {
   return (
     <div class="palette-category">
       <h3 class="palette-heading">{group.category}</h3>
-      <ul class="list-unstyled mb-2">
+      <ul>
         {group.entries.map((entry) => (
           <Entry entry={entry} />
         ))}
@@ -358,12 +356,7 @@ function endDrag() {
 function OutlinePreview({ hash }) {
   const { paths, viewBox, transform } = previewOf(hash);
   return (
-    <svg
-      class="palette-outline"
-      viewBox={viewBox}
-      stroke={PREVIEW_COLOR}
-      aria-hidden="true"
-    >
+    <svg class="palette-outline" viewBox={viewBox} aria-hidden="true">
       <g transform={transform}>
         {paths.map((path) => (
           <path d={path} />

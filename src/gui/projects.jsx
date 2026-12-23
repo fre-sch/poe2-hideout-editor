@@ -31,7 +31,7 @@ export function ProjectsButton() {
   return (
     <button
       type="button"
-      class="btn btn-secondary btn-sm"
+      class="button button-secondary"
       onClick={() => {
         picked.value = null;
         state.toggleProjects();
@@ -47,11 +47,11 @@ export function ProjectsSidebar() {
   if (!state.showProjects.value) return null;
   return (
     <div class="sidebar" id="projects-sidebar">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="sidebar-heading">
         <h2>Projects</h2>
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="button-close"
           aria-label="Close the projects"
           onClick={() => {
             state.showProjects.value = false;
@@ -80,7 +80,7 @@ function List() {
     );
   }
   return (
-    <ul class="list-unstyled mb-2 project-list">
+    <ul class="project-list">
       {listed.map((summary) => (
         <Row
           key={summary.id}
@@ -108,7 +108,7 @@ function Row({ id, name, hideout, doodads, changed, picked, opened, editing }) {
           edit={() => state.editName("project", id)}
           commit={(typed) => projects.rename(id, typed)}
         />
-        {opened ? <span class="badge text-bg-primary">open</span> : null}
+        {opened ? <span class="badge open-badge">open</span> : null}
       </div>
       <div class="project-details">
         {hideout}, {counted(doodads, "doodad")}
@@ -142,7 +142,7 @@ function Actions() {
     <div class="project-actions">
       <button
         type="button"
-        class="btn btn-primary btn-sm"
+        class="button button-primary"
         disabled={!summary || opened}
         title={opened ? "This project is open." : "Work on this project."}
         onClick={() => projects.open(id)}
@@ -151,7 +151,7 @@ function Actions() {
       </button>
       <button
         type="button"
-        class="btn btn-secondary btn-sm"
+        class="button button-secondary"
         disabled={!summary}
         title="A copy beside this one. Make one before trying something, there is no undo."
         onClick={() => pick(projects.duplicate(id))}
@@ -160,7 +160,7 @@ function Actions() {
       </button>
       <button
         type="button"
-        class="btn btn-secondary btn-sm"
+        class="button button-secondary"
         disabled={!summary}
         title="Your work as a file, layers and all. The game cannot read it."
         onClick={() => saveAsFile(id, summary.name)}
@@ -169,7 +169,7 @@ function Actions() {
       </button>
       <button
         type="button"
-        class="btn btn-link btn-sm text-danger"
+        class="button button-link button-delete"
         disabled={!summary}
         title="Delete this project"
         onClick={() => remove(summary)}
@@ -213,7 +213,7 @@ function StorageError() {
       <p>{projects.storageError.value}</p>
       <button
         type="button"
-        class="btn btn-secondary btn-sm"
+        class="button button-secondary"
         onClick={() =>
           download(
             project.serialize(state.hideoutDocument.value),
@@ -295,24 +295,24 @@ function NameClash({ hideout, name, record }) {
       <p>
         Replacing cannot be undone. Adding keeps both, the file under a number.
       </p>
-      <div class="clash-actions">
+      <div class="dialog-actions">
         <button
           type="button"
-          class="btn btn-secondary btn-sm"
+          class="button button-secondary"
           onClick={projects.dismissClash}
         >
           Cancel
         </button>
         <button
           type="button"
-          class="btn btn-danger btn-sm"
+          class="button button-danger"
           onClick={projects.replaceClash}
         >
           Replace
         </button>
         <button
           type="button"
-          class="btn btn-primary btn-sm"
+          class="button button-primary"
           onClick={projects.addClash}
         >
           Add as new

@@ -1,0 +1,468 @@
+/* The defaults of plain elements, and the controls every part of the editor is
+   built from. Colours are in theme.css, how the parts are laid out in
+   index.css. */
+
+:root {
+  --corner-small: 0.25rem;
+  --corner: 0.375rem;
+  --corner-large: 0.5rem;
+}
+
+/* -- plain elements -------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  /* A phone turned sideways enlarges the text otherwise. */
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+p {
+  margin: 0 0 0.5rem;
+}
+ul {
+  margin: 0;
+  padding-left: 2rem;
+}
+dl {
+  margin: 0 0 1rem;
+}
+dt {
+  font-weight: bold;
+}
+hr {
+  margin: 1rem 0;
+  color: inherit;
+  border: 0;
+  border-top: 1px solid;
+  opacity: 0.25;
+}
+small {
+  font-size: 0.875em;
+}
+a {
+  color: var(--link);
+}
+a:hover {
+  color: var(--link-hover);
+}
+img,
+svg {
+  vertical-align: middle;
+}
+table {
+  border-collapse: collapse;
+}
+th {
+  text-align: inherit;
+}
+label {
+  display: inline-block;
+}
+summary {
+  cursor: pointer;
+}
+button,
+input,
+select {
+  margin: 0;
+  font: inherit;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* -- buttons --------------------------------------------------------------- */
+
+/* A variant sets `--button-color`, and every state follows from it. */
+.button {
+  --button-text: oklab(from var(--button-color) var(--readable));
+  --button-border: oklab(from var(--button-color) var(--brightened));
+  --button-shade: oklab(from var(--button-color) var(--shade));
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--button-border);
+  border-radius: var(--corner-small);
+  background-color: var(--button-color);
+  color: var(--button-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+}
+.button:hover,
+.button:focus-visible {
+  border-color: color-mix(
+    in srgb,
+    var(--button-shade) 20%,
+    var(--button-border)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--button-shade) 15%,
+    var(--button-color)
+  );
+}
+.button:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgb(from var(--button-border) r g b / 50%);
+}
+.button:active {
+  border-color: color-mix(
+    in srgb,
+    var(--button-shade) 25%,
+    var(--button-border)
+  );
+  background-color: color-mix(
+    in srgb,
+    var(--button-shade) 20%,
+    var(--button-color)
+  );
+}
+.button:disabled {
+  border-color: var(--button-border);
+  background-color: var(--button-color);
+  opacity: var(--button-disabled-intensity);
+  cursor: default;
+}
+.button-primary {
+  --button-color: var(--primary);
+}
+.button-secondary {
+  --button-color: var(--secondary);
+}
+.button-success {
+  --button-color: var(--success);
+}
+.button-danger {
+  --button-color: var(--danger);
+}
+
+/* A toggle, in one colour: filled when it is on, an outline when it is off. Only
+   tinted under the pointer, or one just switched off would still look on. */
+.button-on,
+.button-off {
+  --button-color: var(--secondary-bright);
+  --button-border: var(--button-color);
+}
+.button-off,
+.button-off:disabled {
+  border-color: var(--button-color);
+  background-color: transparent;
+  color: var(--button-color);
+}
+.button-off:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--button-color);
+  background-color: rgb(from var(--button-color) r g b / 20%);
+}
+.button-off:not(:disabled):active {
+  background-color: rgb(from var(--button-color) r g b / 35%);
+}
+
+/* No box, for icons and for links that do something in the page. */
+.button-link {
+  --button-color: var(--primary);
+  color: var(--link);
+  text-decoration: underline;
+}
+.button-link,
+.button-link:is(:hover, :focus-visible, :active, :disabled) {
+  border-color: transparent;
+  background-color: transparent;
+}
+.button-link:is(:hover, :active) {
+  color: var(--link-hover);
+}
+.button-link:disabled {
+  color: var(--text-muted);
+}
+.button-link.button-delete,
+.button-link.button-delete:is(:hover, :active, :disabled) {
+  color: var(--danger-bright);
+}
+/* As wide as its icon, for the end of a row. */
+.button-bare {
+  padding: 0;
+}
+
+.button-group {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.button-group > .button {
+  position: relative;
+  flex: 1 1 auto;
+}
+/* The borders of two neighbours lie on each other, and the one in use is on
+   top. */
+.button-group > .button:not(:first-child) {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.button-group > .button:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.button-group > .button:is(:hover, :focus, :active) {
+  z-index: 1;
+}
+
+/* The cross closing a sidebar or a message, in the colour of the text. */
+.button-close {
+  box-sizing: content-box;
+  width: 1em;
+  height: 1em;
+  padding: 0.25em;
+  border: 0;
+  border-radius: var(--corner);
+  background-color: transparent;
+  color: var(--text);
+  opacity: 0.5;
+}
+/* `bi-x-lg`, by its codepoint as the caret of a section. see index.css. */
+.button-close::before {
+  display: block;
+  font-family: bootstrap-icons;
+  line-height: 1;
+  /* The icon leaves a margin inside of its square. */
+  scale: 1.35;
+  content: "\f659";
+}
+.button-close:hover {
+  opacity: 0.75;
+}
+.button-close:focus {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+  opacity: 1;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.35em 0.65em;
+  border-radius: var(--corner);
+  font-size: 0.75em;
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* -- inputs ---------------------------------------------------------------- */
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: calc(1.5em + 0.5rem + 2px);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--corner-small);
+  background-color: var(--input-background);
+  background-clip: padding-box;
+  color: var(--input-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  appearance: none;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+}
+.field::placeholder {
+  color: rgb(from var(--input-text) r g b / 75%);
+  opacity: 1;
+}
+.field:disabled {
+  background-color: var(--input-disabled);
+  opacity: 1;
+}
+.field:focus,
+.checkbox:focus {
+  border-color: var(--input-active);
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+/* The browser's own cross is blue in Chromium. */
+.field::-webkit-search-cancel-button {
+  cursor: pointer;
+  filter: grayscale(1);
+}
+
+/* The arrow is part of the background, a select having no pseudo-elements: two
+   strokes, each in a square of its own. */
+select.field {
+  min-height: 0;
+  padding-right: 2.25rem;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 37%,
+      var(--input-text) 43% 57%,
+      transparent 63%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 37%,
+      var(--input-text) 43% 57%,
+      transparent 63%
+    );
+  background-position:
+    right 1.125rem center,
+    right 0.8125rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+  background-clip: border-box;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  border: 1px solid var(--input-border);
+  border-radius: 0.25em;
+  background-color: var(--input-background);
+  appearance: none;
+}
+.checkbox:active {
+  filter: brightness(90%);
+}
+.checkbox:checked {
+  border-color: var(--primary-bright);
+  background-color: var(--primary-bright);
+}
+/* The tick, cut out of a square to take the colour that reads. */
+.checkbox:checked::before {
+  display: block;
+  height: 100%;
+  background-color: oklab(from var(--primary-bright) var(--readable));
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e")
+    center / contain no-repeat;
+  content: "";
+}
+
+/* A colour input, a square the size of a row's other controls. Little padding,
+   or the colour shows as a dot in a frame. */
+.swatch {
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 2px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--corner);
+  background-color: var(--input-background);
+  appearance: none;
+  cursor: pointer;
+}
+.swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+/* Two rules, a browser dropping one whose selector it does not know. */
+.swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--corner);
+}
+.swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: var(--corner);
+}
+.slider {
+  width: 100%;
+  height: 0.3rem;
+  margin: 0;
+  border-radius: var(--corner);
+  background-color: var(--input-border);
+  appearance: none;
+  cursor: pointer;
+}
+.slider:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+/* Two rules, as for the swatch. */
+.slider::-webkit-slider-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--primary-bright);
+  appearance: none;
+}
+.slider::-moz-range-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--primary-bright);
+}
+
+/* -- tabs ------------------------------------------------------------------ */
+
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  padding-left: 0;
+  border-bottom: 1px solid var(--panel-border);
+  list-style: none;
+}
+/* Down by the bar's line, which the open tab covers. */
+.tab {
+  display: block;
+  margin-bottom: -1px;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--corner) var(--corner) 0 0;
+  background: none;
+  color: var(--link);
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out;
+}
+.tab:hover,
+.tab:focus {
+  border-color: var(--separator) var(--separator) var(--panel-border);
+  color: var(--link-hover);
+  isolation: isolate;
+}
+.tab:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+.tab:disabled {
+  color: var(--text-disabled);
+}
+.tab[aria-selected="true"] {
+  border-color: var(--panel-border) var(--panel-border) var(--raised-background);
+  background-color: var(--raised-background);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .field,
+  .tab {
+    transition: none;
+  }
+}

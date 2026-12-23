@@ -61,19 +61,19 @@ export default function Hideout() {
         </span>
       </summary>
       <div class="grid-2">
-        <div class="field-label">Project:</div>
+        <div>Project:</div>
         <div style="line-break: anywhere">{state.projectName.value}</div>
-        <div class="field-label">Version:</div>
+        <div>Version:</div>
         <div>{header.version}</div>
-        <div class="field-label">Language:</div>
+        <div>Language:</div>
         <div>
           <LanguageSelect />
         </div>
-        <div class="field-label">Type:</div>
+        <div>Type:</div>
         <div>
           <TypeSelect />
         </div>
-        <div class="field-label">Doodads:</div>
+        <div>Doodads:</div>
         <div>
           <DoodadCount />
         </div>
@@ -99,7 +99,7 @@ function HideoutName() {
     state.hideoutType.value,
     header.hideout_name,
   );
-  return <span class="text-body">{name}</span>;
+  return <span class="summary-value">{name}</span>;
 }
 
 /**
@@ -118,9 +118,9 @@ function DoodadCount() {
 }
 
 function warningOf(count) {
-  if (count > project.DOODAD_LIMIT * DANGER) return "text-danger";
-  if (count >= project.DOODAD_LIMIT * CAUTION) return "text-warning";
-  return "text-success";
+  if (count > project.DOODAD_LIMIT * DANGER) return "count-over";
+  if (count >= project.DOODAD_LIMIT * CAUTION) return "count-near";
+  return "count-fine";
 }
 
 /**
@@ -137,11 +137,7 @@ function TypeSelect() {
     fileType.name,
   );
   return (
-    <select
-      class="form-select form-select-sm"
-      value={state.hideoutType.value}
-      onChange={selectType}
-    >
+    <select class="field" value={state.hideoutType.value} onChange={selectType}>
       {options.map((option) => (
         <option value={option.hash}>{hideouts.labelOf(option)}</option>
       ))}
@@ -162,7 +158,7 @@ function LanguageSelect() {
   );
   return (
     <select
-      class="form-select form-select-sm"
+      class="field"
       value={state.language.value}
       onChange={switchLanguage}
     >
@@ -222,7 +218,7 @@ function TableError() {
 
 function Complaint({ error }) {
   if (error === null) return null;
-  return <p class="text-danger mt-2 mb-0">{`${error.message}`}</p>;
+  return <p class="complaint">{`${error.message}`}</p>;
 }
 
 function selectType(event) {
