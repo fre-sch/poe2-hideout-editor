@@ -555,37 +555,36 @@ describe.skipIf(skipExports)(
  * one. What a switch does is hand `nameFor` another table, and this is what
  * that has to be worth.
  */
-const FELLED = ["english", "french", "german"];
+const FELLED = ["felled_english", "felled_french", "felled_german"];
 
-const felled = (language) =>
-  HideoutDocument.fromText(
-    gameExport.readText(gameExport.find(`felled_${language}`)),
-  );
+gameExport.describeWith(
+  FELLED,
+  "the same hideout in three languages",
+  (texts) => {
+    const [reference, ...others] = texts.map((text) =>
+      HideoutDocument.fromText(text),
+    );
 
-describe.skipIf(
-  FELLED.some((language) => !gameExport.find(`felled_${language}`)),
-)("the same hideout in three languages", () => {
-  const [reference, ...others] = FELLED.map(felled);
+    for (const [index, other] of others.entries()) {
+      const language = other.header.language;
 
-  for (const [index, other] of others.entries()) {
-    const language = other.header.language;
+      it(`names the English file's doodads as the ${language} file does`, () => {
+        const palette = new Palette(table(language));
+        const theirs = others[index].doodads;
 
-    it(`names the English file's doodads as the ${language} file does`, () => {
-      const palette = new Palette(table(language));
-      const theirs = others[index].doodads;
+        expect(reference.doodads).toHaveLength(theirs.length);
+        const switched = reference.doodads
+          .map((doodad, position) => [
+            nameFor(palette, doodad),
+            theirs[position].name,
+            doodad.hash,
+          ])
+          .filter(([, wanted, hash]) => !superseded(hash, wanted));
 
-      expect(reference.doodads).toHaveLength(theirs.length);
-      const switched = reference.doodads
-        .map((doodad, position) => [
-          nameFor(palette, doodad),
-          theirs[position].name,
-          doodad.hash,
-        ])
-        .filter(([, wanted, hash]) => !superseded(hash, wanted));
-
-      expect(switched.filter(([shown, wanted]) => shown !== wanted)).toEqual(
-        [],
-      );
-    });
-  }
-});
+        expect(switched.filter(([shown, wanted]) => shown !== wanted)).toEqual(
+          [],
+        );
+      });
+    }
+  },
+);

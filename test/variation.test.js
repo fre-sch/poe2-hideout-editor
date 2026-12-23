@@ -71,10 +71,11 @@ describe("next", () => {
   });
 });
 
-const sample = gameExport.find("maraketh_chest_variations_and_flips");
+const SAMPLE = ["maraketh_chest_variations_and_flips"];
+const TITLE = "the game's own variations and mirrors";
 
-describe.skipIf(!sample)("the game's own variations and mirrors", () => {
-  const document_ = HideoutDocument.fromText(gameExport.readText(sample));
+gameExport.describeWith(SAMPLE, TITLE, ([text]) => {
+  const document_ = HideoutDocument.fromText(text);
   const chests = document_.doodads.filter(
     (doodad) => doodad.name === "Maraketh Chest",
   );
