@@ -22,6 +22,7 @@ const CHAPTERS = [
   ["Groups", Groups],
   ["Exporting", Exporting],
   ["Theme", Theme],
+  ["Colour picker in Firefox", FirefoxColourPicker],
   ["Keys and mouse", KeysAndMouse],
 ];
 
@@ -407,6 +408,41 @@ function Theme() {
       <p>
         The colours of layers are set in the layer list, and are part of the
         project. They are made for a dark canvas.
+      </p>
+    </>
+  );
+}
+
+function FirefoxColourPicker() {
+  return (
+    <>
+      <p>
+        On Linux, Firefox defaults to an awful GTK colour picker. You can get a
+        better one by switching to its own:
+      </p>
+      <ol>
+        <li>
+          Type <code>about:config</code> in the address bar, and accept the
+          warning.
+        </li>
+        <li>
+          Search for{" "}
+          <code>
+            dom.forms.
+            <wbr />
+            html_color_picker.
+            <wbr />
+            enabled
+          </code>
+          .
+        </li>
+        <li>
+          Double-click it, so that it says <b>true</b>.
+        </li>
+      </ol>
+      <p>
+        This changes the picker on every website. Firefox still treats it as
+        unfinished, so it may change or disappear.
       </p>
     </>
   );
