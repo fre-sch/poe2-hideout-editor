@@ -70,6 +70,27 @@ change a number, and the doodads follow.
 - **Align** the arrays of a group on one centre, for rings within rings.
 - **Detach** an array to turn it into ordinary doodads, and edit each by hand.
 
+## Projects
+
+<img align="right" width="320" src="docs/screenshots/projects.png" alt="The Projects sidebar with four projects, the one being worked on marked as open">
+
+Every hideout you work on is a project, with its layers, groups and arrays.
+There is nothing to save: each change is kept in your browser as you make it,
+and the last project is open again when you come back.
+
+**Projects** lists them all, the latest on top.
+
+- Open another project to switch between hideouts.
+- Duplicate a project before trying something, there is no undo.
+- Rename or delete a project.
+- **Save as file** for a backup, to move to another browser, or to share. **Load**
+  brings it back, with everything in it.
+
+Projects never leave your browser by themselves. That also means that clearing
+the browser's site data deletes them, so save those worth keeping as files.
+
+<br clear="right">
+
 ## And also
 
 <img align="right" width="300" src="docs/screenshots/palette.png" alt="The doodad palette, searched for garden">
@@ -84,8 +105,6 @@ change a number, and the doodads follow.
 - **Variations and mirroring** for each doodad.
 - **Another hideout or language**: change the hideout a project is for, or the
   game language its file is written in.
-- **Projects**: everything is kept in your browser as you work. Save a project
-  as a file to keep it safe or to share it.
 - **Export limit**: the game imports 750 doodads and drops the rest without
   saying so. The editor warns you before that happens.
 - **Theme**: change the colours of the editor.
@@ -95,8 +114,8 @@ change a number, and the doodads follow.
 
 ## Good to know
 
-- There is no undo. Duplicate a project before trying something.
-- Clearing the browser's site data deletes the projects in it.
+- There is no undo.
+- Projects are kept in one browser only, see [Projects](#projects).
 - The line around the hideout is a guide. The game decides where a doodad may
   stand.
 
