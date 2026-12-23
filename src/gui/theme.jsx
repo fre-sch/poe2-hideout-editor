@@ -86,10 +86,10 @@ function Group({ title, labels, values }) {
   );
 }
 
+/** The square comes first: Chromium opens its popup to the right of it. */
 function Color({ label, value, onChange }) {
   return (
-    <label class="theme-field">
-      <span>{label}</span>
+    <label class="theme-field theme-color">
       <input
         type="color"
         class="swatch"
@@ -97,6 +97,7 @@ function Color({ label, value, onChange }) {
         value={value}
         onInput={(event) => onChange(event.currentTarget.value)}
       />
+      <span>{label}</span>
     </label>
   );
 }
@@ -104,7 +105,7 @@ function Color({ label, value, onChange }) {
 function Intensity({ label, value, onChange }) {
   const percent = Math.round(value * 100);
   return (
-    <label class="theme-field">
+    <label class="theme-field theme-intensity">
       <span>{label}</span>
       <input
         type="range"

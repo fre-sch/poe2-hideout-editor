@@ -793,11 +793,19 @@ details[open] > summary::before {
   right: 0;
 }
 .theme-field {
+  --swatch-column: 1.4rem;
   display: grid;
-  grid-template-columns: 8rem 1fr 2.75rem;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
   min-height: 1.6rem;
+}
+.theme-color {
+  grid-template-columns: var(--swatch-column) 1fr;
+}
+/* Its label in line with those of the colours. */
+.theme-intensity {
+  grid-template-columns: 5rem 1fr 2.75rem;
+  padding-left: calc(var(--swatch-column) + 0.35rem);
 }
 .theme-field output {
   text-align: right;
