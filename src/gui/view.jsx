@@ -36,7 +36,7 @@ function Toggle({ flag, label, title, error }) {
   return (
     <label class="view-toggle" title={error ? error.message : title}>
       <input
-        class="form-check-input"
+        class="checkbox"
         type="checkbox"
         checked={flag.value}
         onChange={(event) => {
