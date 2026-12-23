@@ -17,6 +17,7 @@ import Hideout from "./hideout.jsx";
 import Tabs from "./tabs.jsx";
 import { ManualButton } from "./manual.jsx";
 import { ProjectNotices } from "./projects.jsx";
+import { ThemeButton } from "./theme.jsx";
 
 export default function Sidebar() {
   return (
@@ -37,6 +38,7 @@ export default function Sidebar() {
       <Tabs />
       <div class="sidebar-links">
         <ManualButton />
+        <ThemeButton />
         <br />
         <a href="https://github.com/fre-sch/poe2-hideout-editor/issues">
           Report problem or add suggestion

@@ -86,7 +86,8 @@ details[open] > summary::before {
 }
 /* The palette holds one list of short names, the array one column of fields. */
 #doodad-sidebar,
-#array-sidebar {
+#array-sidebar,
+#theme-sidebar {
   --sidebar-width: 300px;
 }
 #manual-sidebar {
@@ -510,32 +511,6 @@ details[open] > summary::before {
   padding-left: 0.35rem;
   padding-right: 0.35rem;
 }
-/* The colour swatch: a square the size of the row's other controls. Little
-   padding, or the colour shows as a dot in a frame instead of as the colour of
-   the row. */
-.layer-color {
-  flex: 0 0 auto;
-  width: 1.4rem;
-  height: 1.4rem;
-  padding: 2px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--corner);
-  background-color: var(--input-background);
-  appearance: none;
-  cursor: pointer;
-}
-.layer-color::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-/* Two rules, a browser dropping one whose selector it does not know. */
-.layer-color::-webkit-color-swatch {
-  border: 0;
-  border-radius: var(--corner);
-}
-.layer-color::-moz-color-swatch {
-  border: 0;
-  border-radius: var(--corner);
-}
 /* The size of the swatch, so an array's row is no taller than the others. */
 .array-settings-toggle {
   --button-color: var(--primary-bright);
@@ -806,6 +781,33 @@ details[open] > summary::before {
   align-items: center;
   gap: 0.25rem;
   margin-bottom: 0.15rem;
+}
+
+/* The button that resets a group, on the line of the group's title. */
+.theme-group {
+  position: relative;
+}
+.theme-group > .button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.theme-field {
+  display: grid;
+  grid-template-columns: 8rem 1fr 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.6rem;
+}
+.theme-field output {
+  text-align: right;
+}
+/* No colour of the theme's, being the way back from a theme nobody can read. */
+.theme-reset {
+  --button-color: #495057;
+  --button-border: #ffffff;
+  --button-text: #ffffff;
+  --button-disabled-intensity: 0.65;
 }
 
 .checkbox-row {

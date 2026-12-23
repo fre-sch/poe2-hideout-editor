@@ -14,6 +14,8 @@
 
 import { effect, signal } from "@preact/signals";
 
+import * as preferences from "./preferences.js";
+
 /** The loaded document, or `null`. Changes when a file is loaded, not edited. */
 export const hideoutDocument = signal(null);
 
@@ -415,37 +417,11 @@ function firstOrdinaryLayer(hideout) {
 // Declared before what uses them: a `const` cannot be read above its own line,
 // however freely a function may be called there.
 
-/**
- * Preferences outlive a refresh, and reaching storage is the whole of it.
- *
- * Both directions are explicitly silenced. A browser with site data blocked
- * throws on the very first read, and a preference is worth less than the editor
- * it would otherwise take down; what a player loses instead is the memory of a
- * checkbox.
- */
-const PREFIX = "poe2-hideout-editor.";
-
-function readStored(key) {
-  try {
-    return localStorage.getItem(PREFIX + key);
-  } catch (error) {
-    return null;
-  }
-}
-
-function writeStored(key, value) {
-  try {
-    localStorage.setItem(PREFIX + key, value);
-  } catch (error) {
-    // See above.
-  }
-}
-
 /** A boolean signal that writes itself back whenever it is set. */
 function storedFlag(key, fallback) {
-  const stored = readStored(key);
+  const stored = preferences.read(key);
   const flag = signal(stored === null ? fallback : stored === "true");
-  effect(() => writeStored(key, String(flag.value)));
+  effect(() => preferences.write(key, String(flag.value)));
   return flag;
 }
 
@@ -462,11 +438,11 @@ export const showRoofFades = storedFlag("show-roof-fades", true);
  */
 const WELCOME_KEY = "show-help-on-load";
 
-export const showWelcome = signal(readStored(WELCOME_KEY) === null);
+export const showWelcome = signal(preferences.read(WELCOME_KEY) === null);
 
 export function dismissWelcome() {
   showWelcome.value = false;
-  writeStored(WELCOME_KEY, "false");
+  preferences.write(WELCOME_KEY, "false");
 }
 
 /** Whether the manual is up. Here for the viewport, which has the `H` key. */
@@ -474,4 +450,10 @@ export const showManual = signal(false);
 
 export function toggleManual() {
   showManual.value = !showManual.value;
+}
+
+export const showTheme = signal(false);
+
+export function toggleTheme() {
+  showTheme.value = !showTheme.value;
 }

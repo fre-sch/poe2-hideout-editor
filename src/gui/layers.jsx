@@ -628,7 +628,7 @@ function LayerRow({
     >
       <input
         type="color"
-        class="layer-color"
+        class="swatch"
         title="The colour this layer's doodads are drawn in"
         value={color}
         onInput={(event) => recolor(layer, event.currentTarget.value)}
