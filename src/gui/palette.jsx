@@ -54,7 +54,7 @@ export function AddDoodadButton() {
   return (
     <button
       type="button"
-      class="btn btn-secondary btn-sm text-nowrap"
+      class="button button-secondary"
       title="The doodad palette"
       disabled={state.hideoutDocument.value === null}
       onClick={state.togglePalette}
@@ -81,11 +81,11 @@ export function DoodadPalette() {
   if (!shown) return null;
   return (
     <div class="sidebar" id="doodad-sidebar">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="sidebar-heading">
         <h2>Add doodad</h2>
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="button-close"
           aria-label="Close the doodad palette"
           onClick={() => {
             state.showPalette.value = false;
@@ -136,10 +136,10 @@ function activeLayer() {
 
 function Search() {
   return (
-    <div class="sidebar-item d-flex gap-1">
+    <div class="sidebar-item search-row">
       <input
         type="search"
-        class="form-control form-control-sm"
+        class="field"
         placeholder="Search names"
         value={search.value}
         onInput={(event) => {
@@ -148,7 +148,7 @@ function Search() {
       />
       <button
         type="button"
-        class="btn btn-secondary btn-sm text-nowrap"
+        class="button button-secondary"
         disabled={!narrowed()}
         onClick={clearSearch}
         title="Clear the search and every category and tag filter."
@@ -207,7 +207,7 @@ function FilterCount({ filter }) {
     (state_) => state_ === EXCLUDE,
   ).length;
   return (
-    <span class="text-info">
+    <span class="filter-count">
       {filter.value.size - excluded} in, {excluded} out
     </span>
   );
@@ -280,7 +280,7 @@ function Category({ group }) {
   return (
     <div class="palette-category">
       <h3 class="palette-heading">{group.category}</h3>
-      <ul class="list-unstyled mb-2">
+      <ul>
         {group.entries.map((entry) => (
           <Entry entry={entry} />
         ))}

@@ -8,7 +8,7 @@ export function Message({ text, error = false, onDismiss }) {
       <p>{text}</p>
       <button
         type="button"
-        class="btn-close btn-close-white"
+        class="button-close"
         aria-label="Dismiss"
         onClick={onDismiss}
       ></button>

@@ -3,8 +3,7 @@
  * manual's to say, and this does not grow with the features. see
  * decisions/help-dialog.
  *
- * A native `<dialog>`: Bootstrap's modal needs Bootstrap's JavaScript, which
- * index.html does not load.
+ * A native `<dialog>`, which brings its own focus and Escape.
  */
 
 import { useEffect, useRef } from "preact/hooks";
@@ -29,21 +28,21 @@ export function WelcomeDialog() {
         Load a .hideout file exported from the game, or start a new one. Export
         it when you are done, and import it in the game.
       </p>
-      <ul class="ps-3 mb-3">
+      <ul class="welcome-points">
         <li>Select, move and rotate many doodads at once.</li>
         <li>Place doodads along lines, curves, ellipses and grids.</li>
         <li>Organise a hideout in layers and groups.</li>
         <li>What you work on is kept in this browser.</li>
       </ul>
-      <form method="dialog" class="d-flex justify-content-end gap-2">
+      <form method="dialog" class="dialog-actions">
         <button
           type="submit"
-          class="btn btn-primary btn-sm"
+          class="button button-primary"
           onClick={() => (state.showManual.value = true)}
         >
           <i class="bi bi-book"></i> Open the manual
         </button>
-        <button type="submit" class="btn btn-secondary btn-sm">
+        <button type="submit" class="button button-secondary">
           Close
         </button>
       </form>

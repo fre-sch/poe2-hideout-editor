@@ -25,16 +25,10 @@
       property="og:url"
       content="https://fre-sch.github.io/poe2-hideout-editor/"
     />
-    <!-- CSS only, no Bootstrap JavaScript. Pinned by version and by hash: the
-         browser discards a stylesheet the CDN serves altered. Linked here
-         rather than @imported from index.css because integrity is an attribute
-         of <link>, and CSS @import cannot carry one. -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
-    />
+    <!-- Pinned by version and by hash: the browser discards a stylesheet the
+         CDN serves altered. Linked here rather than @imported from index.css
+         because integrity is an attribute of <link>, and CSS @import cannot
+         carry one. -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
@@ -48,14 +42,15 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png" />
     <!-- What makes a browser offer to install the editor. -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/controls.css" />
     <link rel="stylesheet" href="/index.css" />
   </head>
-  <body data-bs-theme="dark">
+  <body>
     <!-- The editor is the page, and the page is script. A visitor without it
          gets a blank body otherwise; a crawler that does not run scripts reads
          this and nothing else. -->
     <noscript>
-      <div class="container py-4">
+      <div class="no-script">
         <h1>PoE2 Hideout Editor</h1>
         <p>
           Edit Path of Exile 2 <code>.hideout</code> files in your browser.

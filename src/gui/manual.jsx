@@ -31,7 +31,7 @@ export function ManualButton() {
   return (
     <button
       type="button"
-      class="btn btn-link btn-sm"
+      class="button button-link"
       onClick={state.toggleManual}
     >
       Manual
@@ -43,11 +43,11 @@ export function ManualSidebar() {
   if (!state.showManual.value) return null;
   return (
     <div class="sidebar" id="manual-sidebar">
-      <div class="d-flex justify-content-between align-items-center">
+      <div class="sidebar-heading">
         <h2>Manual</h2>
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="button-close"
           aria-label="Close the manual"
           onClick={state.toggleManual}
         ></button>

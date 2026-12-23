@@ -44,7 +44,7 @@ export default function Tabs() {
   const shown = active.value;
   return (
     <div class="sidebar-item sidebar-tabs">
-      <ul class="nav nav-tabs mb-2" role="tablist">
+      <ul class="tab-bar" role="tablist">
         <Tab id={LAYERS} shown={shown} label="Layers" title="The layout" />
         <Tab
           id={SELECTION}
@@ -68,11 +68,11 @@ function selectionTitle(selected) {
 
 function Tab({ id, shown, label, title, disabled }) {
   return (
-    <li class="nav-item">
+    <li>
       <button
         type="button"
         role="tab"
-        class={`nav-link ${id === shown ? "active" : ""}`}
+        class="tab"
         aria-selected={id === shown}
         disabled={disabled}
         title={title}

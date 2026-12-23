@@ -45,7 +45,7 @@ export default function Selection() {
 
   return (
     <>
-      <ul class="selection-list list-unstyled mb-0">
+      <ul class="selection-list">
         {selected.slice(0, LIMIT).map((doodad) => (
           <Row doodad={doodad} fv={doodad.fv} />
         ))}
@@ -118,7 +118,7 @@ function VariationButton({ doodad, fv }) {
   return (
     <button
       type="button"
-      class="btn btn-sm btn-outline-secondary"
+      class="button button-off"
       disabled={count < 2}
       title={variationTitle(count)}
       onClick={() => cycleVariation(doodad, count)}

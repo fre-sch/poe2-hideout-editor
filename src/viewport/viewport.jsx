@@ -209,5 +209,5 @@ function Overlay() {
  */
 function UnknownMark({ doodad }) {
   if (!unknownHash(doodad)) return null;
-  return <i class="bi bi-question-circle me-1"></i>;
+  return <i class="bi bi-question-circle unknown-mark"></i>;
 }
